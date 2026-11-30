@@ -146,24 +146,32 @@
       "source": "league_official",
       "firstSeen": "2026-11-28",
       "digest": "c441d3400db28ed369f5dbad1669e43b35ae44c21f706c03ddd00a122ca96b6e"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-11-30",
+      "digest": "6f5a79fa08dec5bec25f7b20c0caef14058dae776b22414672d2719ddd3038d7"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "c441d3400db28ed369f5dbad1669e43b35ae44c21f706c03ddd00a122ca96b6e"
+    "B.LEAGUE自由交渉リスト": "6f5a79fa08dec5bec25f7b20c0caef14058dae776b22414672d2719ddd3038d7"
   },
   "sourceCoverage": [
-    "千葉J",
     "茨城",
     "三河",
     "秋田",
-    "北海道",
-    "三遠",
-    "宇都宮",
-    "信州",
-    "長崎",
+    "千葉J",
     "名古屋D",
+    "宇都宮",
     "琉球",
+    "三遠",
     "大阪",
+    "長崎",
+    "信州",
+    "北海道",
     "B.LEAGUE自由交渉リスト"
   ]
 }
