@@ -19,9 +19,9 @@ class HistoricalPayrollTest(unittest.TestCase):
         self.assertEqual(len(d["seasons"]["2025-26"]),26)
         self.assertGreaterEqual(len(d["seasons"]["2024-25"]),18)
         self.assertGreaterEqual(len(d["seasons"]["2023-24"]),16)
-        self.assertEqual(set(d["seasons"]["2025-26"]),set(
-            x["club"] for x in self.official["salary"] if x["category"]=="B.PREMIER"
-        ) if False else set(json.loads((ROOT/"data/stats.json").read_text(encoding="utf-8"))["advanced"][i]["abbr"] for i in range(26)))
+        stats=json.loads((ROOT/"data/stats.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(d["seasons"]["2025-26"]),
+                         {x["abbr"] for x in stats["advanced"]})
         self.assertEqual(d["valuesUnit"],"thousand JPY")
         self.assertIn("coaches/staff",d["caveats"][0])
         for season, entries in d["seasons"].items():
