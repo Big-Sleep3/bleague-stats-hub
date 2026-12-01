@@ -1,7 +1,14 @@
 name: Monitor Official B.LEAGUE Contract Releases
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/watch_contract_releases.py'
+      - 'contracts/watch-sources.json'
+      - 'tests/test_contract_watch.py'
+      - '.github/workflows/watch-contract-releases.yml'
   push:
+    branches: [main]
     paths:
       - 'scripts/watch_contract_releases.py'
       - 'contracts/watch-sources.json'
@@ -29,8 +36,10 @@ jobs:
       - name: Test fail-closed source parsing
         run: python -m unittest discover -s tests -p 'test_contract_watch.py' -v
       - name: Scan publicly sourced contract news and official FA list
+        if: github.event_name != 'pull_request'
         run: python scripts/watch_contract_releases.py
       - name: Commit new announcement leads only
+        if: github.event_name != 'pull_request'
         run: |
           if git diff --quiet -- contracts/watch-state.json; then
             echo "No new official release leads"
