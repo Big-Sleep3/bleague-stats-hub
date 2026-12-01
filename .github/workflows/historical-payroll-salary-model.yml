@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/import_historical_payroll.py'
       - 'contracts/salary-estimate.html'
+      - 'contracts/salary-model.js'
       - 'tests/test_historical_payroll.py'
       - '.github/workflows/historical-payroll-salary-model.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'scripts/import_historical_payroll.py'
       - 'contracts/salary-estimate.html'
+      - 'contracts/salary-model.js'
       - '.github/workflows/historical-payroll-salary-model.yml'
   workflow_dispatch:
 permissions:
