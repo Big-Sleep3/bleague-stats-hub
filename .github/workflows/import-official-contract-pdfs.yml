@@ -44,13 +44,13 @@ jobs:
       - name: Publish changed official snapshot
         if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- contracts/official-2026-27.json; then
+          git add contracts/official-2026-27.json
+          if git diff --cached --quiet; then
             echo "Official PDF data unchanged"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add contracts/official-2026-27.json
           git commit -m 'data(contracts): publish official 2026-27 league contract and salary snapshot'
           for attempt in 1 2 3 4 5; do
             git fetch origin main
