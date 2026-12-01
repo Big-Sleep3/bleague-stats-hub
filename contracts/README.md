@@ -29,6 +29,44 @@ The main public board merges 719 official opening-list contracts with current B.
 
 The official PDFs do not provide registration-nationality classifications for every player; do not infer nationality or import private compensation/contact details into public GitHub.
 
+## Experimental Salary Scenario Lab (NOT actual player salaries)
+
+Public URL: https://big-sleep3.github.io/bleague-stats-hub/contracts/salary-estimate.html
+
+**No observed individual salary labels exist for calibration.** This is a hypothetical annual
+allocation of team budgets; it is not any named athlete's verified income or a
+statistical confidence interval. Never enter private compensation information.
+
+Official opening 2026-27 B.PREMIER contains 350 listed players and 26 team cap
+aggregates. Current public B.PREMIER box scores are matched by verified player
+and club identity. Removed opening-roster athletes are excluded from annual
+allocation. Unmatched current stats use neutral scenario weights and much
+wider bands; no PO/TO/year term infers player salary.
+
+Official historical B.LEAGUE club financial statements:
+- 2025-26: https://www.bleague.jp/files/user/about/pdf/financial_settlement_2025.pdf
+- 2024-25: https://www.bleague.jp/files/user/about/pdf/financial_settlement_2024.pdf
+- 2023-24: https://www.bleague.jp/files/user/about/pdf/financial_settlement_2023.pdf
+
+The scripts/import_historical_payroll.py importer extracts the exact official
+line 10 (トップチーム人件費) with source-page and PDF SHA256. Those values
+INCLUDE coaches and staff, and may cover different fiscal year dates, so
+they are NOT comparable directly to the current salary-cap figure.
+
+The user chooses what fraction of the 2026-27 published fixed cap aggregate
+is hypothetically allocated (default 84%; allowed 65-95%). Historical
+personnel-cost level and recent change add only a bounded +/-6% contextual
+modifier to this assumed pool, not a personal earnings observation.
+Then a transparent weighted performance score based on MIN/G, PPG, RPG,
+APG, STL, BLK, EFF/G and game-count reliability allocates the team pool.
+Symmetric 50%/72% bands are arbitrary scenario spreads, NOT calibrated
+uncertainty intervals. Public SNS and career history data have not been
+automatically verified: the optional career and follower input controls
+are manual what-if scenarios only, never persisted.
+
+All downloads are explicitly marked UNVERIFIED_NOT_ACTUAL_PAY. Existing
+stats revision history and notification watermark are never touched.
+
 ## Staff setup
 - `staff.html` uses the existing Recruiting HUB Supabase project and only its public publishable key in `../recruiting/supabase-config.js`. It does not contain service-role credentials.
 - Apply `contracts/schema.sql` in the existing Supabase project (already applied in this deployment).
