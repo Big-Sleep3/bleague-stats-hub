@@ -1,0 +1,57 @@
+name: Import Historical Club Payroll / Test Salary Model
+on:
+  pull_request:
+    paths:
+      - 'scripts/import_historical_payroll.py'
+      - 'contracts/salary-estimate.html'
+      - 'tests/test_historical_payroll.py'
+      - '.github/workflows/historical-payroll-salary-model.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/import_historical_payroll.py'
+      - 'contracts/salary-estimate.html'
+      - '.github/workflows/historical-payroll-salary-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: historical-payroll-salary-model
+  cancel-in-progress: false
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official-source parser and browser tooling
+        run: |
+          python -m pip install 'PyMuPDF>=1.26,<1.28' 'playwright>=1.50,<2'
+          python -m playwright install --with-deps chromium
+      - name: Import source-backed club top-team payroll for three prior seasons
+        run: python scripts/import_historical_payroll.py
+      - name: Verify historical payroll coverage and salary-scenario UI
+        run: |
+          python -m unittest discover -s tests -p 'test_historical_payroll.py' -v
+          python -m unittest discover -s tests -p 'test_salary_estimate_browser.py' -v
+      - name: Publish only changed audited historical source data
+        if: github.event_name != 'pull_request'
+        run: |
+          git add contracts/historical-payroll.json
+          if git diff --cached --quiet; then
+            echo "No official payroll differences"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'data(contracts): add audited historical top-team personnel expenses'
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
