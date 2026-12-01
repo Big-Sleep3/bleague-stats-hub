@@ -35,7 +35,7 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
     <button id="teamBtn" class="active" aria-pressed="true">クラブ / Teams</button>
     <button id="playerBtn" aria-pressed="false">選手 / Players</button>
     <input id="query" placeholder="クラブ・選手を検索" aria-label="Search club or player">
-    <label id="playerGroupWrap" hidden style="font-size:12px;font-weight:750;color:var(--muted)">ショット構成・指標 <select id="playerGroup" aria-label="Player stat group"><option value="all">全項目</option><option value="shots">シュート構成</option><option value="other">その他の効率</option></select></label>
+    <label id="playerGroupWrap" hidden style="font-size:12px;font-weight:750;color:var(--muted)"><span id="playerGroupLabel">表示する指標</span> <select id="playerGroup" aria-label="Player stat group"><option value="all">全項目</option><option value="shots">シュート構成</option><option value="other">その他の効率</option></select></label>
     <select id="metric" aria-label="Sort metric"></select>
     <div class="spacer"></div>
     <button id="langBtn" aria-label="Switch language">English</button>
@@ -115,7 +115,7 @@ function makeRows(d){
 }
 function fmt(value,type){if(value===null||value===undefined||typeof value==="number"&&!Number.isFinite(value))return "—";
  if(type==="text")return String(value);if(type==="int")return String(Math.round(value));
- if(type==="pct")return Number(value).toFixed(1)+"%";
+ if(type==="pct")return Number(value).toFixed(1)+"%";if(type==="mix")return String(value);
  if(type==="two")return Number(value).toFixed(2);
  if(type==="signed")return (value>0?"+":"")+Number(value).toFixed(1);
  return Number(value).toFixed(1)}
@@ -131,7 +131,7 @@ function render(){
  $("legendTitle").textContent=t.legend;$("legendText").textContent=t.note;$("langBtn").textContent=state.lang==="ja"?"English":"日本語";
  $("teamBtn").classList.toggle("active",state.view==="team");$("playerBtn").classList.toggle("active",state.view==="player");
  $("teamBtn").setAttribute("aria-pressed",String(state.view==="team"));$("playerBtn").setAttribute("aria-pressed",String(state.view==="player"));
- $("playerGroupWrap").hidden=state.view!=="player";
+ $("playerGroupWrap").hidden=state.view!=="player";$("playerGroupLabel").textContent=state.lang==="ja"?"表示する指標":"Metric group";
  const groupSelect=$("playerGroup");groupSelect.value=state.playerGroup;
  for(const [value,jaText,enText] of [["all","全項目","All stats"],["shots","シュート構成","Shot Profile"],["other","その他の効率","Other Efficiency"]]){groupSelect.querySelector(`option[value="${value}"]`).textContent=state.lang==="ja"?jaText:enText}
  const columns=shownColumns(),selected=state.sort;
