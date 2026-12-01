@@ -32,6 +32,35 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(len(records),1)
         self.assertNotIn("contractYears",records[0])
         self.assertNotIn("PO",records[0])
+    def test_new_club_first_scan_is_baseline_not_announcement(self):
+        old={"seenUrls":["https://www.ibarakirobots.win/news/detail/id=1"],
+             "sourceCoverage":["茨城"]}
+        items={
+            "https://www.ibarakirobots.win/news/detail/id=2":
+                {"club":"茨城","url":"https://www.ibarakirobots.win/news/detail/id=2"},
+            "https://shigalakes.com/news/detail/id=30":
+                {"club":"滋賀","url":"https://shigalakes.com/news/detail/id=30"},
+        }
+        out=w.new_announcement_leads(items,set(old["seenUrls"]),
+                set(old["sourceCoverage"]),False)
+        self.assertEqual(len(out),1)
+        self.assertEqual(out[0]["club"],"茨城")
+        # On the next successful scan, newly registered 滋賀 may alert,
+        # but not for the old link already added to seen URLs.
+        next_seen=set(old["seenUrls"])|set(items)
+        next_items={**items,
+            "https://shigalakes.com/news/detail/id=31":
+                {"club":"滋賀","url":"https://shigalakes.com/news/detail/id=31"}}
+        next_out=w.new_announcement_leads(next_items,next_seen,
+                                            {"茨城","滋賀"},False)
+        self.assertEqual(len(next_out),1)
+        self.assertEqual(next_out[0]["url"],"https://shigalakes.com/news/detail/id=31")
+
+    def test_brand_new_source_never_replays_historic_titles(self):
+        items={"https://a.com/news/1":{"club":"A東京","url":"https://a.com/news/1"}}
+        self.assertEqual(w.new_announcement_leads(items,set(),set(),False),[])
+        self.assertEqual(w.new_announcement_leads(items,set(),{"A東京"},True),[])
+
     def test_https_only(self):
         self.assertEqual(w.normalize_url("http://example.com/news/1"),"")
         self.assertEqual(w.normalize_url("https://example.com/news/1?utm_source=test"),"https://example.com/news/1")

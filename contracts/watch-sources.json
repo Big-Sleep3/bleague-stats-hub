@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "disclaimer": "Official club/league discovery only. Listed candidates are NOT verified contract terms. Currently 12 of 26 club news archives are monitored; expand only with verified official sources.",
+  "disclaimer": "All 26 B.PREMIER club official team-news archive URLs are configured, plus B.LEAGUE FA list. Availability can vary; actual scanned coverage is recorded in watch-state.json. News headlines are NOT verified contract terms.",
   "sources": [
     {
       "club": "茨城",
@@ -61,6 +61,76 @@
       "club": "信州",
       "kind": "news",
       "url": "https://www.b-warriors.net/news/?contents_type=32"
+    },
+    {
+      "club": "東京SR",
+      "kind": "news",
+      "url": "https://www.sunrockers.jp/news/?contents_type=32"
+    },
+    {
+      "club": "A東京",
+      "kind": "news",
+      "url": "https://www.alvark-tokyo.jp/news/?contents_type=32"
+    },
+    {
+      "club": "広島",
+      "kind": "news",
+      "url": "https://hiroshimadragonflies.com/news/?contents_type=32"
+    },
+    {
+      "club": "京都",
+      "kind": "news",
+      "url": "https://hannaryz.jp/news/?contents_type=32"
+    },
+    {
+      "club": "川崎",
+      "kind": "news",
+      "url": "https://kawasaki-bravethunders.com/news/?contents_type=32"
+    },
+    {
+      "club": "A千葉",
+      "kind": "news",
+      "url": "https://altiri.jp/news/?contents_type=32"
+    },
+    {
+      "club": "富山",
+      "kind": "news",
+      "url": "https://grouses.jp/news/?contents_type=32"
+    },
+    {
+      "club": "横浜BC",
+      "kind": "news",
+      "url": "https://b-corsairs.com/news/?contents_type=32"
+    },
+    {
+      "club": "神戸",
+      "kind": "news",
+      "url": "https://www.storks.jp/news/?contents_type=32"
+    },
+    {
+      "club": "仙台",
+      "kind": "news",
+      "url": "https://www.89ers.jp/news/?contents_type=32"
+    },
+    {
+      "club": "滋賀",
+      "kind": "news",
+      "url": "https://shigalakes.com/news/?contents_type=32"
+    },
+    {
+      "club": "島根",
+      "kind": "news",
+      "url": "https://www.susanoo-m.com/news/?contents_type=32"
+    },
+    {
+      "club": "群馬",
+      "kind": "news",
+      "url": "https://g-crane-thunders.jp/news/?contents_type=32"
+    },
+    {
+      "club": "佐賀",
+      "kind": "news",
+      "url": "https://ballooners.jp/news/?contents_type=32"
     },
     {
       "club": "B.LEAGUE自由交渉リスト",

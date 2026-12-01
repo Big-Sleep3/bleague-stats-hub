@@ -87,6 +87,21 @@ def fa_digest(html: str) -> tuple[str, int]:
         raise ValueError("No B.PREMIER FA rows; page may have changed")
     return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest(), len(rows)
 
+def new_announcement_leads(current: dict, prior_seen: set[str], established_clubs: set[str], initial: bool) -> list[dict]:
+    """Only alert about new links from clubs already monitored before this run.
+
+    The first successful scan of a newly configured club seeds its entire
+    historical news feed into seen URLs, without spamming the review queue.
+    The next scan may report genuinely new URLs.
+    """
+    if initial:
+        return []
+    return [
+        item for url, item in sorted(current.items())
+        if url not in prior_seen and item["club"] in established_clubs
+    ]
+
+
 def main() -> None:
     sources = json.loads(CONFIG.read_text(encoding="utf-8"))
     old = json.loads(DEST.read_text(encoding="utf-8"))
@@ -111,8 +126,16 @@ def main() -> None:
     current = {v["url"]: v for typ, src, items in results if typ == "news" for v in items}
     prior_seen = set(old.get("seenUrls", []))
     initial = not old.get("initialized")
-    new = [] if initial else [v for url, v in sorted(current.items()) if url not in prior_seen]
+    # Upgrade legacy watch-state records: previously monitored clubs are
+    # identified from the last successfully scanned sourceCoverage list.
+    # Do not treat first-time new sources as previously monitored.
+    established_clubs = set(old.get("initializedNewsClubs",
+                                   [club for club in old.get("sourceCoverage", [])
+                                    if club != "B.LEAGUE自由交渉リスト"]))
+    new = new_announcement_leads(current, prior_seen, established_clubs, initial)
     seen = sorted((prior_seen | set(current)))[-MAX_SEEN:]
+    scanned_news_clubs = {src["club"] for typ, src, items in results if typ == "news"}
+    next_established = established_clubs | scanned_news_clubs
     fa_changes = []
     for typ, source, payload in results:
         if typ != "fa":
@@ -132,10 +155,12 @@ def main() -> None:
         "initialized": True,
         "seenUrls": seen,
         "pending": (old.get("pending", []) + changes)[-MAX_PENDING:],
-        "sourceCoverage": [src["club"] for typ, src, x in results],
+        "sourceCoverage": sorted(src["club"] for typ, src, x in results),
+        "initializedNewsClubs": sorted(next_established),
     })
-    # Avoid producing a new Git commit just because a scheduled check ran.
-    if changes or initial or set(seen) != prior_seen:
+    # Persist newly successful source baselines, but never alert on that baseline.
+    if (changes or initial or set(seen) != prior_seen
+            or next_established != established_clubs):
         DEST.write_text(json.dumps(old, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"sourcesChecked": len(results), "sourceErrors": failures,
         "candidatesSeen": len(current), "newCandidates": len(new),
