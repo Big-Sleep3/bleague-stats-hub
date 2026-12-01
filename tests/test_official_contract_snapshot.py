@@ -48,7 +48,7 @@ class OfficialLeagueContracts(unittest.TestCase):
                 if mark in ("選手","クラブ","双方"):
                     self.assertEqual(opts[year],{"選手":"PO","クラブ":"TO","双方":"BOTH"}[mark])
         self.assertEqual(sum(x["status"]!="opening_roster" for x in d["players"]),5)
-        self.assertGreaterEqual(sum(x["options"] for x in d["players"],[]).__len__(),100)
+        self.assertGreaterEqual(sum(len(x["options"]) for x in d["players"]),100)
 
     def test_salary_is_team_aggregate_not_player_level(self):
         d=self.data
