@@ -7,7 +7,7 @@ const text=(ja,en)=>language==="ja"?ja:en;
 const norm=s=>String(s||"").normalize("NFKC").replace(/[\s　・･.-]/g,"").toLowerCase();
 const safeNum=v=>v===null||v===undefined||v===""?null:Number.isFinite(Number(v))?Number(v):null;
 const cap=(v,a,b)=>Math.min(b,Math.max(a,v));
-const jpy=x=>Number.isFinite(x)?new Intl.NumberFormat("ja-JP",{maximumFractionDigits:0}).format(Math.round(x/100000)*100000)+"円":"—";
+const jpy=x=>Number.isFinite(x)?new Intl.NumberFormat("ja-JP",{maximumFractionDigits:0}).format(Math.round(x/1000000)*1000000)+"円":"—";
 const oku=x=>Number.isFinite(x)?(x/100000).toFixed(2)+"億円":"—";
 const mins=s=>{const m=String(s||"").match(/^(\d+):(\d\d)$/);return m?Number(m[1])+Number(m[2])/60:null};
 const val=(s,k)=>Math.max(0,safeNum(s&&s[k])||0);
