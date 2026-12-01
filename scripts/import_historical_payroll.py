@@ -26,6 +26,10 @@ OUTPUT = ROOT / "contracts/historical-payroll.json"
 STAT_PATH = ROOT / "data/stats.json"
 BASE = "https://www.bleague.jp/files/user/about/pdf"
 YEARS = {"2025-26": 2025, "2024-25": 2024, "2023-24": 2023}
+# Independently published B1/B2 payroll subtotals (all table teams; thousand JPY).
+OFFICIAL_TABLE_TOTALS={(2025,1):25976654,(2025,2):4706142,
+ (2024,1):20005446,(2024,2):4588471,
+ (2023,1):17447931,(2023,2):4098776}
 
 # Exact historical official table headers, to avoid guessing from similar names.
 ALIASES = {
@@ -116,6 +120,13 @@ def get_rows(page, target_clubs, year, page_num):
     if len(candidates) < 8 or not by_club:
         raise ValueError(f"{year}: page {page_num}: payroll table unreadable: "
                          f"header={headers[:8]}, salaryWords={candidates[:8]}, salaryY={y_salary}")
+    # Reconcile all B1/B2 club column cells with the independently printed subtotal.
+    numeric_sorted=sorted(candidates,key=lambda cell:cell["x"])
+    actual_subtotal=sum(v["value"] for v in numeric_sorted[:len(headers)])
+    official_subtotal=OFFICIAL_TABLE_TOTALS[(year,page_num)]
+    if actual_subtotal!=official_subtotal:
+        raise ValueError(f"{year} p{page_num} club payroll sum {actual_subtotal} "
+                         f"does not reconcile with league source {official_subtotal}")
     x_list=sorted(h["x"] for h in headers)
     gaps=[b-a for a,b in zip(x_list,x_list[1:]) if b>a+3]
     median_gap=statistics.median(gaps) if gaps else 22.0
