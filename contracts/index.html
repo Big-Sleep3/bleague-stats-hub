@@ -117,9 +117,9 @@ function exportCsv(){
 async function init(){
  try{
   const [r,c,l]=await Promise.all([fetch('../data/stats.json',{cache:'no-store'}),fetch('./contracts.json',{cache:'no-store'}),fetch('./official-2026-27.json',{cache:'no-store'})]);
-  if(!r.ok||!c.ok||!l.ok)throw Error('Official data unavailable');
-  const stats=await r.json(),payload=await c.json(),league=await l.json();
-  if(!Array.isArray(stats.players)||stats.players.length<100||!Array.isArray(payload.contracts)||league.counts?.allPlayers!==719)throw Error('Invalid stats or contract data');
+  if(!r.ok||!c.ok)throw Error('Stats or curated contracts unavailable');
+  const stats=await r.json(),payload=await c.json(),league=l.ok?await l.json():null;
+  if(!Array.isArray(stats.players)||stats.players.length<100||!Array.isArray(payload.contracts))throw Error('Invalid stats or contract data');
   const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
   const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
   const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
@@ -127,7 +127,7 @@ async function init(){
   const matched=new Set();
   // Official 2026-11-10 opening roster is authoritative for its own snapshot date.
   // Later dated club announcements can supersede that source without erasing history.
-  joined=league.players.map(p=>{
+  joined=league?.counts?.allPlayers===719?league.players.map(p=>{
     const abbr=abbrByFull.get(norm(p.club))||p.club;
     const key=norm(abbr)+'|'+norm(p.name);
     const stat=statMap.get(key)||{};
@@ -139,7 +139,7 @@ async function init(){
     const contract=later&&later.announced>league.publishedAt?later:baseContract;
     return {...stat,club:p.club,abbr,category:p.category,name:p.name,
       number:p.number,openingStatus:p.status,contract};
-  });
+  }):[];
   // Players added after opening-day cannot be guessed from the opening PDF.
   // Keep them visible with current stats; show unknown terms unless separately
   // verified in the curated club-source release collection.
@@ -150,8 +150,8 @@ async function init(){
       club:fullByAbbr.get(stat.club)||stat.club,abbr:stat.club,
       openingStatus:'post_opening',contract:curated.get(key)||null});
   }
-  if(league.players.length!==719||league.salary.length!==51)throw Error('Official PDF coverage incomplete');
-  $('#rosterUpdated').textContent='OFFICIAL 719 · '+league.publishedAt;$('#contractUpdated').textContent='CURRENT STATS '+(stats.updated?.players||'—');
+  if(league&&league.salary.length!==51)throw Error('Official PDF salary coverage incomplete');
+  $('#rosterUpdated').textContent=league?'OFFICIAL 719 · '+league.publishedAt:'LEAGUE PDF IMPORT PENDING';$('#contractUpdated').textContent='CURRENT STATS '+(stats.updated?.players||'—');
   optionsForFilters();updateWords();render();
  }catch(err){$('#results').innerHTML='<tr><td colspan="12" class="empty">Data unavailable: '+esc(err.message)+'</td></tr>';console.error(err)}
 }
