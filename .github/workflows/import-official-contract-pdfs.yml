@@ -1,0 +1,64 @@
+name: Import Official B.LEAGUE Contract and Salary PDF
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/import_league_contract_pdfs.py'
+      - 'contracts/index.html'
+      - 'contracts/salary.html'
+      - 'contracts/README.md'
+      - 'tests/test_official_contract_snapshot.py'
+      - 'tests/test_contracts_browser.py'
+      - '.github/workflows/import-official-contract-pdfs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/import_league_contract_pdfs.py'
+      - 'contracts/index.html'
+      - 'contracts/salary.html'
+      - '.github/workflows/import-official-contract-pdfs.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bleague-official-contract-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PDF and browser tooling
+        run: |
+          python -m pip install 'PyMuPDF>=1.26,<1.28' 'playwright>=1.50,<2'
+          python -m playwright install --with-deps chromium
+      - name: Parse official 2026-27 contract and salary PDFs
+        run: python scripts/import_league_contract_pdfs.py
+      - name: Verify 719 player marks and 51 club aggregates
+        run: |
+          python -m unittest discover -s tests -p 'test_official_contract_snapshot.py' -v
+          python -m unittest discover -s tests -p 'test_contracts_browser.py' -v
+      - name: Publish changed official snapshot
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet -- contracts/official-2026-27.json; then
+            echo "Official PDF data unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add contracts/official-2026-27.json
+          git commit -m 'data(contracts): publish official 2026-27 league contract and salary snapshot'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "Official league data imported"
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1

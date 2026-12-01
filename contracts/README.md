@@ -4,7 +4,7 @@ Public site: https://big-sleep3.github.io/bleague-stats-hub/contracts/
 Approved-staff portal: https://big-sleep3.github.io/bleague-stats-hub/contracts/staff.html
 
 ## Scope and evidentiary standard
-- Roster and box-score stats use `../data/stats.json` (2026-27 B.PREMIER; 26 clubs; roster snapshot). Players not in that JSON are not included. This is NOT a full league-wide registration database.
+- Box-score stats use the current B.PREMIER `../data/stats.json`. The public board also includes the separate 719-player league official opening-roster PDF snapshot spanning B.PREMIER, B.ONE and B.NEXT. No box score does not mean no disclosed contract.
 - `contracts.json` contains public contract evidence for a subset of these players. The relevant source URL, announcement date, start/end season and explicitly named options are attached individually.
 - **Unverified does not mean one-year.** An unspecified option is not an absence of an option. Do not infer a guaranteed year from PO/TO season. End-year 2030 means last listed season 2029-30.
 - Club press releases are marked `sourceType: "club"`. Media articles are marked `sourceType: "media"` and require further primary confirmation.
@@ -12,6 +12,22 @@ Approved-staff portal: https://big-sleep3.github.io/bleague-stats-hub/contracts/
 - All values reflect the source publication and may be superseded by new releases. Recheck source with player/club before initiating negotiations.
 - Data source entry is curated; **there is no automatic 26-club contract terms scraper**. Official stats update independently via the existing STATS HUB.
 - Privacy: **never** put internal notes, agent contact data, salary or scouting opinions into `contracts.json` or GitHub.
+
+## League-published official PDF baseline (2026-11-10)
+
+- Official contract list: https://www.bleague.jp/files/user/2026-27_contract.pdf
+- Official cap report: https://www.bleague.jp/files/user/2026-27_salary.pdf
+- Official announcement: https://www.bleague.jp/news_detail/id=667333
+
+The complete official opening-roster annex has 719 player entries across 55 clubs: B.PREMIER 350 players / 26 clubs, B.ONE 320 players / 25 clubs, B.NEXT 49 players / 4 clubs. Exact 2026-27 through 2029-30 season marks, page references, PO / TO / BOTH option types, and opening-registered but subsequently deregistered status are preserved in contracts/official-2026-27.json. Option years are not guaranteed years. A 2026-27 option mark is not a promise of a future deal or an available player.
+
+The official salary report publishes 51 club-level opening-date fixed compensation aggregates (26 B.PREMIER and 25 B.ONE). The separate B.NEXT teams have no published salary aggregate. It does NOT publish personal salary figures. The 350 Premier players are grouped into six anonymous salary bands; do not infer a named player's band. Premier cap/floor: 8.0億/5.0億. B.ONE cap: 4.0億; floor 1.5億 for B.ONE-licensed, 1.0億 for B.NEXT-licensed clubs. Opening-date totals exclude later variable incentives; final totals expected Sept 2027.
+
+Source importer: scripts/import_league_contract_pdfs.py (PyMuPDF), with validation of 719 names, 55 contract clubs, 51 salary clubs and six pay bands. GitHub Actions Import Official B.LEAGUE Contract and Salary PDF runs the script and publishes the JSON only after complete verification. The exact official source PDF SHA256 is retained; the import is deterministic and does not change STATS HUB numeric revision or notification watermarks.
+
+The main public board merges 719 official opening-list contracts with current B.PREMIER player box-score stats. Newly added stats-roster players absent from the official PDF are marked as post-opening and have unknown contracts unless separately backed by a newer club release. Current player stats and historical opening rosters are NOT synonymous. Curated club announcements after 2026-11-10 may override the historical contract row in the active board while the original official PDF record stays unchanged.
+
+The official PDFs do not provide registration-nationality classifications for every player; do not infer nationality or import private compensation/contact details into public GitHub.
 
 ## Staff setup
 - `staff.html` uses the existing Recruiting HUB Supabase project and only its public publishable key in `../recruiting/supabase-config.js`. It does not contain service-role credentials.

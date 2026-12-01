@@ -1,0 +1,114 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B.LEAGUE CONTRACT HUB | Club Salary Cap 2026-27</title>
+<style>
+:root{--navy:#142f43;--teal:#087f7a;--line:#d6e4e7;--muted:#607780;--paper:#f2f6f7;--warn:#b45b26}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#173645;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}a{color:var(--teal)}
+header{background:linear-gradient(120deg,#112a3e,#215660);color:#fff;padding:26px max(18px,calc((100vw - 1460px)/2))}header small{color:#b8d6d9;letter-spacing:.13em;font-weight:800}h1{font-size:clamp(25px,3vw,39px);margin:5px 0}header p{margin:0;color:#d0e2e6}
+main{max-width:1480px;margin:auto;padding:20px}
+.toolbar,.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:15px}
+a.pill{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:9px 13px;text-decoration:none;font-weight:800}
+button,select{font:inherit;color:inherit}button{cursor:pointer;padding:9px 13px;border:1px solid #a9c4c9;border-radius:8px;background:#fff;font-weight:800}
+button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);font-weight:800}
+select{padding:9px 10px;min-height:40px;border:1px solid #bcd2d7;border-radius:8px;background:#fff;min-width:145px}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0cafa1;outline-offset:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:15px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:#f5f9fa;border:1px solid #e2ebee;border-radius:10px;padding:14px}.kpi small{display:block;color:var(--muted);font-size:11px;font-weight:750}.kpi strong{display:block;font-size:clamp(21px,2.4vw,29px);line-height:1.35;font-variant-numeric:tabular-nums}
+h2{font-size:19px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}.warn{color:#a45425}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:850px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 11px;border-bottom:1px solid #edf2f3;text-align:right;white-space:nowrap}
+th{background:#e9f1f4;position:sticky;top:0;color:#365667;font-size:11px}th:nth-child(2),td:nth-child(2){text-align:left;font-weight:760}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#f6fbfc}
+.bar{min-width:115px;width:155px;height:8px;background:#e5ecee;border-radius:10px;overflow:hidden;margin-left:auto}.bar span{display:block;height:100%;background:#0b8781}.bar.over span{background:#d47134}
+.badge{background:#eef4f5;color:#426a7b;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:800}
+.warning-row td:nth-child(3){color:var(--warn);font-weight:800}
+.bands{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.band{padding:14px;border:1px solid #dae8ea;border-radius:9px;background:#f7fafa}
+.band strong{display:block;font-size:25px}.band span{display:block;color:var(--muted);font-size:11px}.band .bandlabel{font-weight:750;color:#294e61;font-size:12px;min-height:45px}
+.note{background:#f6fafb;border-left:3px solid #78adb5;padding:12px 15px;color:#435b68;font-size:12px}
+.loading{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:820px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.bands{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:12px}.bands{grid-template-columns:repeat(2,minmax(0,1fr))}.controls label{width:calc(50% - 5px)}select{width:100%;min-width:0}}
+</style><link rel="stylesheet" href="../hub-nav.css?v=20261127"><script defer src="../hub-nav.js?v=20261127"></script></head>
+<body><header><small>OFFICIAL B.LEAGUE / 2026–27 · CONTRACT HUB</small><h1 id="title">クラブ報酬・サラリーキャップ</h1>
+<p id="tagline">リーグが公表した開幕時点の固定報酬集計。個人年俸ではないよ。</p></header>
+<main>
+<div class="toolbar"><a class="pill" href="./index.html" id="back">← 契約選手一覧</a><a class="pill" href="https://www.bleague.jp/files/user/2026-27_salary.pdf" target="_blank" rel="noopener" id="sourceLink">公式報酬資料（PDF）</a>
+<button id="ja" type="button" class="active">日本語</button><button id="en" type="button">English</button></div>
+<section class="panel"><div class="summary" id="summary"><div class="loading">公式データ取得中…</div></div></section>
+<section class="panel"><h2 id="tableTitle">クラブ別みなし報酬総額</h2>
+<div class="controls">
+<label><span id="leagueLabel">対象カテゴリ</span><select id="league"><option value="B.PREMIER">B.PREMIER</option><option value="B.ONE">B.ONE（B.NEXTライセンス含む）</option></select></label>
+<label><span id="metricLabel">並べ替える指標</span><select id="metric"><option value="amount">固定報酬総額</option><option value="capPct">対キャップ比率</option><option value="club">クラブ名</option></select></label>
+<label><span id="directionLabel">並び順</span><select id="direction"><option value="desc">↓ 降順（大→小）</option><option value="asc">↑ 昇順（小→大）</option></select></label>
+<button type="button" id="export">CSV ↓</button></div>
+<div class="scroll"><table><thead><tr id="head"><th>順位</th><th>クラブ</th><th>固定報酬総額</th><th>対キャップ比</th><th>上限／下限</th><th>バー</th><th>交付ライセンス</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="loading">読み込み中…</td></tr></tbody></table></div>
+<p class="muted" id="foot">単位は億円。契約金・サインボーナス、手当を含む開幕時点の固定報酬。</p></section>
+<section class="panel" id="bandsSection"><h2 id="bandsTitle">B.PREMIER 基本報酬レンジ別人数</h2>
+<div class="bands" id="bands"></div><p class="muted" id="bandNote">個人名と報酬レンジの紐付けはリーグから公表されていない。</p></section>
+<section class="panel"><h2 id="methodTitle">出典と注意点</h2><p class="note" id="method"></p>
+<p><a href="https://www.bleague.jp/news_detail/id=667333" target="_blank" rel="noopener" id="announcement">B.LEAGUE 公式発表（2026年11月10日）</a></p>
+<p class="muted" id="updated"></p></section></main>
+<script>
+"use strict";
+const $=q=>document.querySelector(q),esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data=null,lang="ja",category="B.PREMIER",metric="amount",direction="desc";
+try{lang=localStorage.getItem("bcontract-lang")==="en"?"en":"ja"}catch(e){}
+function t(ja,en){return lang==="ja"?ja:en}
+const yen=n=>(n/100000).toFixed(2)+t("億円"," x ¥100M");
+function rows(){if(!data)return[];const list=data.salary.filter(r=>r.category===category);list.sort((a,b)=>{
+const aa=metric==="amount"?a.amountThousandYen:metric==="capPct"?a.amountThousandYen/a.capThousandYen:a.club;
+const bb=metric==="amount"?b.amountThousandYen:metric==="capPct"?b.amountThousandYen/b.capThousandYen:b.club;
+const cmp=metric==="club"?aa.localeCompare(bb,"ja"):aa-bb;
+return direction==="asc"?cmp:-cmp});return list}
+function render(){
+document.documentElement.lang=lang;
+for(const l of ["ja","en"])$("#"+l).classList.toggle("active",l===lang);
+$("#title").textContent=t("クラブ報酬・サラリーキャップ","Club Compensation & Salary Cap");
+$("#tagline").textContent=t("リーグが公表した開幕時点の固定報酬集計。個人年俸ではないよ。","League-published opening-date fixed compensation — NOT individual salaries.");
+$("#back").textContent=t("← 契約選手一覧","← Player contracts");$("#sourceLink").textContent=t("公式報酬資料（PDF）","Official salary PDF");
+$("#tableTitle").textContent=t("クラブ別みなし報酬総額","Team salary-cap calculation");
+$("#leagueLabel").textContent=t("対象カテゴリ","Competition");$("#metricLabel").textContent=t("並べ替える指標","Sort metric");
+$("#directionLabel").textContent=t("並び順","Direction");$("#metric option[value=amount]").textContent=t("固定報酬総額","Fixed compensation");
+$("#metric option[value=capPct]").textContent=t("対キャップ比率","% of cap");$("#metric option[value=club]").textContent=t("クラブ名","Team name");
+$("#direction option[value=asc]").textContent=t("↑ 昇順（小→大）","↑ Ascending (low to high)");
+$("#direction option[value=desc]").textContent=t("↓ 降順（大→小）","↓ Descending (high to low)");
+$("#league option[value='B.ONE']").textContent=t("B.ONE（B.NEXTライセンス含む）","B.ONE (incl. B.NEXT-licensed)");
+$("#foot").textContent=t("単位：億円。基本報酬・契約金・サインボーナス・各種手当を含む開幕時点の固定報酬。","Amounts are opening-date base salary, signing bonus and allowance aggregates, in units of ¥100M.");
+$("#bandsTitle").textContent=t("B.PREMIER 基本報酬レンジ別人数","B.PREMIER players by base-pay band");
+$("#bandNote").textContent=t("選手個人と報酬レンジの対応は非公表。特定選手の年俸は分からない。","No individual player-to-salary band mapping or player salary is public.");
+$("#methodTitle").textContent=t("出典と注意点","Sources & caveats");
+$("#announcement").textContent=t("B.LEAGUE公式発表（2026年11月10日）","Official league announcement (Nov 10, 2026)");
+$("#method").textContent=t(
+"2026年11月10日発表の2026-27開幕時点・固定報酬額。チーム合計であり選手個人の報酬ではない。変動インセンティブ等を含む最終額ではなく、リーグは2027年9月に最終公表予定。開幕時点でキャップ上限超のクラブがあっても、それだけで制裁が確定したわけではない。",
+"Published Nov 10, 2026: opening-date team fixed compensation only, NOT individual player salaries. Final figures (including variable incentives) are scheduled for September 2027. Exceeding the opening-date cap does NOT itself establish a final penalty.");
+$("#head").innerHTML="<th>"+t("順位","Rank")+"</th><th style='text-align:left'>"+t("クラブ","Club")+"</th><th>"+t("固定報酬総額","Fixed total")+"</th><th>"+t("上限比率","% of cap")+"</th><th>"+t("上限／下限","Cap / floor")+"</th><th>"+t("可視化","Relative cap")+"</th><th>"+t("交付ライセンス","License")+"</th>";
+$("#bandsSection").hidden=category!=="B.PREMIER";
+if(!data)return;
+const selected=rows(), n=selected.length, amounts=selected.map(x=>x.amountThousandYen),total=amounts.reduce((a,b)=>a+b,0),median=[...amounts].sort((a,b)=>a-b)[Math.floor(n/2)];
+const items=[
+[t("対象クラブ","Clubs"),n],[t("平均報酬総額","Average total"),yen(total/n)],[t("最高","Highest"),yen(Math.max(...amounts))],[t("最低","Lowest"),yen(Math.min(...amounts))]];
+$("#summary").innerHTML=items.map(([k,v])=>'<div class="kpi"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
+$("#rows").innerHTML=selected.map((r,i)=>{const pct=r.amountThousandYen/r.capThousandYen*100,over=pct>100;const width=Math.min(100,pct);
+return '<tr class="'+(over?"warning-row":"")+'"><td>'+(i+1)+'</td><td>'+esc(r.club)+'</td><td><strong>'+yen(r.amountThousandYen)+'</strong></td><td>'+pct.toFixed(1)+'%</td><td>'+yen(r.capThousandYen)+' / '+yen(r.floorThousandYen)+'</td><td><div class="bar '+(over?"over":"")+'"><span style="width:'+width+'%"></span></div></td><td><span class="badge">'+esc(r.license)+'</span></td></tr>'
+}).join("");
+$("#bands").innerHTML=data.salaryBandsPremier.map(b=>'<div class="band"><span class="bandlabel">'+esc(b.label)+'</span><strong>'+b.players+'</strong><span>'+b.sharePct.toFixed(1)+'%</span></div>').join("");
+$("#updated").textContent=t("資料基準日：","Source publication: ")+data.publishedAt+t(" ／ 最新の確定契約やインセンティブを保証しない。"," / Later contractual changes and variable pay are not represented.");
+}
+function csv(){
+if(!data)return;const head=["Rank","Club","Category","License","FixedAggregateThousandJPY","CapThousandJPY","FloorThousandJPY","PercentOfCap"];
+const lines=[head,...rows().map((r,i)=>[i+1,r.club,r.category,r.license,r.amountThousandYen,r.capThousandYen,r.floorThousandYen,(100*r.amountThousandYen/r.capThousandYen).toFixed(2)])];
+const safe=x=>'"'+String(x).replace(/"/g,'""')+'"';
+const blob=new Blob(["\uFEFF"+lines.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="bleague-club-salary-2026-27.csv";a.click();URL.revokeObjectURL(u)
+}
+for(const id of ["league","metric","direction"])$("#"+id).addEventListener("change",e=>{if(id==="league")category=e.target.value;else if(id==="metric")metric=e.target.value;else direction=e.target.value;render()});
+for(const id of ["ja","en"])$("#"+id).addEventListener("click",()=>{lang=id;try{localStorage.setItem("bcontract-lang",id)}catch(e){}render()});
+$("#export").addEventListener("click",csv);
+render();
+fetch("./official-2026-27.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{
+if(d?.counts?.allPlayers!==719||d.salary?.length!==51)throw Error("Official data incomplete");
+data=d;render();
+}).catch(e=>{$("#summary").textContent=t("公式データを取得できない","Official data unavailable");console.error(e)});
+</script></body></html>
