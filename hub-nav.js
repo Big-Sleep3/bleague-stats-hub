@@ -28,7 +28,7 @@
     }
     if(relative==='defense.html')return 'defense';
     if(relative==='advanced-lab.html')return 'lab';
-    if(relative==='contracts/index.html')return 'contracts';
+    if(['contracts/index.html','contracts/salary.html','contracts/watch.html','contracts/staff.html'].includes(relative))return 'contracts';
     if(['recruiting/index.html','recruiting/sources.html','recruiting/staff.html'].includes(relative))return 'recruiting';
     return 'advanced';
   }
