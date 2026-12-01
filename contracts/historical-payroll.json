@@ -1,0 +1,581 @@
+{
+  "schema": 1,
+  "currency": "JPY",
+  "valuesUnit": "thousand JPY",
+  "metric": "トップチーム人件費",
+  "caveats": [
+    "Includes player AND coach/staff labor costs, not individual player compensation.",
+    "Fiscal periods differ between clubs; some do not align to league season.",
+    "2026-27 published cap aggregate is NOT the same accounting measure.",
+    "Historical expense is used only as a small club-scale context adjustment, not a personal earnings observation."
+  ],
+  "sources": {
+    "2025-26": "https://www.bleague.jp/files/user/about/pdf/financial_settlement_2025.pdf",
+    "2024-25": "https://www.bleague.jp/files/user/about/pdf/financial_settlement_2024.pdf",
+    "2023-24": "https://www.bleague.jp/files/user/about/pdf/financial_settlement_2023.pdf"
+  },
+  "pdfSha256": {
+    "2025-26": "3028359715ac85a37776deed3fc6acfdf2de35178c5dc63f710f9a11181b6a86",
+    "2024-25": "330a957a6169ea3727651c726b10a37079a750cbee2f587777612edad440f246",
+    "2023-24": "a285c2943459bc0c761fea5a312a7397d28bf4fc0fe1556f12b0c2c88dc906ef"
+  },
+  "seasons": {
+    "2025-26": {
+      "川崎": {
+        "thousandYen": 758008,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "川崎"
+      },
+      "横浜BC": {
+        "thousandYen": 1010795,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "横浜BC"
+      },
+      "三遠": {
+        "thousandYen": 931496,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三遠"
+      },
+      "三河": {
+        "thousandYen": 1179655,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三河"
+      },
+      "島根": {
+        "thousandYen": 934862,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "島根"
+      },
+      "広島": {
+        "thousandYen": 1380835,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "広島"
+      },
+      "佐賀": {
+        "thousandYen": 709511,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "佐賀"
+      },
+      "長崎": {
+        "thousandYen": 1266818,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "長崎"
+      },
+      "琉球": {
+        "thousandYen": 1275251,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "琉球"
+      },
+      "北海道": {
+        "thousandYen": 891506,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "北海道"
+      },
+      "仙台": {
+        "thousandYen": 792800,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "仙台"
+      },
+      "秋田": {
+        "thousandYen": 635288,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "秋田"
+      },
+      "茨城": {
+        "thousandYen": 732522,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "茨城"
+      },
+      "宇都宮": {
+        "thousandYen": 1681032,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "宇都宮"
+      },
+      "名古屋D": {
+        "thousandYen": 1074173,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "名古屋D"
+      },
+      "滋賀": {
+        "thousandYen": 478887,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "滋賀"
+      },
+      "京都": {
+        "thousandYen": 699077,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "京都"
+      },
+      "大阪": {
+        "thousandYen": 716689,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "大阪"
+      },
+      "群馬": {
+        "thousandYen": 1264123,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "群馬"
+      },
+      "千葉J": {
+        "thousandYen": 1542775,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "千葉J"
+      },
+      "A千葉": {
+        "thousandYen": 895636,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A千葉"
+      },
+      "富山": {
+        "thousandYen": 535244,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "富山"
+      },
+      "A東京": {
+        "thousandYen": 2060311,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A東京"
+      },
+      "東京SR": {
+        "thousandYen": 1373223,
+        "year": 2025,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "東京SR"
+      },
+      "信州": {
+        "thousandYen": 469364,
+        "year": 2025,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "信州"
+      },
+      "神戸": {
+        "thousandYen": 510443,
+        "year": 2025,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "神戸"
+      }
+    },
+    "2024-25": {
+      "北海道": {
+        "thousandYen": 386901,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "北海道"
+      },
+      "仙台": {
+        "thousandYen": 499690,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "仙台"
+      },
+      "秋田": {
+        "thousandYen": 543902,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "秋田"
+      },
+      "茨城": {
+        "thousandYen": 687193,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "茨城"
+      },
+      "宇都宮": {
+        "thousandYen": 1267147,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "宇都宮"
+      },
+      "名古屋D": {
+        "thousandYen": 995175,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "名古屋D"
+      },
+      "滋賀": {
+        "thousandYen": 308770,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "滋賀"
+      },
+      "京都": {
+        "thousandYen": 607559,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "京都"
+      },
+      "大阪": {
+        "thousandYen": 654957,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "大阪"
+      },
+      "群馬": {
+        "thousandYen": 1022399,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "群馬"
+      },
+      "千葉J": {
+        "thousandYen": 1526159,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "千葉J"
+      },
+      "島根": {
+        "thousandYen": 888842,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "島根"
+      },
+      "広島": {
+        "thousandYen": 965261,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "広島"
+      },
+      "佐賀": {
+        "thousandYen": 589833,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "佐賀"
+      },
+      "長崎": {
+        "thousandYen": 994802,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "長崎"
+      },
+      "琉球": {
+        "thousandYen": 1083325,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "琉球"
+      },
+      "A東京": {
+        "thousandYen": 1449613,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A東京"
+      },
+      "東京SR": {
+        "thousandYen": 1190712,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "SR渋谷"
+      },
+      "川崎": {
+        "thousandYen": 773896,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "川崎"
+      },
+      "横浜BC": {
+        "thousandYen": 666438,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "横浜BC"
+      },
+      "三遠": {
+        "thousandYen": 768136,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三遠"
+      },
+      "三河": {
+        "thousandYen": 1100690,
+        "year": 2024,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三河"
+      },
+      "A千葉": {
+        "thousandYen": 520499,
+        "year": 2024,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A千葉"
+      },
+      "富山": {
+        "thousandYen": 357644,
+        "year": 2024,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "富山"
+      },
+      "信州": {
+        "thousandYen": 434794,
+        "year": 2024,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "信州"
+      },
+      "神戸": {
+        "thousandYen": 293295,
+        "year": 2024,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "神戸"
+      }
+    },
+    "2023-24": {
+      "東京SR": {
+        "thousandYen": 931252,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "SR渋谷"
+      },
+      "川崎": {
+        "thousandYen": 787149,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "川崎"
+      },
+      "横浜BC": {
+        "thousandYen": 692030,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "横浜BC"
+      },
+      "富山": {
+        "thousandYen": 355719,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "富山"
+      },
+      "信州": {
+        "thousandYen": 480742,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "信州"
+      },
+      "三遠": {
+        "thousandYen": 871793,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三遠"
+      },
+      "島根": {
+        "thousandYen": 889380,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "島根"
+      },
+      "広島": {
+        "thousandYen": 940316,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "広島"
+      },
+      "佐賀": {
+        "thousandYen": 442549,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "佐賀"
+      },
+      "長崎": {
+        "thousandYen": 546578,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "長崎"
+      },
+      "琉球": {
+        "thousandYen": 1163325,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "琉球"
+      },
+      "北海道": {
+        "thousandYen": 414061,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "北海道"
+      },
+      "仙台": {
+        "thousandYen": 434528,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "仙台"
+      },
+      "秋田": {
+        "thousandYen": 485000,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "秋田"
+      },
+      "茨城": {
+        "thousandYen": 597292,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "茨城"
+      },
+      "宇都宮": {
+        "thousandYen": 971069,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "宇都宮"
+      },
+      "三河": {
+        "thousandYen": 909735,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "三河"
+      },
+      "名古屋D": {
+        "thousandYen": 861347,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "名古屋D"
+      },
+      "京都": {
+        "thousandYen": 588008,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "京都"
+      },
+      "大阪": {
+        "thousandYen": 537624,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "大阪"
+      },
+      "群馬": {
+        "thousandYen": 807568,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "群馬"
+      },
+      "千葉J": {
+        "thousandYen": 990046,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "千葉J"
+      },
+      "A東京": {
+        "thousandYen": 1351571,
+        "year": 2023,
+        "sourcePage": 1,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A東京"
+      },
+      "A千葉": {
+        "thousandYen": 723768,
+        "year": 2023,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "A千葉"
+      },
+      "滋賀": {
+        "thousandYen": 390993,
+        "year": 2023,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "滋賀"
+      },
+      "神戸": {
+        "thousandYen": 262061,
+        "year": 2023,
+        "sourcePage": 2,
+        "metric": "トップチーム人件費",
+        "clubLabel": "神戸"
+      }
+    }
+  },
+  "clubCoverage": {
+    "2025-26": 26,
+    "2024-25": 26,
+    "2023-24": 26
+  }
+}
