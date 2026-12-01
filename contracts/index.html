@@ -104,7 +104,7 @@ function show(id){
  const info=[[t('term'),c?.totalYears!=null?c.totalYears+' '+t('years'):t('unknown')],[t('end'),end(c)],['PO / TO',options(c)],[t('evidence'),c?(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media')):t('unknown')]];
  const stats=[['GP',p.G],['PPG',fmt(p.PPG)],['3P%',fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')],['RPG',fmt(p.RPG)],['APG',fmt(p.APG)],['MIN/G',p.MINPG||'—']];
  $('#detail').innerHTML='<div class="drawer-head"><button id="close" class="close" type="button">×</button><small>'+esc(p.club)+' · #'+esc(p.number||'—')+'</small><h2>'+esc(p.name)+'</h2><small>'+esc(p.name_en||'')+' · '+esc(p.pos||'—')+'</small></div>'+
- '<div class="drawer-body"><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note||t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p><a href="'+esc(p.url||'#')+'" target="_blank" rel="noopener noreferrer">B.LEAGUE PROFILE ↗</a></p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
+ '<div class="drawer-body"><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note||t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">B.LEAGUE PROFILE ↗</a>':t('noTerms'))+'</p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
  $('#overlay').classList.add('open');document.body.style.overflow='hidden';$('#close').focus();
 }
 function closeDetail(){$('#overlay').classList.remove('open');document.body.style.overflow=''}
@@ -120,8 +120,37 @@ async function init(){
   if(!r.ok||!c.ok||!l.ok)throw Error('Official data unavailable');
   const stats=await r.json(),payload=await c.json(),league=await l.json();
   if(!Array.isArray(stats.players)||stats.players.length<100||!Array.isArray(payload.contracts)||league.counts?.allPlayers!==719)throw Error('Invalid stats or contract data');
-  const map=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
-  joined=stats.players.map(p=>({...p,contract:map.get(norm(p.club)+'|'+norm(p.name))||null}));
+  const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
+  const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
+  const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
+  const statMap=new Map(stats.players.map(p=>[norm(p.club)+'|'+norm(p.name),p]));
+  const matched=new Set();
+  // Official 2026-11-10 opening roster is authoritative for its own snapshot date.
+  // Later dated club announcements can supersede that source without erasing history.
+  joined=league.players.map(p=>{
+    const abbr=abbrByFull.get(norm(p.club))||p.club;
+    const key=norm(abbr)+'|'+norm(p.name);
+    const stat=statMap.get(key)||{};
+    if(stat.name)matched.add(key);
+    const baseContract={...p,source:league.contractSource+'#page='+p.sourcePage,
+      sourceType:'league',verification:'source_backed',announced:league.publishedAt,
+      note:'B.LEAGUE公式 2026-27開幕時点。オプション年は保証年を意味しない。'};
+    const later=curated.get(key);
+    const contract=later&&later.announced>league.publishedAt?later:baseContract;
+    return {...stat,club:p.club,abbr,category:p.category,name:p.name,
+      number:p.number,openingStatus:p.status,contract};
+  });
+  // Players added after opening-day cannot be guessed from the opening PDF.
+  // Keep them visible with current stats; show unknown terms unless separately
+  // verified in the curated club-source release collection.
+  for(const stat of stats.players){
+    const key=norm(stat.club)+'|'+norm(stat.name);
+    if(matched.has(key))continue;
+    joined.push({...stat,category:'B.PREMIER',
+      club:fullByAbbr.get(stat.club)||stat.club,abbr:stat.club,
+      openingStatus:'post_opening',contract:curated.get(key)||null});
+  }
+  if(league.players.length!==719||league.salary.length!==51)throw Error('Official PDF coverage incomplete');
   $('#rosterUpdated').textContent='OFFICIAL 719 · '+league.publishedAt;$('#contractUpdated').textContent='CURRENT STATS '+(stats.updated?.players||'—');
   optionsForFilters();updateWords();render();
  }catch(err){$('#results').innerHTML='<tr><td colspan="12" class="empty">Data unavailable: '+esc(err.message)+'</td></tr>';console.error(err)}
