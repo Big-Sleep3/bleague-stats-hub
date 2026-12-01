@@ -38,7 +38,9 @@ function adjustment(abbr){
  const h=hist(abbr),ref=median(Object.values(history.seasons["2025-26"]).map(x=>x.thousandYen));
  if(!h.y25||!ref)return 1;
  const level=cap(Math.log(h.y25/ref),-1.6,1.6);
- const trend=h.y24?cap(Math.log(h.y25/h.y24),-.8,.8):0;
+ const recentTrend=h.y24?Math.log(h.y25/h.y24):0;
+ const earlierTrend=h.y23&&h.y24?Math.log(h.y24/h.y23):recentTrend;
+ const trend=h.y24?cap(.75*recentTrend+.25*earlierTrend,-.8,.8):0;
  return cap(1+.035*Math.tanh(level)+.025*Math.tanh(trend),.94,1.06);
 }
 function weight(p){
