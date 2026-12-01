@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B.LEAGUE CONTRACT HUB | 年俸シナリオ / Salary Scenario</title>
+<style>
+:root{--ink:#172f40;--teal:#087e80;--bg:#f3f7f9;--line:#d9e6e9;--muted:#617886}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+h1{font-size:clamp(25px,3vw,38px);margin:8px 0 10px}
+h2{font-size:20px;margin:0 0 10px}
+a{color:var(--teal)}
+header{background:linear-gradient(110deg,#112e42,#1e5261);color:white;padding:26px max(18px,calc((100vw - 1460px)/2))}
+header small{color:#9dcbcf;letter-spacing:.14em;font-size:11px;font-weight:800}
+header p{color:#d7e9ea;margin:0;max-width:850px}
+main{max-width:1480px;margin:18px auto;padding:0 16px 35px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:15px}
+.toolbar a,.toolbar button{border:1px solid #bcd0d6;background:white;border-radius:8px;padding:9px 12px;color:#213f4e;font-weight:800;text-decoration:none}
+.toolbar button{cursor:pointer}
+.section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px;margin-bottom:15px}
+.warning{border-left:4px solid #d0a053;background:#fff9e9;padding:12px 15px;margin:12px 0;font-size:13px;color:#765223}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:#f4f9f9;border:1px solid var(--line);border-radius:9px;padding:13px}
+.stat strong{display:block;font-size:clamp(20px,2.3vw,28px);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px;font-weight:650}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:15px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:750}
+input[type=search],input[type=number],select{font:inherit;border:1px solid #b8cdd3;background:#fff;border-radius:8px;padding:9px;color:var(--ink);min-height:40px;min-width:140px}
+input[type=range]{width:190px;accent-color:#087f7d}
+input[type=checkbox]{width:18px;height:18px;accent-color:#087f7d}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #12aba7;outline-offset:2px}
+.button{background:#163c50;color:white;padding:11px 15px;border:0;border-radius:8px;font-weight:800}
+.status{font-size:12px;color:#147078;font-weight:750}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;min-width:1080px;width:100%;font-variant-numeric:tabular-nums}
+th{background:#e6f0f3;font-size:12px;color:#395968;text-align:right;position:sticky;top:0;padding:12px;border-bottom:1px solid #d6e3e6}
+th:first-child,th:nth-child(2){text-align:left}
+td{padding:11px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #edf1f3}
+td:first-child,td:nth-child(2){text-align:left}
+tr.selected td{background:#eaf8f6}
+tr:hover td{background:#f5fafb}
+.player-link{border:0;background:none;font-weight:850;color:#126b75;padding:0;text-align:left}
+.subtle,.hint{color:var(--muted);font-size:12px}
+.detail-top{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.money{font-size:clamp(22px,3vw,32px);font-weight:850;letter-spacing:-.02em;color:#113d50;font-variant-numeric:tabular-nums}
+.range{font-size:17px;font-weight:800}
+.finance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.finance>div{border-radius:8px;border:1px solid var(--line);background:#f7fafb;padding:10px}
+.finance strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.finance small{font-size:11px;color:var(--muted)}
+.sources{display:flex;gap:14px;flex-wrap:wrap}
+.divider{height:1px;background:#e5ecee;margin:16px 0}
+@media(max-width:800px){.finance{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){main{padding:0 10px}.section{padding:13px}.summary{grid-template-columns:1fr 1fr}.stat{padding:10px}.stat strong{font-size:20px}.controls label{flex:1 1 42%}input[type=search],input[type=number],select{min-width:0;width:100%}.detail-top{display:block}}
+</style>
+<link rel="stylesheet" href="../hub-nav.css?v=20261201"><script defer src="../hub-nav.js?v=20261201"></script>
+</head><body>
+<header><small>DATA & RECRUITING / 2026–27 / EXPERIMENTAL MODEL</small>
+<h1 id="title">選手年俸シナリオ・ラボ</h1>
+<p id="subtitle">公開成績・クラブ総報酬・過去の人件費から仮想的に配分。実年俸ではない。</p></header>
+<main>
+<div class="toolbar"><a href="./index.html">← 契約HUB</a><a href="./salary.html">クラブ報酬・キャップ</a>
+<button type="button" id="ja">日本語</button><button type="button" id="en">English</button>
+<span id="status" class="status" role="status">公式データを読み込み中…</span></div>
+<div id="disclaimer" class="warning">実年俸を示すものではない未検証シナリオ。過去の人件費は選手以外のスタッフ分も含む。</div>
+<section class="section">
+<h2>MODEL ASSUMPTIONS — 配分条件</h2>
+<div class="controls">
+<label>仮定する選手配分比率 <span id="poolLabel">84%</span>
+<input id="pool" type="range" min="65" max="95" value="84" step="1"></label>
+<label style="flex-direction:row;align-items:center;gap:8px;font-size:13px">
+<input id="historical" type="checkbox" checked> 過去のトップチーム人件費で微調整</label>
+</div>
+<div class="hint">2026-27クラブみなし報酬総額 × 仮定の配分比率 × 過去の人件費補正を、選手の出場時間・得点・効率などで按分。補正幅は最大±6%。過去の人件費自体を選手の給与とみなしていない。</div>
+<div class="summary">
+<div class="stat"><strong id="activeCount">—</strong><span>モデル対象（開幕時点・掲載継続）</span></div>
+<div class="stat"><strong id="matchedCount">—</strong><span>現行成績を照合できた人数</span></div>
+<div class="stat"><strong id="visibleCount">—</strong><span>現在の表示件数</span></div>
+</div>
+<p class="hint">PO/TOと年俸は直接対応しない。登録抹消済み5人の年額配分は対象外。B.ONE・B.NEXTは今回の試作対象外。</p>
+</section>
+<section class="section">
+<div class="detail-top">
+<div><h2>選手別の仮想配分シナリオ</h2><p class="hint">金額は円表示。レンジ幅は恣意的な不確実性設定で、統計的な信頼区間ではない。</p></div>
+<button type="button" id="export" class="button">シナリオCSV ↓</button>
+</div>
+<div class="controls">
+<label>クラブ<select id="club"><option value="">全26クラブ</option></select></label>
+<label>選手<input type="search" id="search" placeholder="選手名で検索"></label>
+<label>順位の基準<select id="sort"><option value="high">シナリオ中心額</option><option value="ppg">PPG</option><option value="minpg">MIN/G</option></select></label>
+<label>順序<select id="direction"><option value="desc">↓ 高い順</option><option value="asc">↑ 低い順</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>選手</th><th>クラブ</th><th>GP</th><th>MIN/G</th><th>PTS/G</th><th>推定ではないモデル配分レンジ</th><th>25-26人件費</th></tr></thead><tbody id="rows"><tr><td colspan="7">読み込み中…</td></tr></tbody></table></div>
+</section>
+<section class="section">
+<h2 id="detailHeading">選手別のシナリオ内訳</h2>
+<div id="detailName" style="font-weight:850;font-size:17px">—</div>
+<p id="detailStats" class="hint">—</p>
+<div class="detail-top">
+<div><div class="hint">MODEL MIDPOINT / 仮想中心額</div><div class="money" id="center">—</div></div>
+<div><div class="hint">UNVERIFIED RANGE / 仮想レンジ</div><div class="range" id="range">—</div></div>
+</div>
+<p id="confidence" class="hint"></p>
+<div class="finance">
+<div><small>2026-27 みなし報酬総額（選手契約など）</small><strong id="cap">—</strong></div>
+<div><small>2025-26 トップチーム人件費</small><strong id="history25">—</strong></div>
+<div><small>2024-25 トップチーム人件費</small><strong id="history24">—</strong></div>
+<div><small>2023-24 トップチーム人件費</small><strong id="history23">—</strong></div>
+</div>
+<p class="hint">過去人件費による補正：<strong id="impact">—</strong>（前年とその前の実績から最大±6%の小幅調整）</p>
+<div class="divider"></div>
+<h2 style="font-size:16px">手入力の仮想条件（公式・SNSの事実として保存しない）</h2>
+<div class="controls">
+<label>Career scenario<select id="career">
+<option value="none">未設定・加点なし</option>
+<option value="domestic">国内主要実績があると仮定</option>
+<option value="national">代表歴があると仮定</option>
+<option value="international">欧州・海外主要実績があると仮定</option>
+<option value="nba">NBA級実績があると仮定</option>
+</select></label>
+<label>SNS follower scenario<input type="number" min="0" max="999999999" step="1" id="followers" placeholder="未入力（実測していない）"></label>
+</div>
+<p class="hint">キャリア・SNSは未収集。上の値は選んだ選手にだけ適用する仮想ケースで、実際のキャリア歴やフォロワー数を表すものではない。競技能力と商業価値を混同しないため、SNS補正は最大+6%。</p>
+<div class="divider"></div>
+<h2 style="font-size:16px">公式データの出典</h2>
+<div class="sources">
+<a id="sourceNew" href="https://www.bleague.jp/files/user/2026-27_salary.pdf" target="_blank" rel="noopener">2026-27 クラブみなし報酬総額</a>
+<a id="sourceOld" href="https://www.bleague.jp/files/user/about/pdf/financial_settlement_2025.pdf" target="_blank" rel="noopener">過去シーズン・トップチーム人件費</a>
+<a href="https://www.bleague.jp/about/management/" target="_blank" rel="noopener">B.LEAGUE経営情報</a>
+</div>
+<p class="hint">年度末が3月・6月・12月と異なるクラブがあるため、前年同士の比較にも注意。2026-27の個人給与は未公開。</p>
+</section>
+</main>
+<script src="./salary-model.js?v=20261201" defer></script>
+</body></html>
