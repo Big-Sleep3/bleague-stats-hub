@@ -23,7 +23,7 @@ class HistoricalPayrollTest(unittest.TestCase):
         self.assertEqual(set(d["seasons"]["2025-26"]),
                          {x["abbr"] for x in stats["advanced"]})
         self.assertEqual(d["valuesUnit"],"thousand JPY")
-        self.assertIn("coaches/staff",d["caveats"][0])
+        self.assertIn("coach/staff",d["caveats"][0])
         for season, entries in d["seasons"].items():
             self.assertEqual(len(d["pdfSha256"][season]),64)
             for club,item in entries.items():
