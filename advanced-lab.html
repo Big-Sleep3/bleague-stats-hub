@@ -19,7 +19,7 @@ input{min-width:220px;flex:1;max-width:400px}select{max-width:230px}.spacer{flex
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 th{position:sticky;top:0;background:#e9f1f3;color:var(--navy);font-size:11px;z-index:2;cursor:pointer;user-select:none}
 tr:hover td{background:#f1faf8}th:nth-child(1),td:nth-child(1){text-align:left;position:sticky;left:0;z-index:1;background:white;min-width:150px}
-th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.missing{color:#9daab2}th .arrow{color:var(--teal)}
+th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.missing{color:#9daab2}th .arrow{color:var(--teal)}th.th-static{cursor:default}.shot-mix{display:flex;width:125px;height:10px;overflow:hidden;border-radius:6px;background:#e4edf0;margin-left:auto}.shot-mix .twopt{background:#0f8a85;height:100%}.shot-mix .threept{background:#d6a652;height:100%}.shot-legend{font-size:11px;color:var(--muted)}.shot-legend .two{color:#087a75;font-weight:850}.shot-legend .three{color:#9d711c;font-weight:850}
 .legend{margin-top:18px;background:var(--soft);border:1px solid #c8e9e3;padding:14px 16px;border-radius:10px}
 .legend strong{color:var(--navy)}.legend p{font-size:12px;line-height:1.7}
 .meta{color:var(--muted);font-size:12px;margin:18px 0}footer{color:var(--muted);font-size:12px;padding-bottom:50px}
@@ -35,6 +35,7 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
     <button id="teamBtn" class="active" aria-pressed="true">クラブ / Teams</button>
     <button id="playerBtn" aria-pressed="false">選手 / Players</button>
     <input id="query" placeholder="クラブ・選手を検索" aria-label="Search club or player">
+    <label id="playerGroupWrap" hidden style="font-size:12px;font-weight:750;color:var(--muted)">ショット構成・指標 <select id="playerGroup" aria-label="Player stat group"><option value="all">全項目</option><option value="shots">シュート構成</option><option value="other">その他の効率</option></select></label>
     <select id="metric" aria-label="Sort metric"></select>
     <div class="spacer"></div>
     <button id="langBtn" aria-label="Switch language">English</button>
@@ -57,7 +58,7 @@ const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
 const add=(...values)=>values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0):null;
 const mul=(value,factor)=>Number.isFinite(value)?value*factor:null;
 const per40=(v,t)=>{if(!Number.isFinite(v)||typeof t!=="string"||! /^\d+:\d{2}$/.test(t))return null;const x=t.split(":").map(Number);const m=x[0]+x[1]/60;return m>0?40*v/m:null};
-const state={view:"team",lang:"ja",query:"",sort:"ortg",desc:true,teams:[],players:[],dataset:null};
+const state={view:"team",lang:"ja",query:"",sort:"ortg",desc:true,playerGroup:"all",teams:[],players:[],dataset:null};
 const defs={
 team:[
 ["abbr","クラブ","Team","text"],
@@ -72,15 +73,23 @@ team:[
 player:[
 ["label","選手","Player","text"],["club","クラブ","Team","text"],["gp","GP","GP","int"],["mpg","MIN","MIN","text"],
 ["ppg","PTS","PTS","one"],["p40","PTS/40*","PTS/40*","one"],
-["efg","eFG%*","eFG%*","pct"],["ts","TS%*","TS%*","pct"],["threepar","3PAr%*","3PAr%*","pct"],
+["twopar","2P Ratio*","2P Ratio*","pct"],["threepar","3P Ratio*","3P Ratio*","pct"],["shotmix","2P / 3P 構成","2P / 3P Mix","mix"],
+["p2share","2P得点比率*","2P Scoring%*","pct"],["p3share","3P得点比率*","3P Scoring%*","pct"],["ftshare","FT得点比率*","FT Scoring%*","pct"],
+["efg","eFG%*","eFG%*","pct"],["ts","TS%*","TS%*","pct"],
 ["ftr","FTr%*","FTr%*","pct"],["tovrate","TOV%*","TOV%*","pct"],
 ["astto","AST/TO*","AST/TO*","two"],["ast40","AST/40*","AST/40*","one"],
 ["reb40","REB/40*","REB/40*","one"],["stocks40","STL+BLK/40*","STL+BLK/40*","two"],
 ["plusminus","+/-","+/-","signed"]
 ]};
+const playerColumnGroups={
+ all:null,
+ shots:new Set(["label","club","gp","mpg","ppg","twopar","threepar","shotmix","p2share","p3share","ftshare","efg","ts","ftr"]),
+ other:new Set(["label","club","gp","mpg","ppg","p40","efg","ts","ftr","tovrate","astto","ast40","reb40","stocks40","plusminus"])
+};
+function shownColumns(){const all=defs[state.view];const subset=state.view==="player"?playerColumnGroups[state.playerGroup]:null;return subset?all.filter(c=>subset.has(c[0])):all}
 const ui={
-ja:{desc:"公式取得値と、公式平均値から計算した派生指標を比較する実験版。",search:"クラブ・選手を検索",team:"クラブ アドバンスドスタッツ",player:"選手 アドバンスドスタッツ",legend:"数値の種類・解釈",note:"公式: B.LEAGUE掲載値。算出*: 公式の1試合平均（小数丸め）から再計算した参考値で、公式原データの精密な通算値と一致するとは限りません。%は百分率表記。欠損は — 。TOV%* は TOV÷(FGA＋0.44×FTA＋TOV) によるBOX上の概算（ガベージタイム除外や実ポゼッションによるTOV%とは異なります）。守備側のOPP TOV%やエリア別失点は公式対戦BOX/位置データを検証するまで表示しません。",rows:"件",upd:"公式掲載",got:"実データ取得"},
-en:{desc:"Experimental official and derived metrics. Asterisked figures are computed from published rounded averages.",search:"Search clubs or players",team:"Team Advanced Stats",player:"Player Advanced Stats",legend:"Data quality and definitions",note:"Official: published by B.LEAGUE. Derived*: calculated from rounded per-game averages and may differ from precise season totals. Percentages are displayed as %; missing means —. TOV%* uses a box-score estimate: TOV / (FGA + 0.44×FTA + TOV), which is not directly comparable to possession-based or garbage-time-excluded rates. Opponent TOV% and shot-zone defense await verified game BOX/shot-location data.",rows:"rows",upd:"Official posting",got:"Actual retrieval"}};
+ja:{desc:"公式取得値と、公式平均値から計算した派生指標を比較する実験版。選手タブで『シュート構成』のみ表示も可能。",search:"クラブ・選手を検索",team:"クラブ アドバンスドスタッツ",player:"選手 アドバンスドスタッツ",legend:"数値の種類・解釈",note:"公式: B.LEAGUE掲載値。算出*: 公式の1試合平均（小数丸め）から再計算した参考値で、正確な通算値と一致するとは限りません。2P Ratio*=2PA÷FGA、3P Ratio*=3PA÷FGA（試投構成比）。2P・3P・FT得点比率*=各得点を［2×2PM＋3×3PM＋FTM］で割った割合（丸められた平均値による概算）。シュート構成バーは2PAと3PAの比率を視覚化し、合計100%となるよう両試投の合計で正規化。0試投・欠損は — 。2P Ratioと3P Ratioは公式の小数丸めにより合計が100%と前後する場合があります。TOV%* は TOV÷(FGA＋0.44×FTA＋TOV) によるBOX上の概算。",rows:"件",upd:"公式掲載",got:"実データ取得"},
+en:{desc:"Official and derived statistics. Choose Shot Profile on the player tab to compare shot frequency and scoring mix.",search:"Search clubs or players",team:"Team Advanced Stats",player:"Player Advanced Stats",legend:"Data quality and definitions",note:"Official: B.LEAGUE published stats. Derived*: calculated from rounded per-game averages, so exact season totals may differ. 2P Ratio*=2PA/FGA and 3P Ratio*=3PA/FGA (attempt frequency). 2P/3P/FT Scoring%*=2×2PM, 3×3PM and FTM divided by their summed approximate points. Shot Mix bar normalizes 2PA+3PA to 100%. Zero attempts or missing data show —. Attempt ratios may sum slightly above/below 100% due to rounding. TOV%* is estimated as TOV/(FGA+0.44×FTA+TOV).",rows:"rows",upd:"Official posting",got:"Actual retrieval"}};
 const teamNamesEn={"滋賀":"Shiga","名古屋D":"Nagoya D","東京SR":"Sunrockers Shibuya","仙台":"Sendai","群馬":"Gunma","京都":"Kyoto","琉球":"Ryukyu","三遠":"San-en","大阪":"Osaka","長崎":"Nagasaki","北海道":"Hokkaido","広島":"Hiroshima","横浜BC":"Yokohama BC","神戸":"Kobe","佐賀":"Saga","富山":"Toyama","島根":"Shimane","宇都宮":"Utsunomiya","A東京":"Alvark Tokyo","秋田":"Akita","茨城":"Ibaraki","信州":"Shinshu","千葉J":"Chiba Jets","三河":"Mikawa","川崎":"Kawasaki","A千葉":"Altiri Chiba"};
 const teamLabel=(name,lang)=>lang==="en"?(teamNamesEn[name]||name):name;
 function makeRows(d){
@@ -91,10 +100,15 @@ function makeRows(d){
  ftr:rate(num(b.FTAPG),num(b.FGAPG)),threepar:rate(num(b["3FGAPG"]),num(b.FGAPG)),
  astto:num(v["AST/TO"]),paint:num(v["%PTSPITP"]),p2:num(v["%PTS2PT"]),
  p3:num(v["%PTS3PT"]),ftshare:num(v["%PTSFT"]),opppts:num(b.OPPPTSPG)}})
- state.players=d.players.map(p=>{const fga=num(p.FGAPG),fta=num(p.FTAPG),fgm=num(p.FGMPG),tpm=num(p["3FGMPG"]),tpa=num(p["3FGAPG"]),tov=num(p.TOPG);
+ state.players=d.players.map(p=>{const fga=num(p.FGAPG),fta=num(p.FTAPG),fgm=num(p.FGMPG),tpm=num(p["3FGMPG"]),tpa=num(p["3FGAPG"]),tov=num(p.TOPG),twoa=num(p["2FGAPG"]),twom=num(p["2FGMPG"]),ftm=num(p.FTMPG);
+ const scoringTotal=add(mul(twom,2),mul(tpm,3),ftm);
+ const attemptTotal=add(twoa,tpa);
+ const shotmix=attemptTotal>0?{two:rate(twoa,attemptTotal),three:rate(tpa,attemptTotal)}:null;
  return{label:state.lang==="en"?(p.name_en||p.name):p.name,labelJa:p.name,labelEn:p.name_en||p.name,club:p.club,clubJa:p.club,clubEn:teamLabel(p.club,"en"),gp:num(p.G),mpg:p.MINPG,ppg:num(p.PPG),p40:per40(num(p.PPG),p.MINPG),
  efg:rate(add(fgm,mul(tpm,.5)),fga),ts:rate(num(p.PPG),mul(add(fga,mul(fta,.44)),2)),
- threepar:rate(tpa,fga),ftr:rate(fta,fga),tovrate:rate(tov,add(fga,mul(fta,.44),tov)),
+ twopar:rate(twoa,fga),threepar:rate(tpa,fga),shotmix,
+ p2share:rate(mul(twom,2),scoringTotal),p3share:rate(mul(tpm,3),scoringTotal),ftshare:rate(ftm,scoringTotal),
+ ftr:rate(fta,fga),tovrate:rate(tov,add(fga,mul(fta,.44),tov)),
  astto:tov>0?num(p.APG)/tov:null,ast40:per40(num(p.APG),p.MINPG),
  reb40:per40(num(p.RPG),p.MINPG),stocks40:per40(add(num(p.STPG),num(p.BSPG)),p.MINPG),
  plusminus:num(p["+/-"])}})
@@ -117,24 +131,28 @@ function render(){
  $("legendTitle").textContent=t.legend;$("legendText").textContent=t.note;$("langBtn").textContent=state.lang==="ja"?"English":"日本語";
  $("teamBtn").classList.toggle("active",state.view==="team");$("playerBtn").classList.toggle("active",state.view==="player");
  $("teamBtn").setAttribute("aria-pressed",String(state.view==="team"));$("playerBtn").setAttribute("aria-pressed",String(state.view==="player"));
- const columns=defs[state.view],selected=state.sort;
- $("metric").replaceChildren(...columns.filter(c=>c[3]!=="text").map(c=>{const o=document.createElement("option");o.value=c[0];o.textContent=c[state.lang==="ja"?1:2];o.selected=c[0]===selected;return o}));
- const tr=document.createElement("tr");for(const c of columns){const th=document.createElement("th");th.scope="col";th.textContent=c[state.lang==="ja"?1:2]+(selected===c[0]?(state.desc?" ▼":" ▲"):"");th.onclick=()=>{if(state.sort===c[0])state.desc=!state.desc;else{state.sort=c[0];state.desc=true}render()};tr.append(th)}
+ $("playerGroupWrap").hidden=state.view!=="player";
+ const groupSelect=$("playerGroup");groupSelect.value=state.playerGroup;
+ for(const [value,jaText,enText] of [["all","全項目","All stats"],["shots","シュート構成","Shot Profile"],["other","その他の効率","Other Efficiency"]]){groupSelect.querySelector(`option[value="${value}"]`).textContent=state.lang==="ja"?jaText:enText}
+ const columns=shownColumns(),selected=state.sort;
+ $("metric").replaceChildren(...columns.filter(c=>c[3]!=="text"&&c[3]!=="mix").map(c=>{const o=document.createElement("option");o.value=c[0];o.textContent=c[state.lang==="ja"?1:2];o.selected=c[0]===selected;return o}));
+ const tr=document.createElement("tr");for(const c of columns){const th=document.createElement("th");th.scope="col";const sortable=c[3]!=="text"&&c[3]!=="mix";th.textContent=c[state.lang==="ja"?1:2]+(selected===c[0]?(state.desc?" ▼":" ▲"):"");if(sortable){th.setAttribute("tabindex","0");th.setAttribute("aria-sort",selected===c[0]?(state.desc?"descending":"ascending"):"none");const action=()=>{if(state.sort===c[0])state.desc=!state.desc;else{state.sort=c[0];state.desc=true}render()};th.onclick=action;th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();action()}}}else th.classList.add("th-static");tr.append(th)}
  $("thead").replaceChildren(tr);const data=rows();const frag=document.createDocumentFragment();for(const r of data){const tr=document.createElement("tr");
  for(const c of columns){const td=document.createElement("td");const val=c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):r[c[0]];
- td.textContent=fmt(val,c[3]);if(val===null||val===undefined)td.className="missing";tr.append(td)}
+ if(c[3]==="mix"&&val){const bar=document.createElement("div");bar.className="shot-mix";bar.setAttribute("role","img");bar.setAttribute("aria-label",state.lang==="ja"?"2P "+val.two.toFixed(1)+"%、3P "+val.three.toFixed(1)+"%":"2P "+val.two.toFixed(1)+"%, 3P "+val.three.toFixed(1)+"%");bar.title=bar.getAttribute("aria-label");const two=document.createElement("span"),three=document.createElement("span");two.className="twopt";three.className="threept";two.style.width=val.two+"%";three.style.width=val.three+"%";bar.append(two,three);td.append(bar)}else td.textContent=fmt(val,c[3]);if(val===null||val===undefined)td.className="missing";tr.append(td)}
  frag.append(tr)}$("tbody").replaceChildren(frag);$("count").textContent=data.length+" "+t.rows;
  if(state.dataset){const d=state.dataset,u=d.updated||{},r=d.retrieved||{};
  $("source").textContent=t.upd+" — "+[u.advanced,u.basic,u.players].filter(Boolean).join(" / ")+" | "+t.got+" — "+[r.advanced,r.basic,r.players].filter(Boolean).join(" / ")}
 }
 function setView(view){state.view=view;state.sort=view==="team"?"ortg":"ppg";state.desc=true;render()}
+$("playerGroup").addEventListener("change",e=>{state.playerGroup=e.target.value;const visible=shownColumns().filter(c=>c[3]!=="text"&&c[3]!=="mix").map(c=>c[0]);if(!visible.includes(state.sort)){state.sort=state.playerGroup==="shots"?"threepar":"ppg";state.desc=true}render()});
 $("teamBtn").onclick=()=>setView("team");$("playerBtn").onclick=()=>setView("player");
 $("query").addEventListener("input",e=>{state.query=e.target.value;render()});
 $("metric").onchange=e=>{state.sort=e.target.value;state.desc=true;render()};
 $("langBtn").onclick=()=>{state.lang=state.lang==="ja"?"en":"ja";render()};
-$("csvBtn").onclick=()=>{const columns=defs[state.view],table=rows();const esc=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
+$("csvBtn").onclick=()=>{const columns=shownColumns(),table=rows();const esc=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
  const lines=[columns.map(c=>esc(c[state.lang==="ja"?1:2])).join(",")];
- for(const r of table)lines.push(columns.map(c=>esc(fmt(c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):r[c[0]],c[3]))).join(","));
+ for(const r of table)lines.push(columns.map(c=>esc(fmt(c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):c[3]==="mix"&&r.shotmix?("2P "+r.shotmix.two.toFixed(1)+"% / 3P "+r.shotmix.three.toFixed(1)+"%"):r[c[0]],c[3]))).join(","));
  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="bleague-"+state.view+"-advanced-"+state.lang+".csv";a.click();URL.revokeObjectURL(url)};
 fetch("./data/stats.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{
