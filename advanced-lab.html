@@ -22,7 +22,7 @@ tr:hover td{background:#f1faf8}th:nth-child(1),td:nth-child(1){text-align:left;p
 th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.missing{color:#9daab2}th .arrow{color:var(--teal)}th.th-static{cursor:default}.shot-mix{display:flex;width:125px;height:10px;overflow:hidden;border-radius:6px;background:#e4edf0;margin-left:auto}.shot-mix .twopt{background:#0f8a85;height:100%}.shot-mix .threept{background:#d6a652;height:100%}.shot-legend{font-size:11px;color:var(--muted)}.shot-legend .two{color:#087a75;font-weight:850}.shot-legend .three{color:#9d711c;font-weight:850}
 .legend{margin-top:18px;background:var(--soft);border:1px solid #c8e9e3;padding:14px 16px;border-radius:10px}
 .legend strong{color:var(--navy)}.legend p{font-size:12px;line-height:1.7}
-.meta{color:var(--muted);font-size:12px;margin:18px 0}footer{color:var(--muted);font-size:12px;padding-bottom:50px}
+.meta{color:var(--muted);font-size:12px;margin:18px 0}.four-note{padding:9px 12px;border:1px solid #c8e9e3;border-radius:8px;background:#f0faf8;color:#33565e;margin:10px 0;font-size:12px}.factor-off{border-bottom:3px solid #0d9287}.factor-def{border-bottom:3px solid #bd8a3a}footer{color:var(--muted);font-size:12px;padding-bottom:50px}
 @media(max-width:650px){header .wrap,main,footer{padding-left:13px;padding-right:13px}.controls{gap:7px}.controls button,.controls select{padding:7px}input{min-width:145px}}
 </style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
 </head>
@@ -34,13 +34,16 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
   <div class="controls" aria-label="Filters">
     <button id="teamBtn" class="active" aria-pressed="true">クラブ / Teams</button>
     <button id="playerBtn" aria-pressed="false">選手 / Players</button>
+    <button id="fourBtn" aria-pressed="false">4 FACTORS｜攻守</button>
     <input id="query" placeholder="クラブ・選手を検索" aria-label="Search club or player">
+    <label id="fourPeriodWrap" hidden style="font-size:12px;font-weight:750;color:var(--muted)"><span id="fourPeriodLabel">期間</span> <select id="fourPeriod" aria-label="Four Factors period"><option value="season">シーズン</option><option value="last5">直近5試合</option><option value="last3">直近3試合</option></select></label>
     <label id="playerGroupWrap" hidden style="font-size:12px;font-weight:750;color:var(--muted)"><span id="playerGroupLabel">表示する指標</span> <select id="playerGroup" aria-label="Player stat group"><option value="all">全項目</option><option value="shots">シュート構成</option><option value="other">その他の効率</option></select></label>
     <select id="metric" aria-label="Sort metric"></select>
     <div class="spacer"></div>
     <button id="langBtn" aria-label="Switch language">English</button>
     <button id="csvBtn">CSV ↓</button>
   </div>
+  <p class="four-note" id="fourIntro" hidden>OFFENSE：eFG%↑ / TOV%↓ / ORB%↑ / FTr —　DEFENSE：被eFG%↓ / 相手TOV%↑ / 被ORB%↓ / 被FTr↓。公式試合BOXから合計値で計算。</p>
   <section class="panel"><div class="bar"><strong id="tableTitle">クラブ アドバンスドスタッツ</strong><span id="count">Loading…</span></div>
   <div class="scroller" tabindex="0"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
   <div class="legend">
@@ -58,7 +61,7 @@ const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
 const add=(...values)=>values.every(Number.isFinite)?values.reduce((a,b)=>a+b,0):null;
 const mul=(value,factor)=>Number.isFinite(value)?value*factor:null;
 const per40=(v,t)=>{if(!Number.isFinite(v)||typeof t!=="string"||! /^\d+:\d{2}$/.test(t))return null;const x=t.split(":").map(Number);const m=x[0]+x[1]/60;return m>0?40*v/m:null};
-const state={view:"team",lang:"ja",query:"",sort:"ortg",desc:true,playerGroup:"all",teams:[],players:[],dataset:null};
+const state={view:"team",lang:"ja",query:"",sort:"ortg",desc:true,playerGroup:"all",fourPeriod:"season",fourTeams:[],fourLoaded:false,fourError:null,fourMeta:null,teams:[],players:[],dataset:null};
 const defs={
 team:[
 ["abbr","クラブ","Team","text"],
@@ -69,6 +72,13 @@ team:[
 ["astto","AST/TO","AST/TO","two"],["paint","PITP比率","Paint Pts %","pct"],
 ["p2","2PT得点比率","2PT Pts %","pct"],["p3","3PT得点比率","3PT Pts %","pct"],
 ["ftshare","FT得点比率","FT Pts %","pct"],["opppts","平均失点","Opp PPG","one"]
+],
+four:[
+["abbr","クラブ","Club","text"],["gpLabel","試合数","GP","text"],
+["offefg","OFF eFG%","OFF eFG%","pct"],["offtov","OFF TOV%","OFF TOV%","pct"],
+["offorb","OFF ORB%","OFF ORB%","pct"],["offftr","OFF FTr","OFF FTr","pct"],
+["defefg","DEF 被eFG%","DEF Opp eFG%","pct"],["deftov","DEF 相手TOV%","DEF Opp TOV%","pct"],
+["deforb","DEF 被ORB%","DEF Opp ORB%","pct"],["defftr","DEF 被FTr","DEF Opp FTr","pct"]
 ],
 player:[
 ["label","選手","Player","text"],["club","クラブ","Team","text"],["gp","GP","GP","int"],["mpg","MIN","MIN","text"],
@@ -119,18 +129,27 @@ function fmt(value,type){if(value===null||value===undefined||typeof value==="num
  if(type==="two")return Number(value).toFixed(2);
  if(type==="signed")return (value>0?"+":"")+Number(value).toFixed(1);
  return Number(value).toFixed(1)}
-function rows(){const search=state.query.trim().toLocaleLowerCase();return (state.view==="team"?state.teams:state.players).filter(r=>
+function rows(){const search=state.query.trim().toLocaleLowerCase();return (state.view==="team"?state.teams:state.view==="four"?state.fourTeams.map(r=>({...r,...(r.windows[state.fourPeriod]||{}),gpLabel:(r.windows[state.fourPeriod]?.gp??0)+"/"+r.expectedGp})):state.players).filter(r=>
   !search||Object.values(r).some(x=>typeof x==="string"&&x.toLocaleLowerCase().includes(search))).sort((a,b)=>{
+ if(state.view==="four"&&a.complete!==b.complete)return a.complete?-1:1;
  const x=a[state.sort],y=b[state.sort];if(x===null||x===undefined)return y===null||y===undefined?0:1;
  if(y===null||y===undefined)return -1;const order=typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"ja");
  return state.desc?-order:order
 })}
 function render(){
  const t=ui[state.lang];document.documentElement.lang=state.lang;$("description").textContent=t.desc;$("query").placeholder=t.search;
- $("tableTitle").textContent=state.view==="team"?t.team:t.player;
- $("legendTitle").textContent=t.legend;$("legendText").textContent=t.note;$("langBtn").textContent=state.lang==="ja"?"English":"日本語";
- $("teamBtn").classList.toggle("active",state.view==="team");$("playerBtn").classList.toggle("active",state.view==="player");
- $("teamBtn").setAttribute("aria-pressed",String(state.view==="team"));$("playerBtn").setAttribute("aria-pressed",String(state.view==="player"));
+ $("tableTitle").textContent=state.view==="team"?t.team:state.view==="four"?(state.lang==="ja"?"クラブ 4 Factors｜OFFENSE & DEFENSE":"Team Four Factors | Offense & Defense"):t.player;
+ $("legendTitle").textContent=t.legend;$("legendText").textContent=state.view==="four"?(state.lang==="ja"?
+"公式試合BOX（試合全体）から、対象期間の合計で計算。eFG%=(FGM+0.5×3PM)/FGA、TOV%=TOV/(FGA+0.44×FTA+TOV)、ORB%=ORB/(ORB+相手DREB)、FTr=FTA/FGA。守備は同じ計算を相手に適用。OFF eFG/ORBは高いほど良い、OFF TOVは低いほど良い。DEF 被eFG・被ORB・被FTrは低いほど良く、DEF 相手TOVは高いほど良い。FTrの良し悪しは文脈次第。全試合照合済みのクラブのみ厳密なランキング対象。未確認値は — と表示。取得・集計日時は公式掲載日時ではない。":
+"Computed from sums of verified official full-game boxes for the selected window: eFG%=(FGM+0.5×3PM)/FGA, TOV%=TOV/(FGA+0.44×FTA+TOV), ORB%=ORB/(ORB+opponent DREB), FTr=FTA/FGA. DEF applies the same formulas to opponents. Higher OFF eFG/ORB and lower OFF TOV are generally better; lower DEF opponent eFG/ORB/FTr and higher opponent TOV are preferred. FTr direction is context-dependent. Only fully verified clubs have comparable ranks; missing values are —. Retrieval time is not official publication time."):t.note;$("langBtn").textContent=state.lang==="ja"?"English":"日本語";
+ $("teamBtn").classList.toggle("active",state.view==="team");$("playerBtn").classList.toggle("active",state.view==="player");$("fourBtn").classList.toggle("active",state.view==="four");
+ $("teamBtn").setAttribute("aria-pressed",String(state.view==="team"));$("playerBtn").setAttribute("aria-pressed",String(state.view==="player"));$("fourBtn").setAttribute("aria-pressed",String(state.view==="four"));
+ $("fourPeriodWrap").hidden=state.view!=="four";$("fourIntro").hidden=state.view!=="four";
+ $("fourPeriodLabel").textContent=state.lang==="ja"?"対象期間":"Window";
+ for(const [key,ja,en] of [["season","シーズン","Season"],["last5","直近5試合","Last 5"],["last3","直近3試合","Last 3"]])$("fourPeriod").querySelector('option[value="'+key+'"]').textContent=state.lang==="ja"?ja:en;
+ $("fourPeriod").value=state.fourPeriod;
+ $("fourBtn").textContent=state.lang==="ja"?"4 FACTORS｜攻守":"4 FACTORS | OFF / DEF";
+ $("fourIntro").textContent=state.lang==="ja"?"OFF eFG%↑ / TOV%↓ / ORB%↑ / FTr（FTA/FGA）｜ DEF 被eFG%↓ / 相手TOV%↑ / 被ORB%↓ / 被FTr↓。公式試合BOXの合計から算出。":"OFF eFG%↑ / TOV%↓ / ORB%↑ / FTr (FTA/FGA) | DEF Opp eFG%↓ / Opp TOV%↑ / Opp ORB%↓ / Opp FTr↓. Calculated from official game-box totals.";
  $("playerGroupWrap").hidden=state.view!=="player";$("playerGroupLabel").textContent=state.lang==="ja"?"表示する指標":"Metric group";
  const groupSelect=$("playerGroup");groupSelect.value=state.playerGroup;
  for(const [value,jaText,enText] of [["all","全項目","All stats"],["shots","シュート構成","Shot Profile"],["other","その他の効率","Other Efficiency"]]){groupSelect.querySelector(`option[value="${value}"]`).textContent=state.lang==="ja"?jaText:enText}
@@ -140,13 +159,15 @@ function render(){
  $("thead").replaceChildren(tr);const data=rows();const frag=document.createDocumentFragment();for(const r of data){const tr=document.createElement("tr");
  for(const c of columns){const td=document.createElement("td");const val=c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):r[c[0]];
  if(c[3]==="mix"&&val){const bar=document.createElement("div");bar.className="shot-mix";bar.setAttribute("role","img");bar.setAttribute("aria-label",state.lang==="ja"?"2P "+val.two.toFixed(1)+"%、3P "+val.three.toFixed(1)+"%":"2P "+val.two.toFixed(1)+"%, 3P "+val.three.toFixed(1)+"%");bar.title=bar.getAttribute("aria-label");const two=document.createElement("span"),three=document.createElement("span");two.className="twopt";three.className="threept";two.style.width=val.two+"%";three.style.width=val.three+"%";bar.append(two,three);td.append(bar)}else td.textContent=fmt(val,c[3]);if(val===null||val===undefined)td.className="missing";tr.append(td)}
- frag.append(tr)}$("tbody").replaceChildren(frag);$("count").textContent=data.length+" "+t.rows;
+ frag.append(tr)}$("tbody").replaceChildren(frag);$("count").textContent=state.view==="four"&&!state.fourLoaded?(state.fourError||"Loading official games…"):(data.length+" "+t.rows);
+ if(state.view==="four"){$("source").textContent=state.fourMeta?(state.lang==="ja"?"公式ゲーム別BOX｜取得・集計日時 ":"Official game boxes | Retrieved and aggregated ")+(state.fourMeta.updated_at||"—")+(state.lang==="ja"?" ／ "+state.fourTeams.filter(r=>r.complete).length+"/26クラブの試合照合完了":" | "+state.fourTeams.filter(r=>r.complete).length+"/26 clubs with complete coverage"):(state.fourError||"Loading verified official B.LEAGUE game data…");return}
  if(state.dataset){const d=state.dataset,u=d.updated||{},r=d.retrieved||{};
  $("source").textContent=t.upd+" — "+[u.advanced,u.basic,u.players].filter(Boolean).join(" / ")+" | "+t.got+" — "+[r.advanced,r.basic,r.players].filter(Boolean).join(" / ")}
 }
-function setView(view){state.view=view;state.sort=view==="team"?"ortg":"ppg";state.desc=true;render()}
+function setView(view){state.view=view;state.sort=view==="team"?"ortg":view==="four"?"offefg":"ppg";state.desc=true;render()}
 $("playerGroup").addEventListener("change",e=>{state.playerGroup=e.target.value;const visible=shownColumns().filter(c=>c[3]!=="text"&&c[3]!=="mix").map(c=>c[0]);if(!visible.includes(state.sort)){state.sort=state.playerGroup==="shots"?"threepar":"ppg";state.desc=true}render()});
-$("teamBtn").onclick=()=>setView("team");$("playerBtn").onclick=()=>setView("player");
+$("teamBtn").onclick=()=>setView("team");$("playerBtn").onclick=()=>setView("player");$("fourBtn").onclick=()=>setView("four");
+$("fourPeriod").onchange=e=>{state.fourPeriod=e.target.value;render()};
 $("query").addEventListener("input",e=>{state.query=e.target.value;render()});
 $("metric").onchange=e=>{state.sort=e.target.value;state.desc=true;render()};
 $("langBtn").onclick=()=>{state.lang=state.lang==="ja"?"en":"ja";render()};
