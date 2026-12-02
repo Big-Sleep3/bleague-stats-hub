@@ -10,6 +10,7 @@ on:
       - 'contracts/index.html'
       - 'recruiting/*.html'
       - 'tests/test_hub_navigation.py'
+      - 'tests/test_advanced_browser.py'
       - '.github/workflows/hub-navigation-tests.yml'
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - 'advanced-lab.html'
       - 'contracts/index.html'
       - 'recruiting/*.html'
+      - 'tests/test_advanced_browser.py'
       - '.github/workflows/hub-navigation-tests.yml'
   workflow_dispatch:
 permissions:
