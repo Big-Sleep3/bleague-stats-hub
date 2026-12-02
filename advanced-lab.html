@@ -268,7 +268,7 @@ function render(){
  if(state.dataset){const d=state.dataset,u=d.updated||{},r=d.retrieved||{};
  $("source").textContent=t.upd+" — "+[u.advanced,u.basic,u.players].filter(Boolean).join(" / ")+" | "+t.got+" — "+[r.advanced,r.basic,r.players].filter(Boolean).join(" / ")}
 }
-function setView(view){state.view=view;state.sort=view==="team"?"ortg":view==="four"?"offefg":"ppg";state.desc=true;if(view==="four"&&location.hash!=="#four")history.replaceState(null,"","#four");render()}
+function setView(view){state.view=view;state.sort=view==="team"?"ortg":view==="four"?"offefg":"ppg";state.desc=true;if(view==="four"&&location.hash!=="#four")history.replaceState(null,"","#four");else if(view!=="four"&&location.hash==="#four")history.replaceState(null,"",location.pathname+location.search);render()}
 $("playerGroup").addEventListener("change",e=>{state.playerGroup=e.target.value;const visible=shownColumns().filter(c=>c[3]!=="text"&&c[3]!=="mix").map(c=>c[0]);if(!visible.includes(state.sort)){state.sort=state.playerGroup==="shots"?"threepar":"ppg";state.desc=true}render()});
 $("teamBtn").onclick=()=>setView("team");$("playerBtn").onclick=()=>setView("player");$("fourBtn").onclick=()=>setView("four");
 $("fourPeriod").onchange=e=>{state.fourPeriod=e.target.value;render()};
