@@ -134,7 +134,8 @@ class AdvancedLabBrowserTests(unittest.TestCase):
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=True)
             context=browser.new_context(accept_downloads=True)
-            page=context.new_page(viewport={"width":1350,"height":860})
+            page=context.new_page()
+            page.set_viewport_size({"width":1350,"height":860})
             errors=[]
             page.on("pageerror",lambda err:errors.append(str(err)))
             page.goto("http://127.0.0.1:%s/advanced-lab.html#four" %
