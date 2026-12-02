@@ -125,5 +125,79 @@ class AdvancedLabBrowserTests(unittest.TestCase):
             browser.close()
 
 
+    def test_four_factors_offense_defense_windows_and_csv(self):
+        import json
+        import csv
+        from playwright.sync_api import sync_playwright
+        defense=json.loads((ROOT/"data/defense.json").read_text(encoding="utf-8"))
+        shinshu=next(c for c in defense["clubs"] if c["abbr"]=="信州")
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True)
+            context=browser.new_context(accept_downloads=True)
+            page=context.new_page()
+            page.set_viewport_size({"width":1350,"height":860})
+            errors=[]
+            page.on("pageerror",lambda err:errors.append(str(err)))
+            page.goto("http://127.0.0.1:%s/advanced-lab.html#four" %
+                      self.server.server_port,wait_until="networkidle")
+            self.assertEqual(page.locator("#fourBtn").get_attribute("aria-pressed"),"true")
+            self.assertEqual(page.locator("#tbody tr").count(),26)
+            self.assertIn("4 Factors",page.locator("#tableTitle").inner_text())
+            headings=page.locator("#thead").inner_text()
+            for key in ("OFF eFG%","OFF TOV%","OFF ORB%","OFF FTr",
+                        "DEF 被eFG%","DEF 相手TOV%","DEF 被ORB%","DEF 被FTr"):
+                self.assertIn(key,headings)
+            verified=page.evaluate("state.fourTeams.filter(t=>t.complete).length")
+            self.assertEqual(verified,26)
+            row=page.evaluate("state.fourTeams.find(t=>t.abbr==='信州')")
+            self.assertEqual(row["windows"]["season"]["gp"],shinshu["gp"])
+            for key,local in [("opp_efg_pct","defefg"),("opp_tov_pct","deftov"),
+                              ("opp_oreb_pct","deforb"),("opp_ftr","defftr")]:
+                self.assertAlmostEqual(row["windows"]["season"][local]/100,
+                                       shinshu["metrics"][key],places=10)
+            # 4 Factors percentages must use multi-game totals, not average game rates.
+            self.assertAlmostEqual(page.evaluate(
+                "computeFourFactors([{own:{box:{FGM:5,FGA:10,'3PM':2,FTA:2,TOV:1,OREB:2},dreb:5},"
+                "opp:{box:{FGM:4,FGA:10,'3PM':1,FTA:2,TOV:2,OREB:1},dreb:8}},"
+                "{own:{box:{FGM:2,FGA:4,'3PM':1,FTA:1,TOV:2,OREB:1},dreb:4},"
+                "opp:{box:{FGM:3,FGA:5,'3PM':1,FTA:1,TOV:1,OREB:1},dreb:3}}]).offorb"),
+                100*3/(3+11),places=8)
+            page.locator("#fourPeriod").select_option("last5")
+            self.assertEqual(page.evaluate(
+                "state.fourTeams.find(t=>t.abbr==='信州').windows.last5.gp"),5)
+            self.assertIn("5/"+str(shinshu["expected_gp"]),
+                          page.locator("#tbody").inner_text())
+            page.locator("#fourPeriod").select_option("last3")
+            self.assertEqual(page.evaluate(
+                "state.fourTeams.find(t=>t.abbr==='信州').windows.last3.gp"),3)
+            page.locator("#fourPeriod").select_option("season")
+            page.locator("#metric").select_option("offorb")
+            values=page.evaluate("() => rows().map(r=>r.offorb)")
+            self.assertEqual(values,sorted(values,reverse=True))
+            page.locator("#thead th").filter(has_text="OFF ORB%").click()
+            asc=page.evaluate("() => rows().map(r=>r.offorb)")
+            self.assertEqual(asc,sorted(asc))
+            page.locator("#query").fill("信州")
+            self.assertEqual(page.locator("#tbody tr").count(),1)
+            self.assertIn("18/18",page.locator("#tbody").inner_text())
+            with page.expect_download() as downloaded:
+                page.locator("#csvBtn").click()
+            with open(downloaded.value.path(),encoding="utf-8-sig",newline="") as fh:
+                csv_rows=list(csv.reader(fh))
+            self.assertEqual(len(csv_rows),2)
+            self.assertIn("OFF ORB%",csv_rows[0])
+            self.assertIn("DEF 被eFG%",csv_rows[0])
+            page.locator("#langBtn").click()
+            self.assertIn("Team Four Factors",page.locator("#tableTitle").inner_text())
+            self.assertIn("DEF Opp ORB%",page.locator("#thead").inner_text())
+            self.assertIn("Last 5",page.locator("#fourPeriod").inner_text())
+            page.locator("#playerBtn").click()
+            self.assertTrue(page.locator("#fourPeriodWrap").is_hidden())
+            self.assertGreaterEqual(page.locator("#tbody tr").count(),0)
+            self.assertEqual(errors,[])
+            context.close()
+            browser.close()
+
+
 if __name__ == "__main__":
     unittest.main()
