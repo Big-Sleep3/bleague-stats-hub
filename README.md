@@ -13,6 +13,19 @@ GitHub → Settings → Pages → Build and deployment → Deploy from a branch 
 初期版のクラブ詳細は2026-10-26 02:24 JST更新の保存済み26クラブ。クラブ基本は初期0クラブ、個人成績は9選手の抜粋。全データを取得したという意味ではない。
 
 
+## FOUR FACTORS（2026–27 B.PREMIER 全26クラブ）
+
+[ADVANCED LAB の4 FACTORS](https://big-sleep3.github.io/bleague-stats-hub/advanced-lab.html#four) では、攻撃（OFF）と守備（DEF）の4 Factorsを同じ公式試合別BOXから算出して比較できる。
+
+- **eFG%:** `(FGM + 0.5 × 3PM) / FGA`
+- **TOV%:** `TOV / (FGA + 0.44 × FTA + TOV)` （BOXベースの推定ポゼッション）
+- **ORB%:** `ORB / (ORB + 相手DREB)` （自チームのOR本数／試投数ではない）
+- **FTr:** `FTA / FGA` （FTM/FGAではない）
+
+DEFは相手の同じ4指標。一般にOFF eFG%・ORB%は高いほど、OFF TOV%は低いほど良く、DEFは被eFG%・被ORB%・被FTrが低く相手TOV%が高いほど良い。FTrの方向は文脈も考慮。
+
+公式の試合別JSON `data/defense-games.json` の試合双方のBOX＋DREBを照合し、**各期間の通算値の分子・分母を合計してから割合を算出**する。試合ごとの%の平均は使わない。DEF側の全4数値と直近3/5試合IDを `data/defense.json` とクロスチェックし、照合不一致のクラブは比較可能ランキングの対象外。未確認はN/A扱い。データの元になった公式試合と取得・集計日時を表示する。期間はシーズン全体／直近5／直近3試合、ランキング、ソート、クラブ検索、日英表示、CSV出力に対応。DEFENSE LAB更新時に自動的に反映され、STATS HUB本体の通知Revisionは変更しない。
+
 ## ページ切り替え（共通ナビ）
 
 全公開ページの先頭に共通の STATS HUB ナビゲーションを配置。PCでは横並びの8リンク、スマホでは「ページを移動」のプルダウンとスワイプ可能なクイックリンクで行き先を選べる。
