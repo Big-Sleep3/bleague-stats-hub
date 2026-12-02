@@ -123,6 +123,110 @@ function makeRows(d){
  reb40:per40(num(p.RPG),p.MINPG),stocks40:per40(add(num(p.STPG),num(p.BSPG)),p.MINPG),
  plusminus:num(p["+/-"])}})
 }
+// Four Factors use audited, finished full-game official boxes cached by DEFENSE LAB.
+// Do not average game percentages: add makes, attempts, turnovers and rebounds first.
+// An official DEFENSE season total must reconcile with every published DEF column.
+function fourGameValid(g){
+ if(!g||!g.home||!g.away||!g.home.box||!g.away.box)return false;
+ if(g.home_abbr===g.away_abbr||!g.home_abbr||!g.away_abbr)return false;
+ for(const side of ["home","away"]){
+  const box=g[side].box;
+  for(const key of ["FGM","FGA","3PM","3PA","FTM","FTA","TOV","OREB","PTS"])
+   if(!Number.isInteger(box[key])||box[key]<0)return false;
+  if(!Number.isInteger(g[side].dreb)||g[side].dreb<0
+    ||box.FGM>box.FGA||box["3PM"]>box["3PA"]
+    ||box["3PA"]>box.FGA||box["3PM"]>box.FGM
+    ||box.FTM>box.FTA
+    ||box.PTS!==2*(box.FGM-box["3PM"])+3*box["3PM"]+box.FTM
+    ||box.PTS!==g[side+"_score"])return false;
+ }
+ return true;
+}
+function computeFourFactors(games){
+ if(!games.length)return null;
+ const own={FGM:0,FGA:0,"3PM":0,FTA:0,TOV:0,OREB:0,DREB:0};
+ const opp={FGM:0,FGA:0,"3PM":0,FTA:0,TOV:0,OREB:0,DREB:0};
+ for(const g of games){
+  for(const k of ["FGM","FGA","3PM","FTA","TOV","OREB"]){
+   own[k]+=g.own.box[k];opp[k]+=g.opp.box[k];
+  }
+  own.DREB+=g.own.dreb;opp.DREB+=g.opp.dreb;
+ }
+ return {
+  gp:games.length,
+  offefg:rate(own.FGM+.5*own["3PM"],own.FGA),
+  offtov:rate(own.TOV,own.FGA+.44*own.FTA+own.TOV),
+  offorb:rate(own.OREB,own.OREB+opp.DREB),
+  offftr:rate(own.FTA,own.FGA),
+  defefg:rate(opp.FGM+.5*opp["3PM"],opp.FGA),
+  deftov:rate(opp.TOV,opp.FGA+.44*opp.FTA+opp.TOV),
+  deforb:rate(opp.OREB,opp.OREB+own.DREB),
+  defftr:rate(opp.FTA,opp.FGA)
+ };
+}
+function buildFourFactors(defense,cache){
+ if(defense?.season!=="2026-27"||cache?.season!=="2026-27"
+   ||defense.clubs?.length!==26||!cache.games)
+   throw Error("Missing or mismatched verified 2026-27 data");
+ const byClub=new Map(defense.clubs.map(r=>[r.abbr,[]]));
+ const invalid=new Set();
+ for(const [id,g] of Object.entries(cache.games)){
+  if(!g||String(g.game_id)!==id||!fourGameValid(g)){
+   invalid.add(id);continue;
+  }
+  for(const side of ["home","away"]){
+   const abbr=g[side+"_abbr"];
+   if(!byClub.has(abbr))continue;
+   const opponent=side==="home"?"away":"home";
+   byClub.get(abbr).push({
+    game_id:id,date:g.date,own:g[side],opp:g[opponent]
+   });
+  }
+ }
+ state.fourTeams=defense.clubs.map(r=>{
+  const all=byClub.get(r.abbr).sort((a,b)=>
+    (a.date||"").localeCompare(b.date||"")||a.game_id.localeCompare(b.game_id));
+  const windows={
+   season:computeFourFactors(all),
+   last5:computeFourFactors(all.slice(-5)),
+   last3:computeFourFactors(all.slice(-3))
+  };
+  let complete=r.complete===true&&all.length===r.gp&&r.gp===r.expected_gp;
+  if(complete){
+   const m=r.metrics||{},computed=windows.season;
+   for(const [source,local] of [
+    ["opp_efg_pct","defefg"],["opp_tov_pct","deftov"],
+    ["opp_oreb_pct","deforb"],["opp_ftr","defftr"]
+   ]){
+    if(!Number.isFinite(m[source])||!Number.isFinite(computed?.[local])
+     ||Math.abs(m[source]*100-computed[local])>1e-7)complete=false;
+   }
+   for(const key of ["last3","last5"]){
+    const expected=r.recent?.[key]?.game_ids||[];
+    if(JSON.stringify(expected)!==JSON.stringify(all.slice(-(key==="last3"?3:5)).map(g=>g.game_id)))
+     complete=false;
+   }
+  }
+  return {abbr:r.abbr,abbrJa:r.abbr,abbrEn:teamLabel(r.abbr,"en"),
+    expectedGp:r.expected_gp,complete,windows};
+ });
+ state.fourMeta=defense;
+ state.fourLoaded=true;
+ state.fourError=null;
+ render();
+}
+function loadFourFactors(){
+ Promise.all(["./data/defense.json","./data/defense-games.json"].map(url=>
+   fetch(url,{cache:"no-store"}).then(r=>{
+    if(!r.ok)throw Error("HTTP "+r.status+" from "+url);return r.json()
+   })))
+ .then(([defense,cache])=>buildFourFactors(defense,cache))
+ .catch(error=>{
+   state.fourLoaded=false;state.fourError="Official 4 Factors data unavailable: "+error.message;
+   console.error(error);render()
+ });
+}
+
 function fmt(value,type){if(value===null||value===undefined||typeof value==="number"&&!Number.isFinite(value))return "—";
  if(type==="text")return String(value);if(type==="int")return String(Math.round(value));
  if(type==="pct")return Number(value).toFixed(1)+"%";if(type==="mix")return String(value);
@@ -164,10 +268,14 @@ function render(){
  if(state.dataset){const d=state.dataset,u=d.updated||{},r=d.retrieved||{};
  $("source").textContent=t.upd+" — "+[u.advanced,u.basic,u.players].filter(Boolean).join(" / ")+" | "+t.got+" — "+[r.advanced,r.basic,r.players].filter(Boolean).join(" / ")}
 }
-function setView(view){state.view=view;state.sort=view==="team"?"ortg":view==="four"?"offefg":"ppg";state.desc=true;render()}
+function setView(view){state.view=view;state.sort=view==="team"?"ortg":view==="four"?"offefg":"ppg";state.desc=true;if(view==="four"&&location.hash!=="#four")history.replaceState(null,"","#four");render()}
 $("playerGroup").addEventListener("change",e=>{state.playerGroup=e.target.value;const visible=shownColumns().filter(c=>c[3]!=="text"&&c[3]!=="mix").map(c=>c[0]);if(!visible.includes(state.sort)){state.sort=state.playerGroup==="shots"?"threepar":"ppg";state.desc=true}render()});
 $("teamBtn").onclick=()=>setView("team");$("playerBtn").onclick=()=>setView("player");$("fourBtn").onclick=()=>setView("four");
 $("fourPeriod").onchange=e=>{state.fourPeriod=e.target.value;render()};
+if(location.hash==="#four"){state.view="four";state.sort="offefg"}
+window.addEventListener("hashchange",()=>{
+ if(location.hash==="#four"&&state.view!=="four")setView("four");
+});
 $("query").addEventListener("input",e=>{state.query=e.target.value;render()});
 $("metric").onchange=e=>{state.sort=e.target.value;state.desc=true;render()};
 $("langBtn").onclick=()=>{state.lang=state.lang==="ja"?"en":"ja";render()};
@@ -178,5 +286,5 @@ $("csvBtn").onclick=()=>{const columns=shownColumns(),table=rows();const esc=s=>
  a.href=url;a.download="bleague-"+state.view+"-advanced-"+state.lang+".csv";a.click();URL.revokeObjectURL(url)};
 fetch("./data/stats.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{
  if(!Array.isArray(d.advanced)||!Array.isArray(d.basic)||!Array.isArray(d.players))throw Error("Incomplete data snapshot");
- state.dataset=d;makeRows(d);render()}).catch(err=>{$("count").textContent="Data unavailable: "+err.message;$("source").textContent="Source could not be verified.";});
+ state.dataset=d;makeRows(d);render();loadFourFactors()}).catch(err=>{$("count").textContent="Data unavailable: "+err.message;$("source").textContent="Source could not be verified.";});
 </script></body></html>
