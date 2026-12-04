@@ -11,6 +11,9 @@
     "https://chibajets.jp/news/detail/id=27543",
     "https://chibajets.jp/news/detail/id=27547",
     "https://chibajets.jp/news/detail/id=27566",
+    "https://chibajets.jp/news/detail/id=27611",
+    "https://chibajets.jp/news/detail/id=27612",
+    "https://chibajets.jp/news/detail/id=27613",
     "https://grouses.jp/news/detail/id=24689",
     "https://kawasaki-bravethunders.com/news/detail/id=25930",
     "https://www.89ers.jp/news/detail/id=21713",
@@ -20,16 +23,19 @@
     "https://www.evessa.com/news/detail/id=24985",
     "https://www.evessa.com/news/detail/id=24987",
     "https://www.evessa.com/news/detail/id=25055",
+    "https://www.evessa.com/news/detail/id=25065",
     "https://www.evessa.com/news/detail/id=25088",
     "https://www.ibarakirobots.win/news/detail/id=25588",
     "https://www.ibarakirobots.win/news/detail/id=25756",
     "https://www.ibarakirobots.win/news/detail/id=25789",
+    "https://www.storks.jp/news/detail/id=22230",
     "https://www.sunrockers.jp/news/detail/id=23461",
     "https://www.sunrockers.jp/news/detail/id=23462",
     "https://www.susanoo-m.com/news/detail/id=21211",
     "https://www.velca.jp/news/detail/id=50952",
     "https://www.velca.jp/news/detail/id=50955",
-    "https://www.velca.jp/news/detail/id=51103"
+    "https://www.velca.jp/news/detail/id=51103",
+    "https://www.velca.jp/news/detail/id=51132"
   ],
   "pending": [
     {
@@ -187,10 +193,60 @@
       "url": "https://kawasaki-bravethunders.com/news/detail/id=25930",
       "source": "club_official",
       "firstSeen": "2026-12-03"
+    },
+    {
+      "club": "千葉J",
+      "title": "2026/12/04 【重要】契約解除選手に関する各種サービスについて GOODS FANCLUB TEAM",
+      "url": "https://chibajets.jp/news/detail/id=27611",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "千葉J",
+      "title": "2026/12/04 2026-27シーズン 新規契約選手のお知らせ（ジョナサン・ウィリアムズ選手） TEAM",
+      "url": "https://chibajets.jp/news/detail/id=27612",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "千葉J",
+      "title": "2026/12/04 2026-27シーズン ネイト・ウィリアムズ 選手契約解除のお知らせ TEAM",
+      "url": "https://chibajets.jp/news/detail/id=27613",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "大阪",
+      "title": "2026/12/04 【お知らせ】ディー・ジェイ・ステフェンズ選手 契約締結（新規） TEAM",
+      "url": "https://www.evessa.com/news/detail/id=25065",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "神戸",
+      "title": "2026/12/04 2026-27シーズン ケーシー・プレイサー選手契約締結（新規）のお知らせ TEAM",
+      "url": "https://www.storks.jp/news/detail/id=22230",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "長崎",
+      "title": "2026/12/04 チェ ジュンヨン 選手契約基本合意(新規)のお知らせ TEAM",
+      "url": "https://www.velca.jp/news/detail/id=51132",
+      "source": "club_official",
+      "firstSeen": "2026-12-04"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-04",
+      "digest": "8f0e2a1d45420209c0ea1a5fabd3ebfc54c40566f277ced855fa39fad504434b"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "6f5a79fa08dec5bec25f7b20c0caef14058dae776b22414672d2719ddd3038d7"
+    "B.LEAGUE自由交渉リスト": "8f0e2a1d45420209c0ea1a5fabd3ebfc54c40566f277ced855fa39fad504434b"
   },
   "sourceCoverage": [
     "A千葉",
