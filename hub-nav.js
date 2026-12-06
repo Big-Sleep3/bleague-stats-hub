@@ -10,11 +10,12 @@
     {id:'players',path:'index.html#players',ja:'個人成績',en:'Player Stats'},
     {id:'compare',path:'index.html#compare',ja:'クラブ比較',en:'Compare Teams'},
     {id:'defense',path:'defense.html',ja:'守備 DEFENSE',en:'Defense Lab'},
+    {id:'tts',path:'tts.html',ja:'シュート時間 TTS',en:'Time to Shot'},
     {id:'lab',path:'advanced-lab.html',ja:'高度 ADVANCED',en:'Advanced Lab'},
     {id:'contracts',path:'contracts/index.html',ja:'契約HUB',en:'Contract Hub'},
     {id:'recruiting',path:'recruiting/index.html',ja:'大学リクルート',en:'College Recruiting'}
   ];
-  var quickIds=['advanced','players','defense','lab','contracts','recruiting'];
+  var quickIds=['advanced','players','defense','tts','lab','contracts','recruiting'];
   var current='advanced';
   var nav=null,select=null,currentText=null;
 
@@ -27,6 +28,7 @@
       return ['advanced','basic','players','compare'].indexOf(hash)>=0?hash:'advanced';
     }
     if(relative==='defense.html')return 'defense';
+    if(relative==='tts.html')return 'tts';
     if(relative==='advanced-lab.html')return 'lab';
     if(['contracts/index.html','contracts/salary.html','contracts/watch.html','contracts/staff.html','contracts/salary-estimate.html'].includes(relative))return 'contracts';
     if(['recruiting/index.html','recruiting/sources.html','recruiting/staff.html'].includes(relative))return 'recruiting';
