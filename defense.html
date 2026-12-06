@@ -24,6 +24,7 @@ tr:hover td{background:#f6fbfc}.unknown{color:#9aaab0}.partial{color:#946222}.ok
 .note{background:#f4f8f9;border-left:3px solid #7baeb7;padding:13px;font-size:13px;color:#425f70}
 @media(max-width:650px){section{padding:12px}.field{flex:1 1 42%}.field input,.field select{width:100%;min-width:0}}
 .league-average-row td{background:#eaf1f5!important;color:#193a4c!important;font-weight:800;border-top:3px solid #397d90!important;white-space:nowrap}
+.metric-good{background:#e4f3fc!important;color:#095b93!important;font-weight:800}.metric-bad{background:#fdebec!important;color:#a12c37!important;font-weight:800}.league-average-row td{background:#eaf1f5!important;color:#193a4c!important}
 </style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
 </head><body>
 <header><small>◈ BASKETBALL STATS LAB / 2026–27</small><h1>DEFENSE LAB</h1><p id="tagline">相手に何を許しているか。26クラブの守備指標を比較。</p></header>
@@ -123,9 +124,14 @@ el("health").textContent=data.clubs.some(function(r){return r.gp>0})?t("公式�
 el("stamp").textContent=t("公式掲載日時：未提供 ／ 取得・集計日時：","Official publication: not supplied / Retrieved and aggregated: ")+(data.updated_at||"—");
 el("coverageNote").textContent=t("順位は全試合照合済みのみ。暫定値は参考表示、未確認値は—。","Only clubs with complete coverage receive ranks. Partial values are provisional; unknown values show —.");
 var tbody=el("rows");tbody.replaceChildren();
+var verifiedForAverage=data.clubs.filter(function(r){return r.complete&&periodGP(r)>0});
+var fieldMean={};fields.forEach(function(f){var values=verifiedForAverage.map(function(r){return value(r,f[0])}).filter(function(v){return typeof v==="number"&&Number.isFinite(v)});fieldMean[f[0]]=values.length?values.reduce(function(a,b){return a+b},0)/values.length:null});
+var neutralDefense=new Set(["opp_2pa","opp_3pa","opp_ft_pct","opp_3par","opp_2pt_scoring_share","opp_3pt_scoring_share","opp_ft_scoring_share"]);
 visible().forEach(function(r){var tr=document.createElement("tr");tr.appendChild(cell("td",r._defenseRank?String(r._defenseRank):"—",valid(r)?"ok":"unknown"));
 tr.appendChild(cell("td",name(r)));tr.appendChild(cell("td",periodGP(r)+"/"+r.expected_gp,r.complete?"ok":"partial"));
-shownFields().forEach(function(f){var v=value(r,f[0]);var td=cell("td",format(v,f[3]),v==null?"unknown":r.complete?"":"partial");if(!r.complete&&v!=null)td.title=t("一部試合のみの参考値","Partial sample only");tr.appendChild(td)});tbody.appendChild(tr)});
+shownFields().forEach(function(f){var v=value(r,f[0]);var td=cell("td",format(v,f[3]),v==null?"unknown":r.complete?"":"partial");if(!r.complete&&v!=null)td.title=t("一部試合のみの参考値","Partial sample only");
+if(r.complete&&v!=null&&fieldMean[f[0]]!=null&&!neutralDefense.has(f[0])){var diff=(v-fieldMean[f[0]])*(f[4]===1?1:-1);if(Math.abs(diff)>1e-10)td.classList.add(diff>0?"metric-good":"metric-bad")}
+tr.appendChild(td)});tbody.appendChild(tr)});
 var footer=el("leagueAverageFoot");footer.replaceChildren();var verified=data.clubs.filter(function(r){return r.complete&&periodGP(r)>0});var avgTr=document.createElement("tr");avgTr.className="league-average-row";avgTr.title=t("全試合照合済みクラブの単純平均（順位対象外）","Mean of fully verified clubs (unranked)");avgTr.appendChild(cell("td","—"));avgTr.appendChild(cell("td",t("リーグ平均","LEAGUE AVG")));avgTr.appendChild(cell("td","—"));shownFields().forEach(function(f){var nums=verified.map(function(r){return value(r,f[0])}).filter(function(v){return typeof v==="number"&&Number.isFinite(v)});var mean=nums.length?nums.reduce(function(a,b){return a+b},0)/nums.length:null;avgTr.appendChild(cell("td",format(mean,f[3])))});footer.appendChild(avgTr);
 if(!tbody.children.length){var r=document.createElement("tr"),td=cell("td",t("該当クラブなし","No matching clubs"));td.colSpan=shownFields().length+3;r.appendChild(td);tbody.appendChild(r)}
 }
