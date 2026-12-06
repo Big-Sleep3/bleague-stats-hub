@@ -104,7 +104,7 @@ def fetch_v2(game_id):
     def read(url):
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=40) as response:
             payload = response.read()
-            if payload.startswith(b"\\x1f\\x8b"):
+            if payload.startswith(b"\x1f\x8b"):
                 payload = gzip.decompress(payload)
             return payload.decode("utf-8")
     latest = read(base + "/latestid").strip()
