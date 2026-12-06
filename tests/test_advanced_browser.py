@@ -64,6 +64,7 @@ class AdvancedLabBrowserTests(unittest.TestCase):
 
     def test_player_shot_mix_ratios_filters_sort_and_csv(self):
         import csv
+        import json
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser=p.chromium.launch(headless=True)
@@ -80,8 +81,10 @@ class AdvancedLabBrowserTests(unittest.TestCase):
                 self.assertIn(term,page.locator("#thead").inner_text())
             sample=page.evaluate("""() => state.players.find(p => p.labelJa==='富永 啓生')""")
             self.assertIsNotNone(sample)
-            self.assertAlmostEqual(sample["threepar"], 100 * 5.9 / 16.7, places=6)
-            self.assertAlmostEqual(sample["twopar"], 100 * 10.8 / 16.7, places=6)
+            players = json.loads((ROOT / "data/stats.json").read_text(encoding="utf-8"))["players"]
+            raw = next(p for p in players if p["name"] == "富永 啓生")
+            self.assertAlmostEqual(sample["threepar"], 100 * float(raw["3FGAPG"]) / float(raw["FGAPG"]), places=6)
+            self.assertAlmostEqual(sample["twopar"], 100 * float(raw["2FGAPG"]) / float(raw["FGAPG"]), places=6)
             self.assertAlmostEqual(sample["shotmix"]["two"]+
                                    sample["shotmix"]["three"],100,places=8)
             scoring=sample["p2share"]+sample["p3share"]+sample["ftshare"]
