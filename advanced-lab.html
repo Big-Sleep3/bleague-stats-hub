@@ -24,6 +24,7 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
 .legend strong{color:var(--navy)}.legend p{font-size:12px;line-height:1.7}
 .meta{color:var(--muted);font-size:12px;margin:18px 0}.four-note{padding:9px 12px;border:1px solid #c8e9e3;border-radius:8px;background:#f0faf8;color:#33565e;margin:10px 0;font-size:12px}.factor-off{border-bottom:3px solid #0d9287}.factor-def{border-bottom:3px solid #bd8a3a}footer{color:var(--muted);font-size:12px;padding-bottom:50px}
 @media(max-width:650px){header .wrap,main,footer{padding-left:13px;padding-right:13px}.controls{gap:7px}.controls button,.controls select{padding:7px}input{min-width:145px}}
+.league-average-row td{background:#eaf1f5!important;color:#193a4c!important;font-weight:800;border-top:3px solid #397d90!important;white-space:nowrap}
 </style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
 </head>
 <body><header><div class="wrap"><div><a href="./index.html">◈ BASKETBALL STATS LAB</a><small>2026–27 · B.PREMIER</small></div><div><a href="./index.html" id="back">← STATS HUB</a></div></div></header>
@@ -45,7 +46,7 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
   </div>
   <p class="four-note" id="fourIntro" hidden>OFFENSE：eFG%↑ / TOV%↓ / ORB%↑ / FTr —　DEFENSE：被eFG%↓ / 相手TOV%↑ / 被ORB%↓ / 被FTr↓。公式試合BOXから合計値で計算。</p>
   <section class="panel"><div class="bar"><strong id="tableTitle">クラブ アドバンスドスタッツ</strong><span id="count">Loading…</span></div>
-  <div class="scroller" tabindex="0"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+  <div class="scroller" tabindex="0"><table><thead id="thead"></thead><tbody id="tbody"></tbody><tfoot id="leagueAverageFoot"></tfoot></table></div></section>
   <div class="legend">
     <strong id="legendTitle">数値の種類・解釈</strong>
     <p id="legendText">公式: B.LEAGUE掲載値。算出*: 公式の1試合平均（小数丸め）から再計算した参考値で、公式原データの精密な通算値と一致するとは限りません。%は百分率表記。欠損は — 。TOV%* は TOV÷(FGA＋0.44×FTA＋TOV) によるBOX上の概算（ガベージタイム除外や実ポゼッションによるTOV%とは異なります）。守備側のOPP TOV%やエリア別失点は公式対戦BOX/位置データを検証するまで表示しません。</p>
@@ -263,7 +264,11 @@ function render(){
  $("thead").replaceChildren(tr);const data=rows();const frag=document.createDocumentFragment();for(const r of data){const tr=document.createElement("tr");
  for(const c of columns){const td=document.createElement("td");const val=c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):r[c[0]];
  if(c[3]==="mix"&&val){const bar=document.createElement("div");bar.className="shot-mix";bar.setAttribute("role","img");bar.setAttribute("aria-label",state.lang==="ja"?"2P "+val.two.toFixed(1)+"%、3P "+val.three.toFixed(1)+"%":"2P "+val.two.toFixed(1)+"%, 3P "+val.three.toFixed(1)+"%");bar.title=bar.getAttribute("aria-label");const two=document.createElement("span"),three=document.createElement("span");two.className="twopt";three.className="threept";two.style.width=val.two+"%";three.style.width=val.three+"%";bar.append(two,three);td.append(bar)}else td.textContent=fmt(val,c[3]);if(val===null||val===undefined)td.className="missing";tr.append(td)}
- frag.append(tr)}$("tbody").replaceChildren(frag);$("count").textContent=state.view==="four"&&!state.fourLoaded?(state.fourError||"Loading official games…"):(data.length+" "+t.rows);
+ frag.append(tr)}$("tbody").replaceChildren(frag);
+const meanBase=state.view==="team"?state.teams:state.view==="four"?state.fourTeams.filter(r=>r.complete).map(r=>({...r,...(r.windows[state.fourPeriod]||{})})):state.players;
+const footerRow=document.createElement("tr");footerRow.className="league-average-row";footerRow.title=state.lang==="ja"?"取得済み数値の単純平均（順位対象外）":"Mean of available values (unranked)";
+for(const col of columns){const td=document.createElement("td"),key=col[0],type=col[3];if(type==="text"){td.textContent=key==="abbr"||key==="label"?(state.lang==="ja"?(state.view==="player"?"選手平均":"リーグ平均"):(state.view==="player"?"PLAYER AVG":"LEAGUE AVG")):"—"}else if(type==="mix"){td.textContent="—"}else{const vals=meanBase.map(r=>r[key]).filter(v=>typeof v==="number"&&Number.isFinite(v));td.textContent=vals.length?fmt(vals.reduce((a,b)=>a+b,0)/vals.length,type):"—"}footerRow.append(td)}
+$("leagueAverageFoot").replaceChildren(footerRow);$("count").textContent=state.view==="four"&&!state.fourLoaded?(state.fourError||"Loading official games…"):(data.length+" "+t.rows);
  if(state.view==="four"){$("source").textContent=state.fourMeta?(state.lang==="ja"?"公式ゲーム別BOX｜取得・集計日時 ":"Official game boxes | Retrieved and aggregated ")+(state.fourMeta.updated_at||"—")+(state.lang==="ja"?" ／ "+state.fourTeams.filter(r=>r.complete).length+"/26クラブの試合照合完了":" | "+state.fourTeams.filter(r=>r.complete).length+"/26 clubs with complete coverage"):(state.fourError||"Loading verified official B.LEAGUE game data…");return}
  if(state.dataset){const d=state.dataset,u=d.updated||{},r=d.retrieved||{};
  $("source").textContent=t.upd+" — "+[u.advanced,u.basic,u.players].filter(Boolean).join(" / ")+" | "+t.got+" — "+[r.advanced,r.basic,r.players].filter(Boolean).join(" / ")}
