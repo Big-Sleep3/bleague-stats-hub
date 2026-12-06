@@ -75,7 +75,7 @@ def sample_intervals(pbp):
             pending = None
             continue
         if last_period is not None and (period < last_period or (period == last_period and clock > last_clock)):
-            raise ValueError("Inconsistent period clock order")
+            raise ValueError(f"Clock regression at No={row.get('No')} period={period}: previous={last_period}/{last_clock}s current={clock}s action={action}")
         if period != last_period:
             pending = None
         last_period, last_clock = period, clock
