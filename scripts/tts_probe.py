@@ -64,9 +64,8 @@ def sample_intervals(pbp):
     ordered = sorted(pbp, key=lambda r: integer(r.get("No")) or 0)
     if not ordered or any(integer(x.get("No")) is None for x in ordered):
         raise ValueError("Missing event ordering")
-    numbers = [integer(x["No"]) for x in ordered]
-    if len(set(numbers)) != len(numbers):
-        raise ValueError("Duplicate event number")
+    # v2 may reuse the same No for substitution or simultaneous events.
+    # Preserve their feed order; they are not unique shot identifiers.
     for row in ordered:
         period = integer(row.get("Period"))
         clock = clock_seconds(row.get("RestTime"))
