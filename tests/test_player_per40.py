@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
 import threading
 import unittest
 
@@ -46,16 +47,21 @@ class PlayerPer40BrowserTests(unittest.TestCase):
             self.assertTrue(page.locator("#playerRateWrap").is_visible())
             self.assertGreaterEqual(page.locator("#tbody tr").count(), 300)
             page.locator("#metric").select_option("PPG")
-            self.assertEqual(page.evaluate('metricVal(data.players[0], "PPG")'), 23.9)
+            source = json.loads((ROOT / "data/stats.json").read_text(encoding="utf-8"))["players"][0]
+            ppg = float(source["PPG"])
+            games = float(source["G"])
+            minute_parts = str(source["MIN"]).split(":")
+            total_minutes = float(minute_parts[0]) + float(minute_parts[1]) / 60
+            self.assertEqual(page.evaluate('metricVal(data.players[0], "PPG")'), ppg)
             page.locator("#playerPer40").click()
             self.assertEqual(page.locator("#playerPer40").get_attribute("aria-pressed"), "true")
             self.assertIn("PTS/40", page.locator("#thead").inner_text())
-            expected = 23.9 * 18 * 40 / (513 + 3 / 60)
+            expected = ppg * games * 40 / total_minutes
             observed = page.evaluate('metricVal(data.players[0], "PPG")')
             self.assertAlmostEqual(observed, expected, places=5)
-            self.assertEqual(page.evaluate('metricVal(data.players[0], "FG%")'), 47.8)
-            self.assertEqual(page.evaluate('metricVal(data.players[0], "G")'), 18.0)
-            self.assertEqual(page.evaluate('metricVal(data.players[0], "MINPG")'), 28.5)
+            self.assertEqual(page.evaluate('metricVal(data.players[0], "FG%")'), float(source["FG%"]))
+            self.assertEqual(page.evaluate('metricVal(data.players[0], "G")'), games)
+            self.assertAlmostEqual(page.evaluate('metricVal(data.players[0], "MINPG")'), total_minutes / games, places=1)
             self.assertEqual(page.evaluate('displayMetricLabel("RPG")'), "REB/40")
             self.assertEqual(page.evaluate('displayMetricLabel("APG")'), "AST/40")
             page.locator("#metric").select_option("RPG")
@@ -65,7 +71,7 @@ class PlayerPer40BrowserTests(unittest.TestCase):
             self.assertEqual(download.value.suggested_filename,
                              "BPREMIER_2026-27_players_p40.csv")
             page.locator("#playerPerGame").click()
-            self.assertEqual(page.evaluate('metricVal(data.players[0], "PPG")'), 23.9)
+            self.assertEqual(page.evaluate('metricVal(data.players[0], "PPG")'), ppg)
             self.assertEqual(page.locator("#playerPer40").get_attribute("aria-pressed"), "false")
             self.assertNotIn("REB/40", page.locator("#tableTitle").inner_text())
             page.locator('[data-tab="basic"]').click()
