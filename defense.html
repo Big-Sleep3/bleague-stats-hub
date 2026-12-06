@@ -122,7 +122,7 @@ var n=data.clubs.filter(function(r){return r.complete}).length;
 el("summary").textContent=n+"/26 "+t("クラブの全試合照合が完了","clubs with complete verified coverage")+" · "+(period==="season"?t("シーズン通算","Season"):period==="last5"?t("直近5試合","Last 5"):t("直近3試合","Last 3"));
 el("health").textContent=data.clubs.some(function(r){return r.gp>0})?t("公式ゲームデータ","Official game data"):t("公式試合の照合待ち","Awaiting verified game data");
 el("stamp").textContent=t("公式掲載日時：未提供 ／ 取得・集計日時：","Official publication: not supplied / Retrieved and aggregated: ")+(data.updated_at||"—");
-el("coverageNote").textContent=t("順位は全試合照合済みのみ。暫定値は参考表示、未確認値は—。","Only clubs with complete coverage receive ranks. Partial values are provisional; unknown values show —.");
+el("coverageNote").textContent=t("青＝リーグ平均より良い／赤＝悪い。中立指標と暫定値は無色。順位は全試合照合済みのみ。","Blue = better than average; red = worse. Context-dependent and provisional values stay uncolored. Only verified clubs receive ranks.");
 var tbody=el("rows");tbody.replaceChildren();
 var verifiedForAverage=data.clubs.filter(function(r){return r.complete&&periodGP(r)>0});
 var fieldMean={};fields.forEach(function(f){var values=verifiedForAverage.map(function(r){return value(r,f[0])}).filter(function(v){return typeof v==="number"&&Number.isFinite(v)});fieldMean[f[0]]=values.length?values.reduce(function(a,b){return a+b},0)/values.length:null});
