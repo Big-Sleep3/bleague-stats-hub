@@ -1,0 +1,30 @@
+name: Audit B.PREMIER Time to Shot Events
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/tts_probe.py
+      - tests/test_tts_probe.py
+      - .github/workflows/tts-audit.yml
+permissions:
+  contents: read
+jobs:
+  tts-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test conservative event parser
+        run: python -m unittest discover -s tests -p test_tts_probe.py -v
+      - name: Probe three verified official games
+        run: python scripts/tts_probe.py --max-games 3
+      - name: Preserve diagnostic result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-probe-diagnostics
+          path: data/tts-diagnostics.json
+          if-no-files-found: ignore
