@@ -108,3 +108,24 @@ GitHub Actionsの処理が終わるまでは `data/player-names-en.json` の `ve
 - Each verified numeric value must supply provenance and `verified: true`; seconds use `total_seconds` and `attempts`, share distributions use `attempts` and `total_attempts`. The UI rejects missing/unverified numbers.
 - This page does **not** modify normal stats revision notifications.
 
+
+### TTS event-source audit (in progress)
+
+`scripts/tts_probe.py` reads the league's original v2 PBP feed for a small
+sample of games already verified in `data/defense-games.json`. It rejects
+unexpected season/game identifiers, invalid event/quarter clocks, duplicate
+event numbers, and any mismatch between PBP field-goal attempts and official
+game-level box totals. It measures **experimental** DREB, steal and OREB to
+next FGA intervals without making the unsupported assumption that such
+intervals equal full possession TTS.
+
+Run `python -m unittest discover -s tests -p test_tts_probe.py -v` and
+`python scripts/tts_probe.py --max-games 3` locally, or use the
+`Audit B.PREMIER Time to Shot Events` GitHub Action. The workflow stores
+a downloadable diagnostic artifact, never commits numbers into public
+`data/tts.json` and never increments STATS HUB notification revisions.
+
+Before publishing any league TTS number, audit actual PBP feed action ordering,
+late free throws, inbound/dead ball possession starts, the 14-second ORB
+reset, period boundaries, game-coverage completeness, and reconciliation against
+all published team FG attempts. Match ImpactMetrics methodology separately.
