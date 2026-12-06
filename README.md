@@ -95,3 +95,16 @@ GitHub Actionsの処理が終わるまでは `data/player-names-en.json` の `ve
 - GitHub Actions: .github/workflows/defense-refresh.yml（定期取得）
 - 既存のstats.json、last-data-change.json、notification-watermark.jsonには触れない。定期チェックによる既存数値更新通知の誤発火を防ぐ
 - テスト: tests/test_defensive_stats.py、tests/test_defense_ingest.py、tests/test_defense_browser.py
+
+## TIME TO SHOT (TTS) — 2026–27 B.PREMIER
+
+[Time to Shot dashboard](https://big-sleep3.github.io/bleague-stats-hub/tts.html)
+
+- 26 clubs, OFFENSE / DEFENSE, Overall, 1st Shot, after Dead Ball / DREB / Steal / OREB, and 0–8 / 8–16 / 16+ second shot shares.
+- Search, sorting, English/Japanese switch, and CSV export.
+- The bottom **LEAGUE AVG** row stays visible when sorting or filtering. For seconds, league average = sum of verified event-to-shot seconds / sum of verified shot attempts; for shares = category attempts / verified total attempts. Never average already rounded club means.
+- TTS does **not** have a universal better/worse direction; no red/blue judgment colors.
+- The current `data/tts.json` is an explicit **not-yet-verified** schema with 26 clubs and no numeric values. No TTS values have been inferred from box scores or copied from ImpactMetrics. Values remain `—` until a play-by-play event parser is separately verified against official game sequences, possession starts, turnover/dead-ball handling, first-shot logic, clock resets, and both team's direction.
+- Each verified numeric value must supply provenance and `verified: true`; seconds use `total_seconds` and `attempts`, share distributions use `attempts` and `total_attempts`. The UI rejects missing/unverified numbers.
+- This page does **not** modify normal stats revision notifications.
+
