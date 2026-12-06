@@ -7,6 +7,7 @@ only rebound/steal-to-next-FGA intervals. No public TTS numbers are published.
 """
 from __future__ import annotations
 import argparse
+import gzip
 import json
 import re
 import time
@@ -102,7 +103,10 @@ def fetch_v2(game_id):
     headers = {"User-Agent": "BPREMIER-StatsHub-Audit/1.0"}
     def read(url):
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=40) as response:
-            return response.read().decode("utf-8")
+            payload = response.read()
+            if payload.startswith(b"\\x1f\\x8b"):
+                payload = gzip.decompress(payload)
+            return payload.decode("utf-8")
     latest = read(base + "/latestid").strip()
     if not re.fullmatch(r"\d{1,9}", latest):
         raise ValueError("Unexpected official latestid")
