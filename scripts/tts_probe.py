@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Conservative diagnostic for verified B.LEAGUE Time-to-Shot starts.
+
+This is an audit/probe, NOT a full league TTS importer. It checks the original
+v2 Genius PBP against the game's verified shot-attempt totals, then samples
+only rebound/steal-to-next-FGA intervals. No public TTS numbers are published.
+"""
+from __future__ import annotations
+import argparse
+import json
+import re
+import time
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FGA_CODES = {1, 2, 3, 4, 5, 6}
+START_CODES = {9: "dreb", 10: "oreb", 14: "steal"}
+TURNOVER_CODES = {13, 17}
+PERIOD_CODES = {80, 81, 82, 83}
+STOP_CODES = TURNOVER_CODES | PERIOD_CODES
+BASE = "https://b-league.s3.amazonaws.com/web_json/v2_genius_contexts"
+CLOCK = re.compile(r"^(\d{1,2}):(\d{2})$")
+def integer(x):
+    try:
+        if x is None or isinstance(x, bool) or not str(x).isdigit():
+            return None
+        return int(x)
+    except (ValueError, TypeError):
+        return None
+
+def clock_seconds(s):
+    m = CLOCK.fullmatch(str(s or ""))
+    if not m or int(m.group(2)) >= 60:
+        return None
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+def team_side(event):
+    side = integer(event.get("HomeAway"))
+    return {1: "home", 2: "away"}.get(side)
+
+def verified_shots(pbp, fixture):
+    """Require same shot counts as full-game official box before event timing."""
+    total = Counter()
+    for row in pbp:
+        if integer(row.get("ActionCD1")) in FGA_CODES:
+            side = team_side(row)
+            if side is None:
+                return False, dict(total)
+            total[side] += 1
+    return all(total.get(s, 0) == fixture[s]["box"]["FGA"] for s in ("home", "away")), dict(total)
+
+def sample_intervals(pbp):
+    """Never infer a full possession clock, only explicit dated transition events.
+
+    Each starter matches at most the next FGA by its team, within the same
+    quarter and a conservative 24s (14s for offensive rebound).
+    """
+    output = []
+    pending = None
+    last_period, last_clock = None, None
+    ordered = sorted(pbp, key=lambda r: integer(r.get("No")) or 0)
+    if not ordered or any(integer(x.get("No")) is None for x in ordered):
+        raise ValueError("Missing event ordering")
+    numbers = [integer(x["No"]) for x in ordered]
+    if len(set(numbers)) != len(numbers):
+        raise ValueError("Duplicate event number")
+    for row in ordered:
+        period = integer(row.get("Period"))
+        clock = clock_seconds(row.get("RestTime"))
+        action = integer(row.get("ActionCD1"))
+        side = team_side(row)
+        if period is None or clock is None or action is None:
+            pending = None
+            continue
+        if last_period is not None and (period < last_period or (period == last_period and clock > last_clock)):
+            raise ValueError("Inconsistent period clock order")
+        if period != last_period:
+            pending = None
+        last_period, last_clock = period, clock
+        if action in STOP_CODES:
+            pending = None
+        elif action in START_CODES:
+            if not side:
+                pending = None
+                continue
+            pending = dict(period=period, clock=clock, side=side, source=START_CODES[action],
+                           event_no=integer(row["No"]))
+        elif action in FGA_CODES:
+            if pending and pending["period"] == period and pending["side"] == side:
+                elapsed = pending["clock"] - clock
+                maximum = 14 if pending["source"] == "oreb" else 24
+                if 0 <= elapsed <= maximum:
+                    output.append(dict(side=side, source=pending["source"], seconds=elapsed,
+                                       shot_no=integer(row["No"]), start_no=pending["event_no"]))
+            pending = None
+    return output
+
+def fetch_v2(game_id):
+    base = f"{BASE}/{game_id}"
+    headers = {"User-Agent": "BPREMIER-StatsHub-Audit/1.0"}
+    def read(url):
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=40) as response:
+            return response.read().decode("utf-8")
+    latest = read(base + "/latestid").strip()
+    if not re.fullmatch(r"\d{1,9}", latest):
+        raise ValueError("Unexpected official latestid")
+    time.sleep(1.1)
+    return json.loads(read(f"{base}/{latest}.json"))
+
+def audit_game(fixture, raw):
+    gid = str(fixture["game_id"])
+    header = raw.get("Game") or {}
+    if str(integer(header.get("ScheduleKey"))) != gid or integer(header.get("Year")) != 2026:
+        raise ValueError("Wrong game identity or season")
+    pbp = raw.get("PlayByPlays")
+    if not isinstance(pbp, list) or len(pbp) < 10:
+        raise ValueError("Missing play-by-play")
+    ok, shots = verified_shots(pbp, fixture)
+    if not ok:
+        raise ValueError(f"Shot FGA mismatch: {shots} vs verified box")
+    sample = sample_intervals(pbp)
+    return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
+            "verified_fga": shots, "sample_count": len(sample),
+            "by_start": dict(Counter(x["source"] for x in sample)),
+            "mean_by_start": {
+                c: round(sum(x["seconds"] for x in sample if x["source"] == c) /
+                         sum(x["source"] == c for x in sample), 2)
+                for c in ("dreb", "steal", "oreb") if any(x["source"] == c for x in sample)},
+            "status": "diagnostic_only", "publishable": False}
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--max-games", type=int, default=3)
+    parser.add_argument("--output", default="data/tts-diagnostics.json")
+    args = parser.parse_args()
+    cache = json.loads((ROOT / "data/defense-games.json").read_text(encoding="utf-8"))
+    fixtures = list(cache["games"].values())[:max(0, min(args.max_games, 10))]
+    results = []
+    for i, game in enumerate(fixtures):
+        try:
+            results.append(audit_game(game, fetch_v2(game["game_id"])))
+        except Exception as exc:
+            results.append({"game_id": game["game_id"], "status": "rejected",
+                            "error": str(exc)[:250], "publishable": False})
+        if i < len(fixtures) - 1:
+            time.sleep(1.1)
+    output = {"schema": 1, "purpose": "non_publication_validation",
+              "description": "Event-clock experimental sample only. Does not cover all shots or official impactmetrics TTS.",
+              "games": results}
+    target = ROOT / args.output
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(output, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print(json.dumps({"games": len(results), "rejected": sum(x["status"] == "rejected" for x in results)}, ensure_ascii=False))
+if __name__ == "__main__":
+    main()
