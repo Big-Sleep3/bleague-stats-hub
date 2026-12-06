@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "season": "2026-27",
+  "status": "awaiting_verified_play_by_play",
+  "updated_at": null,
+  "source": "https://www.bleague.jp/game_detail/",
+  "notes": "No numerical TTS is provided until verified play-by-play timing is available. Missing values remain null.",
+  "clubs": [
+    {
+      "abbr": "北海道",
+      "name": "レバンガ北海道",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "A東京",
+      "name": "アルバルク東京",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "東京SR",
+      "name": "東京サンロッカーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "千葉J",
+      "name": "千葉ジェッツ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "広島",
+      "name": "広島ドラゴンフライズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "京都",
+      "name": "京都ハンナリーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "名古屋D",
+      "name": "名古屋ダイヤモンドドルフィンズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "A千葉",
+      "name": "アルティーリ千葉",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "川崎",
+      "name": "川崎ブレイブサンダース",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "富山",
+      "name": "富山グラウジーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "横浜BC",
+      "name": "横浜ビー・コルセアーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "神戸",
+      "name": "神戸ストークス",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "秋田",
+      "name": "秋田ノーザンハピネッツ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "三河",
+      "name": "シーホース三河",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "茨城",
+      "name": "茨城ロボッツ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "長崎",
+      "name": "長崎ヴェルカ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "信州",
+      "name": "信州ブレイブウォリアーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "滋賀",
+      "name": "滋賀レイクス",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "仙台",
+      "name": "仙台89ERS",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "島根",
+      "name": "島根スサノオマジック",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "琉球",
+      "name": "琉球ゴールデンキングス",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "宇都宮",
+      "name": "宇都宮ブレックス",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "群馬",
+      "name": "群馬クレインサンダーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "佐賀",
+      "name": "佐賀バルーナーズ",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "三遠",
+      "name": "三遠ネオフェニックス",
+      "offense": null,
+      "defense": null
+    },
+    {
+      "abbr": "大阪",
+      "name": "大阪エヴェッサ",
+      "offense": null,
+      "defense": null
+    }
+  ]
+}
