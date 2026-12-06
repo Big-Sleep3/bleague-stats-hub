@@ -23,6 +23,7 @@ td:first-child,td:nth-child(2){text-align:left}td:nth-child(2){font-weight:700}
 tr:hover td{background:#f6fbfc}.unknown{color:#9aaab0}.partial{color:#946222}.ok{color:#0e766c}
 .note{background:#f4f8f9;border-left:3px solid #7baeb7;padding:13px;font-size:13px;color:#425f70}
 @media(max-width:650px){section{padding:12px}.field{flex:1 1 42%}.field input,.field select{width:100%;min-width:0}}
+.league-average-row td{background:#eaf1f5!important;color:#193a4c!important;font-weight:800;border-top:3px solid #397d90!important;white-space:nowrap}
 </style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
 </head><body>
 <header><small>◈ BASKETBALL STATS LAB / 2026–27</small><h1>DEFENSE LAB</h1><p id="tagline">相手に何を許しているか。26クラブの守備指標を比較。</p></header>
@@ -35,7 +36,7 @@ tr:hover td{background:#f6fbfc}.unknown{color:#9aaab0}.partial{color:#946222}.ok
 <div class="field"><label for="direction" id="directionlabel">並び順</label><select id="direction"><option value="asc">↑ 昇順（小→大）</option><option value="desc">↓ 降順（大→小）</option></select></div>
 <div class="field"><label id="modelabel">表示形式</label><div><button id="avg" aria-pressed="true">平均</button><button id="total" aria-pressed="false">合計</button></div></div>
 <div class="spacer"></div><button id="export">CSV ↓</button></div>
-<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody><tfoot id="leagueAverageFoot"></tfoot></table></div>
 <p id="coverageNote" class="muted"></p></section>
 <section><h2 id="sourceHeading">出典と集計条件</h2><p class="note" id="sourceNote"></p>
 <p id="stamp" class="muted"></p><a href="https://www.bleague.jp/schedule/" target="_blank" rel="noopener">B.LEAGUE 公式日程・BOX SCORE</a></section></main>
@@ -125,6 +126,7 @@ var tbody=el("rows");tbody.replaceChildren();
 visible().forEach(function(r){var tr=document.createElement("tr");tr.appendChild(cell("td",r._defenseRank?String(r._defenseRank):"—",valid(r)?"ok":"unknown"));
 tr.appendChild(cell("td",name(r)));tr.appendChild(cell("td",periodGP(r)+"/"+r.expected_gp,r.complete?"ok":"partial"));
 shownFields().forEach(function(f){var v=value(r,f[0]);var td=cell("td",format(v,f[3]),v==null?"unknown":r.complete?"":"partial");if(!r.complete&&v!=null)td.title=t("一部試合のみの参考値","Partial sample only");tr.appendChild(td)});tbody.appendChild(tr)});
+var footer=el("leagueAverageFoot");footer.replaceChildren();var verified=data.clubs.filter(function(r){return r.complete&&periodGP(r)>0});var avgTr=document.createElement("tr");avgTr.className="league-average-row";avgTr.title=t("全試合照合済みクラブの単純平均（順位対象外）","Mean of fully verified clubs (unranked)");avgTr.appendChild(cell("td","—"));avgTr.appendChild(cell("td",t("リーグ平均","LEAGUE AVG")));avgTr.appendChild(cell("td","—"));shownFields().forEach(function(f){var nums=verified.map(function(r){return value(r,f[0])}).filter(function(v){return typeof v==="number"&&Number.isFinite(v)});var mean=nums.length?nums.reduce(function(a,b){return a+b},0)/nums.length:null;avgTr.appendChild(cell("td",format(mean,f[3])))});footer.appendChild(avgTr);
 if(!tbody.children.length){var r=document.createElement("tr"),td=cell("td",t("該当クラブなし","No matching clubs"));td.colSpan=shownFields().length+3;r.appendChild(td);tbody.appendChild(r)}
 }
 function saveCSV(){if(!data)return;var lines=[[t("順位","Rank"),t("クラブ","Club"),"Verified GP","Expected GP"].concat(fields.map(fName))];visible().forEach(function(r){lines.push([r._defenseRank||"",name(r),periodGP(r),r.expected_gp].concat(fields.map(function(f){var v=value(r,f[0]);return v==null?"":(f[3]==="pct"?v*100:v).toFixed(2)})))});
