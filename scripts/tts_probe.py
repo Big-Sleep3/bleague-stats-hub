@@ -186,9 +186,9 @@ def main():
     parser.add_argument("--output", default="data/tts-diagnostics.json")
     args = parser.parse_args()
     cache = json.loads((ROOT / "data/defense-games.json").read_text(encoding="utf-8"))
-    # Spread the audit across the league rather than measuring only the first
-    # few scheduled games. Prefer games that cover previously unseen clubs.
-    available = sorted(cache["games"].values(), key=lambda g: (g.get("date", ""), g["game_id"]))
+    # Prioritize the latest official finished games on each daily audit,
+    # while covering all 26 clubs when possible. Prefer unseen clubs first.
+    available = sorted(cache["games"].values(), key=lambda g: (g.get("date", ""), g["game_id"]), reverse=True)
     fixtures, seen = [], set()
     cap = max(0, min(args.max_games, 26))
     while available and len(fixtures) < cap:
