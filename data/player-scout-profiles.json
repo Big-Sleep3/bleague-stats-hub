@@ -3,7 +3,7 @@
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 316,
+  "hand_verified": 326,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -811,7 +811,10 @@
     },
     "49493": {
       "height_cm": 180,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=49493"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=49493",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://sports.yahoo.co.jp/video/player/15318149"
     },
     "51000101": {
       "height_cm": 208,
@@ -860,7 +863,10 @@
     },
     "51000132": {
       "height_cm": 192,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000132"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000132",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.susanoo-m.com/lp_page/roster202425"
     },
     "51000133": {
       "height_cm": 171,
@@ -1044,7 +1050,10 @@
     },
     "51000317": {
       "height_cm": 202,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000317"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000317",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/c/childyo01.html"
     },
     "51000318": {
       "height_cm": 206,
@@ -1313,7 +1322,10 @@
     },
     "51000547": {
       "height_cm": 179,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000547"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000547",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.storks.jp/player_lp/michiya_nakajima/?PlayerID=51000547"
     },
     "51000552": {
       "height_cm": 178,
@@ -1327,7 +1339,10 @@
     },
     "51000563": {
       "height_cm": 190,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000563"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000563",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.bleague.jp/draft2026/prospects/list/"
     },
     "51000564": {
       "height_cm": 187,
@@ -1350,7 +1365,10 @@
     },
     "51000590": {
       "height_cm": 194,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000590"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000590",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.bleague.jp/draft2026/prospects/list/"
     },
     "51000591": {
       "height_cm": 190,
@@ -1496,7 +1514,10 @@
     },
     "51000661": {
       "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000661"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000661",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/w/willibr04.html"
     },
     "51000662": {
       "height_cm": 196,
@@ -1529,11 +1550,17 @@
     },
     "51000681": {
       "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000681"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000681",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/s/simmsaa01.html"
     },
     "51000682": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000682"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000682",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketscope.com/players/87d705dc-37a0-7d5b-85cd-577e9e2d637c?season=2025-26&section=stats"
     },
     "51000683": {
       "height_cm": 208,
@@ -1553,7 +1580,10 @@
     },
     "51000725": {
       "height_cm": 208,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000725"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000725",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.bebasket.be/hans-vanwijn-on-voulait-montrer-quon-avait-une-belle-equipe-malgre-les-absents"
     },
     "51000726": {
       "height_cm": 196,
@@ -1743,5 +1773,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000088"
     }
   },
-  "updated_at": "2026-12-08T15:15:00+00:00"
+  "updated_at": "2026-12-08T15:14:24.512Z"
 }
