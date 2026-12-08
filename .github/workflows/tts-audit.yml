@@ -2,7 +2,7 @@ name: Audit B.PREMIER Time to Shot Events
 on:
   workflow_dispatch:
   schedule:
-    - cron: '50 20 * * *' # 05:50 JST daily
+    - cron: '0 13 * * *' # 22:00 JST daily
   push:
     paths:
       - scripts/tts_probe.py
