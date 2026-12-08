@@ -1,22 +1,22 @@
 {
-  "last_attempt": "2026-12-08 19:31 JST",
+  "last_attempt": "2026-12-08 19:48 JST",
   "results": {
     "advanced": {
       "success": true,
       "rows": 26,
-      "changed": true,
+      "changed": false,
       "official_updated": "2026-12-07 22:59 JST",
       "method": "leaderboard",
-      "checked_at": "2026-12-08 19:31 JST",
+      "checked_at": "2026-12-08 19:48 JST",
       "english_names": null
     },
     "basic": {
       "success": true,
       "rows": 26,
-      "changed": true,
+      "changed": false,
       "official_updated": "2026-12-07 22:59 JST",
       "method": "leaderboard",
-      "checked_at": "2026-12-08 19:31 JST",
+      "checked_at": "2026-12-08 19:48 JST",
       "english_names": null
     },
     "players": {
