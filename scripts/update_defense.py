@@ -314,8 +314,15 @@ def aggregate_clubs(stats, game_cache, schedule_games, errors):
     for code in sorted(expected):
         games = sorted(records.get(code, []), key=lambda g: (g.get("date") or "", str(g["game_id"])))
         verified = len(games)
-        gp = expected[code]
-        complete = (verified == gp and len(scheduled[code]) == gp
+        # The independent official finished-game schedule can be newer than the
+        # separately cached club leaderboard (e.g. a Sunday result added
+        # before the next club-stat refresh). Treat the larger verified
+        # official count as the expected denominator; never downgrade a
+        # leaderboard's GP when the schedule is behind or inaccessible.
+        reference_gp = expected[code]
+        schedule_gp = len(scheduled[code])
+        gp = max(reference_gp, schedule_gp)
+        complete = (verified == gp and schedule_gp == gp
                     and not any(g["game_id"] in errors for g in games))
         metrics = None
         warning = None
@@ -335,7 +342,8 @@ def aggregate_clubs(stats, game_cache, schedule_games, errors):
         missing = sorted(scheduled[code] - {g["game_id"] for g in games})
         output.append({
             "abbr": code, "name": names[code], "gp": verified,
-            "expected_gp": gp, "scheduled_gp": len(scheduled[code]),
+            "expected_gp": gp, "scheduled_gp": schedule_gp,
+            "reference_gp": reference_gp,
             "complete": complete, "metrics": metrics, "recent": recent,
             "missing_game_ids": missing[:30],
             "warning": warning or ("Partial official game coverage; ranks exclude this club" if not complete else None),
