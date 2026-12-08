@@ -31,18 +31,26 @@ class TimeToShotProbeTests(unittest.TestCase):
         self.assertEqual([(x["source"],x["seconds"]) for x in got],[("dreb",3),("dreb",11)])
         self.assertEqual(len(issues),1)
         self.assertEqual(issues[0]["seconds"],1)
-    def test_large_inversion_rejected(self):
-        with self.assertRaisesRegex(ValueError,"inversion >1 second"):
-            sample_intervals([e(1,9,"08:52"),e(2,6,"08:55")])
+    def test_large_inversion_excludes_contaminated_interval(self):
+        issues=[]
+        self.assertEqual(sample_intervals([e(1,9,"08:52"),e(2,6,"08:55"),
+                                           e(3,9,"08:40"),e(4,3,"08:33")],issues),[
+            {"side":"home","source":"dreb","seconds":7,"shot_no":4,"start_no":3}
+        ])
+        self.assertEqual(issues[0]["seconds"],3)
     def test_dead_ball_breaks_transition(self):
         self.assertEqual(sample_intervals([e(1,9,"09:55"),e(2,22,"09:50"),e(3,1,"09:40")]),[])
     def test_shot_totals_must_match(self):
         fixture={"home":{"box":{"FGA":1}},"away":{"box":{"FGA":1}}}
         self.assertTrue(verified_shots([e(1,1,"09:59"),e(2,2,"09:50",2)],fixture)[0])
         self.assertFalse(verified_shots([e(1,1,"09:59")],fixture)[0])
-    def test_reject_clock_reversal(self):
-        with self.assertRaises(ValueError):
-            sample_intervals([e(1,9,"09:48"),e(2,1,"09:50")])
+    def test_clock_reversal_does_not_create_negative_seconds(self):
+        issues=[]
+        self.assertEqual(sample_intervals([e(1,9,"09:48"),e(2,1,"09:50")],issues),[])
+        self.assertEqual(issues[0]["seconds"],2)
+    def test_regressing_period_is_invalid(self):
+        with self.assertRaisesRegex(ValueError,"Period regression"):
+            sample_intervals([e(1,9,"09:48",period=2),e(2,1,"09:40",period=1)])
     def test_reject_incorrect_game(self):
         with self.assertRaises(ValueError):
             audit_game({"game_id":"123"}, {"Game":{"ScheduleKey":124,"Year":2026}})
