@@ -86,6 +86,37 @@ class LeagueAverageColorTests(unittest.TestCase):
             self.assertFalse(errors,errors)
             browser.close()
 
+    def test_published_tts_sides_and_attributed_club_mean(self):
+        import json
+        upstream = ROOT/"data"/"tts-impactmetrics.json"
+        if not upstream.exists():
+            self.skipTest("No validated third-party reference snapshot")
+        external=json.loads(upstream.read_text(encoding="utf-8"))
+        self.assertEqual(len(external["offense"]),26)
+        self.assertEqual(len(external["defense"]),26)
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True)
+            page=browser.new_page()
+            errors=[]
+            page.on("pageerror",lambda exc:errors.append(str(exc)))
+            page.goto(self.url+"tts.html",wait_until="networkidle")
+            self.assertEqual(page.evaluate("mode"),"reference")
+            self.assertEqual(page.locator("#body tr").count(),26)
+            self.assertIn("26クラブ単純平均",page.locator("#foot").inner_text())
+            self.assertGreater(page.locator("#body td.metric-above").count(),0)
+            self.assertGreater(page.locator("#body td.metric-below").count(),0)
+            shinshu=page.locator("#body tr").filter(has_text="信州ブレイブウォリアーズ")
+            self.assertEqual(shinshu.locator("td").nth(3).inner_text(),
+                             "%.1f"%external["offense"]["信州"]["overall"])
+            page.locator("#def").click()
+            shinshu=page.locator("#body tr").filter(has_text="信州ブレイブウォリアーズ")
+            self.assertEqual(shinshu.locator("td").nth(3).inner_text(),
+                             "%.1f"%external["defense"]["信州"]["overall"])
+            self.assertIn("ImpactMetrics",page.locator("#status").inner_text())
+            self.assertFalse(errors,errors)
+            browser.close()
+
     def test_tts_stays_blank_until_verified_then_colors_direction_only(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
