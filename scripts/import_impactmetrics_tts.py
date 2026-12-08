@@ -103,9 +103,9 @@ def fetch_both(page):
     # Locator.click() auto-waits; count() immediately after click can be zero.
     option=page.locator('[role="option"]').filter(has_text="ディフェンス").first
     option.click(timeout=12000)
-    query=page.get_by_role("button",name="スタッツ取得",exact=True)
-    if query.count()!=1:raise ValueError("Missing 'fetch stats' action")
-    query.click()
+    # React remounts the form after side selection; click auto-waits.
+    query=page.locator("button").filter(has_text="スタッツ取得").first
+    query.click(timeout=15000)
     page.wait_for_timeout(2200)
     # Ensure the side REALLY changed, rather than copying offense twice.
     vals=page.locator("input[aria-hidden='true']").evaluate_all(
