@@ -1,0 +1,18 @@
+{
+  "source": "B.LEAGUE official roster profiles",
+  "season": "2026-27",
+  "total_players": 339,
+  "height_verified": 2,
+  "hand_verified": 1,
+  "profiles": {
+    "19755": {
+      "height_cm": 188,
+      "hand": "L",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=19755"
+    },
+    "5100000055": {
+      "height_cm": 195,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000055"
+    }
+  }
+}
