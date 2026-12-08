@@ -38,6 +38,20 @@ class TimeToShotProbeTests(unittest.TestCase):
             {"side":"home","source":"dreb","seconds":7,"shot_no":4,"start_no":3}
         ])
         self.assertEqual(issues[0]["seconds"],3)
+    def test_clock_sort_diagnostic_reconstructs_late_prior_period_event(self):
+        # Event No 5 was appended after Q2 but belongs in Q1.
+        pbp=[e(1,9,"09:50",period=1),e(2,1,"09:40",period=1),
+             e(3,9,"09:55",period=2),e(4,1,"09:45",period=2),
+             e(5,2,"09:48",period=1)]
+        with self.assertRaisesRegex(ValueError,"Period regression"):
+            sample_intervals(pbp)
+        got=sample_intervals(pbp,ordering="clock")
+        self.assertEqual([(x["source"],x["seconds"]) for x in got],
+                         [("dreb",2),("dreb",10)])
+    def test_clock_sort_reorders_without_changing_event_timestamp(self):
+        pbp=[e(1,9,"08:48"),e(2,1,"08:40"),e(3,2,"08:42")]
+        got=sample_intervals(pbp,ordering="clock")
+        self.assertEqual([(x["shot_no"],x["seconds"]) for x in got],[(3,6)])
     def test_dead_ball_breaks_transition(self):
         self.assertEqual(sample_intervals([e(1,9,"09:55"),e(2,22,"09:50"),e(3,1,"09:40")]),[])
     def test_shot_totals_must_match(self):
