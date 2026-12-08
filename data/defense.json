@@ -6,9 +6,10 @@
       "abbr": "A千葉",
       "name": "アルティーリ千葉",
       "gp": 21,
-      "expected_gp": 20,
+      "expected_gp": 21,
       "scheduled_gp": 21,
-      "complete": false,
+      "reference_gp": 20,
+      "complete": true,
       "metrics": {
         "opp_2pm": 429,
         "opp_2pa": 812,
@@ -150,15 +151,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "A東京",
       "name": "アルバルク東京",
       "gp": 22,
-      "expected_gp": 21,
+      "expected_gp": 22,
       "scheduled_gp": 22,
-      "complete": false,
+      "reference_gp": 21,
+      "complete": true,
       "metrics": {
         "opp_2pm": 417,
         "opp_2pa": 825,
@@ -300,15 +302,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "三河",
       "name": "シーホース三河",
       "gp": 17,
-      "expected_gp": 16,
+      "expected_gp": 17,
       "scheduled_gp": 17,
-      "complete": false,
+      "reference_gp": 16,
+      "complete": true,
       "metrics": {
         "opp_2pm": 325,
         "opp_2pa": 608,
@@ -450,15 +453,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "三遠",
       "name": "三遠ネオフェニックス",
       "gp": 16,
-      "expected_gp": 15,
+      "expected_gp": 16,
       "scheduled_gp": 16,
-      "complete": false,
+      "reference_gp": 15,
+      "complete": true,
       "metrics": {
         "opp_2pm": 340,
         "opp_2pa": 629,
@@ -600,15 +604,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "京都",
       "name": "京都ハンナリーズ",
       "gp": 19,
-      "expected_gp": 18,
+      "expected_gp": 19,
       "scheduled_gp": 19,
-      "complete": false,
+      "reference_gp": 18,
+      "complete": true,
       "metrics": {
         "opp_2pm": 391,
         "opp_2pa": 693,
@@ -750,7 +755,7 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "仙台",
@@ -758,6 +763,7 @@
       "gp": 19,
       "expected_gp": 19,
       "scheduled_gp": 19,
+      "reference_gp": 19,
       "complete": true,
       "metrics": {
         "opp_2pm": 412,
@@ -906,9 +912,10 @@
       "abbr": "佐賀",
       "name": "佐賀バルーナーズ",
       "gp": 19,
-      "expected_gp": 18,
+      "expected_gp": 19,
       "scheduled_gp": 19,
-      "complete": false,
+      "reference_gp": 18,
+      "complete": true,
       "metrics": {
         "opp_2pm": 429,
         "opp_2pa": 744,
@@ -1050,15 +1057,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "信州",
       "name": "信州ブレイブウォリアーズ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 417,
         "opp_2pa": 769,
@@ -1200,15 +1208,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "北海道",
       "name": "レバンガ北海道",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 453,
         "opp_2pa": 799,
@@ -1350,15 +1359,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "千葉J",
       "name": "千葉ジェッツ",
       "gp": 22,
-      "expected_gp": 21,
+      "expected_gp": 22,
       "scheduled_gp": 22,
-      "complete": false,
+      "reference_gp": 21,
+      "complete": true,
       "metrics": {
         "opp_2pm": 535,
         "opp_2pa": 987,
@@ -1500,15 +1510,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "名古屋D",
       "name": "名古屋ダイヤモンドドルフィンズ",
       "gp": 17,
-      "expected_gp": 16,
+      "expected_gp": 17,
       "scheduled_gp": 17,
-      "complete": false,
+      "reference_gp": 16,
+      "complete": true,
       "metrics": {
         "opp_2pm": 342,
         "opp_2pa": 674,
@@ -1650,15 +1661,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "大阪",
       "name": "大阪エヴェッサ",
       "gp": 19,
-      "expected_gp": 18,
+      "expected_gp": 19,
       "scheduled_gp": 19,
-      "complete": false,
+      "reference_gp": 18,
+      "complete": true,
       "metrics": {
         "opp_2pm": 404,
         "opp_2pa": 726,
@@ -1800,15 +1812,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "宇都宮",
       "name": "宇都宮ブレックス",
       "gp": 19,
-      "expected_gp": 18,
+      "expected_gp": 19,
       "scheduled_gp": 19,
-      "complete": false,
+      "reference_gp": 18,
+      "complete": true,
       "metrics": {
         "opp_2pm": 402,
         "opp_2pa": 746,
@@ -1950,15 +1963,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "富山",
       "name": "富山グラウジーズ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 357,
         "opp_2pa": 689,
@@ -2100,15 +2114,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "島根",
       "name": "島根スサノオマジック",
       "gp": 19,
-      "expected_gp": 18,
+      "expected_gp": 19,
       "scheduled_gp": 19,
-      "complete": false,
+      "reference_gp": 18,
+      "complete": true,
       "metrics": {
         "opp_2pm": 395,
         "opp_2pa": 749,
@@ -2250,15 +2265,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "川崎",
       "name": "川崎ブレイブサンダース",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 380,
         "opp_2pa": 716,
@@ -2400,15 +2416,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "広島",
       "name": "広島ドラゴンフライズ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 325,
         "opp_2pa": 632,
@@ -2550,15 +2567,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "東京SR",
       "name": "東京サンロッカーズ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 397,
         "opp_2pa": 786,
@@ -2700,15 +2718,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "横浜BC",
       "name": "横浜ビー・コルセアーズ",
       "gp": 21,
-      "expected_gp": 20,
+      "expected_gp": 21,
       "scheduled_gp": 21,
-      "complete": false,
+      "reference_gp": 20,
+      "complete": true,
       "metrics": {
         "opp_2pm": 432,
         "opp_2pa": 800,
@@ -2850,7 +2869,7 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "滋賀",
@@ -2858,6 +2877,7 @@
       "gp": 18,
       "expected_gp": 18,
       "scheduled_gp": 18,
+      "reference_gp": 18,
       "complete": true,
       "metrics": {
         "opp_2pm": 390,
@@ -3008,6 +3028,7 @@
       "gp": 18,
       "expected_gp": 18,
       "scheduled_gp": 18,
+      "reference_gp": 18,
       "complete": true,
       "metrics": {
         "opp_2pm": 370,
@@ -3156,9 +3177,10 @@
       "abbr": "神戸",
       "name": "神戸ストークス",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 475,
         "opp_2pa": 813,
@@ -3300,15 +3322,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "秋田",
       "name": "秋田ノーザンハピネッツ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 424,
         "opp_2pa": 789,
@@ -3450,7 +3473,7 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "群馬",
@@ -3458,6 +3481,7 @@
       "gp": 19,
       "expected_gp": 19,
       "scheduled_gp": 19,
+      "reference_gp": 19,
       "complete": true,
       "metrics": {
         "opp_2pm": 318,
@@ -3606,9 +3630,10 @@
       "abbr": "茨城",
       "name": "茨城ロボッツ",
       "gp": 20,
-      "expected_gp": 19,
+      "expected_gp": 20,
       "scheduled_gp": 20,
-      "complete": false,
+      "reference_gp": 19,
+      "complete": true,
       "metrics": {
         "opp_2pm": 405,
         "opp_2pa": 770,
@@ -3750,15 +3775,16 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     },
     {
       "abbr": "長崎",
       "name": "長崎ヴェルカ",
       "gp": 21,
-      "expected_gp": 20,
+      "expected_gp": 21,
       "scheduled_gp": 21,
-      "complete": false,
+      "reference_gp": 20,
+      "complete": true,
       "metrics": {
         "opp_2pm": 430,
         "opp_2pa": 815,
@@ -3900,10 +3926,10 @@
         }
       },
       "missing_game_ids": [],
-      "warning": "Partial official game coverage; ranks exclude this club"
+      "warning": null
     }
   ],
-  "updated_at": "2026-12-08 15:44 JST",
+  "updated_at": "2026-12-08 19:30 JST",
   "official_published_at": null,
   "source": "B.LEAGUE official season game schedule and official game Summaries (PeriodCategory=18)",
   "source_urls": [
