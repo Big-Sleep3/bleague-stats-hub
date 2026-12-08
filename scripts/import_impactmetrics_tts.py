@@ -103,15 +103,21 @@ def fetch_both(page):
     # Locator.click() auto-waits; count() immediately after click can be zero.
     option=page.locator('[role="option"]').filter(has_text="ディフェンス").first
     option.click(timeout=12000)
-    # React remounts the form after side selection; click auto-waits.
+    # A selection can auto-apply immediately. In that case "スタッツ取得"
+    # remains disabled (no pending change), so do not force a click.
     query=page.locator("button").filter(has_text="スタッツ取得").first
-    query.click(timeout=15000)
-    page.wait_for_timeout(2200)
+    page.wait_for_timeout(1200)
+    if query.count() and query.is_enabled():
+        query.click(timeout=12000)
+    page.wait_for_timeout(1800)
     # Ensure the side REALLY changed, rather than copying offense twice.
     vals=page.locator("input[aria-hidden='true']").evaluate_all(
         "(items)=>items.map(i=>i.value)")
     if "defense" not in vals:raise ValueError("Defense filter did not apply")
     result["defense"]=table_cells(page)
+    # Refuse to publish offense rows twice if the side toggle was ignored.
+    if result["defense"]==result["offense"]:
+        raise ValueError("Defense filter yielded identical offense and defense rows")
     return asof,result
 
 def main():
