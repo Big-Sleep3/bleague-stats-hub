@@ -20,7 +20,7 @@ FGA_CODES = {1, 2, 3, 4, 5, 6}
 START_CODES = {9: "dreb", 10: "oreb", 14: "steal"}
 TURNOVER_CODES = {13, 17}
 PERIOD_CODES = {80, 81, 82, 83}
-STOP_CODES = TURNOVER_CODES | PERIOD_CODES
+STOP_CODES = TURNOVER_CODES | PERIOD_CODES | {7, 8, 22, 23, 24, 25, 85, 88}
 BASE = "https://b-league.s3.amazonaws.com/web_json/v2_genius_contexts"
 CLOCK = re.compile(r"^(\d{1,2}):(\d{2})$")
 def integer(x):
@@ -52,7 +52,7 @@ def verified_shots(pbp, fixture):
             total[side] += 1
     return all(total.get(s, 0) == fixture[s]["box"]["FGA"] for s in ("home", "away")), dict(total)
 
-def sample_intervals(pbp):
+def sample_intervals(pbp, issues=None):
     """Never infer a full possession clock, only explicit dated transition events.
 
     Each starter matches at most the next FGA by its team, within the same
@@ -61,6 +61,8 @@ def sample_intervals(pbp):
     output = []
     pending = None
     last_period, last_clock = None, None
+    if issues is None:
+        issues = []
     ordered = sorted(pbp, key=lambda r: integer(r.get("No")) or 0)
     if not ordered or any(integer(x.get("No")) is None for x in ordered):
         raise ValueError("Missing event ordering")
@@ -74,8 +76,19 @@ def sample_intervals(pbp):
         if period is None or clock is None or action is None:
             pending = None
             continue
-        if last_period is not None and (period < last_period or (period == last_period and clock > last_clock)):
-            raise ValueError(f"Clock regression at No={row.get('No')} period={period}: previous={last_period}/{last_clock}s current={clock}s action={action}")
+        if last_period is not None and period < last_period:
+            raise ValueError(f"Period regression at No={row.get('No')}: {last_period} -> {period}")
+        if last_period == period and clock > last_clock:
+            shift = clock - last_clock
+            issues.append({"event_no": integer(row.get("No")), "period": period,
+                           "seconds": shift, "action": action})
+            if shift > 1:
+                raise ValueError(f"Clock inversion >1 second at No={row.get('No')} ({shift}s)")
+            # A 1s ordering anomaly cannot be timed reliably. Exclude the
+            # pending possession and the current event, not the entire game.
+            pending = None
+            last_period, last_clock = period, clock
+            continue
         if period != last_period:
             pending = None
         last_period, last_clock = period, clock
@@ -123,10 +136,13 @@ def audit_game(fixture, raw):
     ok, shots = verified_shots(pbp, fixture)
     if not ok:
         raise ValueError(f"Shot FGA mismatch: {shots} vs verified box")
-    sample = sample_intervals(pbp)
+    issues = []
+    sample = sample_intervals(pbp, issues=issues)
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
             "verified_fga": shots, "sample_count": len(sample),
             "by_start": dict(Counter(x["source"] for x in sample)),
+            "excluded_clock_anomalies": len(issues),
+            "clock_anomaly_examples": issues[:8],
             "mean_by_start": {
                 c: round(sum(x["seconds"] for x in sample if x["source"] == c) /
                          sum(x["source"] == c for x in sample), 2)
