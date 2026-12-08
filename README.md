@@ -100,14 +100,15 @@ GitHub Actionsの処理が終わるまでは `data/player-names-en.json` の `ve
 
 [Time to Shot dashboard](https://big-sleep3.github.io/bleague-stats-hub/tts.html)
 
-- 26 clubs, OFFENSE / DEFENSE, Overall, 1st Shot, after Dead Ball / DREB / Steal / OREB, and 0–8 / 8–16 / 16+ second shot shares.
-- Search, sorting, English/Japanese switch, and CSV export.
-- The bottom **LEAGUE AVG** row stays visible when sorting or filtering. For seconds, league average = sum of verified event-to-shot seconds / sum of verified shot attempts; for shares = category attempts / verified total attempts. Never average already rounded club means.
-- TTS does **not** have a universal better/worse direction; no red/blue judgment colors.
-- The current `data/tts.json` is an explicit **not-yet-verified** schema with 26 clubs and no numeric values. No TTS values have been inferred from box scores or copied from ImpactMetrics. Values remain `—` until a play-by-play event parser is separately verified against official game sequences, possession starts, turnover/dead-ball handling, first-shot logic, clock resets, and both team's direction.
-- Each verified numeric value must supply provenance and `verified: true`; seconds use `total_seconds` and `attempts`, share distributions use `attempts` and `total_attempts`. The UI rejects missing/unverified numbers.
-- This page does **not** modify normal stats revision notifications.
+The TTS dashboard has two **clearly separate** sources:
 
+1. **ImpactMetrics published reference** (`data/tts-impactmetrics.json` when available): publicly displayed 2026–27 B.PREMIER regular-season club OFFENSE and DEFENSE TTS values are recorded with a source URL, upstream through-date, and retrieval date. Source: https://impactmetrics.jp/bleague/teams?tab=tts&season=2026&league=B.PREMIER&game_class=1. This dataset is independently produced by ImpactMetrics, **not** our independently verified B.LEAGUE play-by-play calculation. Their methodology at https://impactmetrics.jp/methodology/teams-time-to-shot excludes garbage time and heaves. It includes Overall TTS, Off Dead Ball, After DREB, After Steal, 1st Shot Total and After OREB, and shot shares for each category. `scripts/import_impactmetrics_tts.py` reads only the publicly visible table and rejects incomplete/internally inconsistent data. It checks each side contains 26 clubs and verifies that the four start-type shares sum to ~100%. The reference workflow runs once daily at **06:55 JST**, after the publisher's overnight refresh.
+2. **Own B.LEAGUE PBP audit** (`data/tts.json`): stays unpopulated until the underlying event and possession reconstruction has passed independent validation. This data is never filled with externally published values or guesses.
+
+- Both sources support team search, OFFENSE / DEFENSE, column sorting, bilingual display and CSV export.
+- The ImpactMetrics table does **not** publish underlying shot counts per category. Consequently the footer can only give the **unweighted mean across the 26 published club values** (clearly labelled "26-CLUB MEAN"). This is **not** a verified shot-weighted league-wide mean. Once verified event shot counts become available in the own PBP pipeline, the official-derived league average uses sum of validated total seconds / sum of validated shot attempts.
+- Cell fill colors show whether a value is **higher/longer (blue)** or **lower/shorter (red)** than the selected benchmark; they do *not* imply quality for TTS. Missing or unverified own PBP values remain blank.
+- The source reference is public, distinguishable, attributed, and does not alter the main STATS HUB official numeric-stats revision watermark.
 
 ### TTS event-source audit (in progress)
 
