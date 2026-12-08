@@ -3,7 +3,7 @@
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 303,
+  "hand_verified": 312,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -783,7 +783,10 @@
     },
     "33095": {
       "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=33095"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=33095",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/t/travire01.html"
     },
     "33097": {
       "height_cm": 201,
@@ -954,7 +957,11 @@
     },
     "51000259": {
       "height_cm": 220,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000259"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000259",
+      "hand": "L",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-zine.com/article/detail/112282",
+      "hand_source_secondary": "https://www.onesports.ph/more-sports/article/18720/b-league-kai-sotto-logs-career-high-minutes-season-high-rebounds-in-yokohama-win"
     },
     "51000267": {
       "height_cm": 197,
@@ -983,7 +990,10 @@
     },
     "51000287": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000287"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000287",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/s/stephdj01/gamelog-advanced/2014/"
     },
     "51000294": {
       "height_cm": 208,
@@ -1035,7 +1045,10 @@
     },
     "51000318": {
       "height_cm": 206,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000318"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000318",
+      "hand": "L",
+      "hand_type": "dominant",
+      "hand_source": "https://goshockers.com/sports/womens-basketball/roster/darral-willis-jr/3307"
     },
     "51000321": {
       "height_cm": 203,
@@ -1401,7 +1414,10 @@
     },
     "51000635": {
       "height_cm": 211,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000635"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000635",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.ncsasports.org/mens-basketball-recruiting/international/can/fardaws-aimaq"
     },
     "51000637": {
       "height_cm": 211,
@@ -1422,11 +1438,17 @@
     },
     "51000642": {
       "height_cm": 208,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000642"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000642",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/c/costema01.html"
     },
     "51000643": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000643"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000643",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/r/randobr01.html"
     },
     "51000647": {
       "height_cm": 193,
@@ -1522,7 +1544,10 @@
     },
     "51000726": {
       "height_cm": 196,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000726"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000726",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.basketball-reference.com/players/p/prathca01.html"
     },
     "55000567": {
       "height_cm": 187,
@@ -1636,7 +1661,11 @@
     },
     "5100000034": {
       "height_cm": 181,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000034"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000034",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://prtimes.jp/main/html/rd/p/000000004.000116683.html",
+      "hand_source_secondary": "https://www.shibukei.com/photoflash/21303/"
     },
     "5100000035": {
       "height_cm": 193,
