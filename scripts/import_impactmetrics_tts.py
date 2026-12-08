@@ -91,12 +91,18 @@ def fetch_both(page):
     asof="%s-%02d-%02d"%(int(dated.group(1)),int(dated.group(2)),int(dated.group(3)))
     result={"offense":table_cells(page)}
     # Side chooser is a public select button (Base UI), not a hidden API.
-    chooser=page.get_by_role("button",name="オフェンス",exact=True)
-    if chooser.count()!=1:raise ValueError("Missing offense/defense chooser")
+    # Base UI's select trigger is a <button role="combobox">, so its
+    # accessible role is not necessarily 'button'.
+    chooser=page.locator("button").filter(has_text=re.compile(r"^\\s*オフェンス\\s*$"))
+    if chooser.count()!=1:
+        raise ValueError("Missing offense/defense chooser: "+repr(
+            page.locator("button").all_inner_texts()[:48]))
     chooser.click()
     option=page.get_by_role("option",name="ディフェンス",exact=True)
     if option.count()!=1:
-        raise ValueError("Defense option unavailable: "+repr(page.locator('[role=option]').all_inner_texts()[:12]))
+        raise ValueError("Defense option unavailable: "+repr(
+            page.locator('[role=option]').all_inner_texts()[:12])+
+            " visible="+repr(page.locator("body").inner_text()[:280]))
     option.click()
     query=page.get_by_role("button",name="スタッツ取得",exact=True)
     if query.count()!=1:raise ValueError("Missing 'fetch stats' action")
