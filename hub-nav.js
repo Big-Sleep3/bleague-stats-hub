@@ -20,6 +20,34 @@
   var current='advanced';
   var nav=null,select=null,currentText=null;
 
+
+  // JIS prefecture code order; same-prefecture teams follow league listing.
+  var prefectureClubs=[[1,"北海道","レバンガ北海道"],[2,"青森","青森ワッツ"],[3,"岩手","岩手ビッグブルズ"],[4,"仙台","仙台89ERS"],[5,"秋田","秋田ノーザンハピネッツ"],[6,"山形","山形ワイヴァンズ"],[7,"福島","福島ファイヤーボンズ"],[8,"茨城","茨城ロボッツ"],[9,"宇都宮","宇都宮ブレックス"],[10,"群馬","群馬クレインサンダーズ"],[11,"越谷","越谷アルファーズ"],[11,"埼玉","さいたまブロンコス"],[12,"A千葉","アルティーリ千葉"],[12,"千葉J","千葉ジェッツ"],[13,"A東京","アルバルク東京"],[13,"東京SR","東京サンロッカーズ","サンロッカーズ渋谷","SR渋谷"],[13,"東京U","東京ユナイテッドバスケットボールクラブ"],[13,"東京Z","アースフレンズ東京Z"],[13,"立川","立川ダイス"],[13,"八王子","東京八王子ビートレインズ"],[13,"しながわ","しながわシティバスケットボールクラブ"],[14,"川崎","川崎ブレイブサンダース"],[14,"横浜BC","横浜ビー・コルセアーズ"],[14,"横浜EX","横浜エクセレンス"],[14,"湘南","ウォルガ湘南"],[15,"新潟","新潟アルビレックスBB"],[16,"富山","富山グラウジーズ"],[17,"金沢","金沢サムライズ"],[18,"福井","福井ブローウィンズ"],[20,"信州","信州ブレイブウォリアーズ"],[21,"岐阜","岐阜スゥープス"],[22,"静岡","ベルテックス静岡"],[23,"三遠","三遠ネオフェニックス"],[23,"三河","シーホース三河"],[23,"名古屋D","名古屋ダイヤモンドドルフィンズ"],[23,"FE名古屋","ファイティングイーグルス名古屋"],[24,"三重","ヴィアティン三重"],[25,"滋賀","滋賀レイクス"],[26,"京都","京都ハンナリーズ"],[27,"大阪","大阪エヴェッサ"],[28,"神戸","神戸ストークス"],[29,"奈良","バンビシャス奈良"],[32,"島根","島根スサノオマジック"],[33,"岡山","トライフープ岡山"],[34,"広島","広島ドラゴンフライズ"],[35,"山口","山口パッツファイブ"],[36,"徳島","徳島ガンバロウズ"],[37,"香川","香川ファイブアローズ"],[38,"愛媛","愛媛オレンジバイキングス"],[40,"福岡","ライジングゼファー福岡"],[41,"佐賀","佐賀バルーナーズ"],[42,"長崎","長崎ヴェルカ"],[43,"熊本","熊本ヴォルターズ"],[46,"鹿児島","鹿児島レブナイズ"],[47,"琉球","琉球ゴールデンキングス"]];
+  var clubRanks=new Map();
+  function normalizeClub(v){return String(v||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase()}
+  prefectureClubs.forEach(function(g,i){g.slice(1).forEach(function(n){clubRanks.set(normalizeClub(n),i)})});
+  function sortClubSelects(){
+    var relative=location.pathname.slice(base.pathname.length);
+    var ids=relative===''||relative==='index.html'?['club','compareA','compareB']:
+      ['opponent-scout.html','contracts/index.html','contracts/salary-estimate.html'].includes(relative)?['club']:[];
+    ids.forEach(function(id){
+      var sel=document.getElementById(id);if(!sel||sel.tagName!=='SELECT'||sel.querySelector('optgroup'))return;
+      var opts=Array.from(sel.options),rank=function(o){if(!o.value)return -1;return clubRanks.get(normalizeClub(o.value))??clubRanks.get(normalizeClub(o.textContent))??9999};
+      var ordered=opts.slice().sort(function(a,b){return rank(a)-rank(b)});
+      if(ordered.every(function(o,i){return o===opts[i]}))return;
+      var selected=opts.filter(function(o){return o.selected});
+      ordered.forEach(function(o){sel.appendChild(o)});
+      opts.forEach(function(o){o.selected=selected.includes(o)});
+    });
+  }
+  function installClubOrder(){
+    sortClubSelects();
+    var observer=new MutationObserver(function(records){
+      if(records.some(function(r){return r.target.nodeName==='SELECT'||r.target.nodeName==='OPTION'||Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&(n.matches('select,option')||n.querySelector('select'))})}))sortClubSelects();
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+
   function findCurrent(){
     var path=location.pathname;
     var root=base.pathname;
@@ -109,6 +137,7 @@
     window.addEventListener('hub-nav-refresh',sync);
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     sync();
+    installClubOrder();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
