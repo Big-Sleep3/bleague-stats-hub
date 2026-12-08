@@ -125,6 +125,7 @@ class LeagueAverageColorTests(unittest.TestCase):
             errors=[]
             page.on("pageerror",lambda exc: errors.append(str(exc)))
             page.goto(self.url+"tts.html",wait_until="networkidle")
+            page.locator("#verifiedMode").click()
             self.assertEqual(page.locator("#body td.metric-above,#body td.metric-below").count(),0)
             page.evaluate("""() => {
                 reference=null; mode='pbp';
