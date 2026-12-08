@@ -72,7 +72,9 @@ async def main():
                         response=await page.goto(BASE+pid,wait_until='domcontentloaded',timeout=25000)
                         if response and response.ok and parse_qs(urlparse(page.url).query).get('PlayerID',[''])[0]==pid:
                             v=parse_profile(await page.content(),p['name'])
-                            if v:known[pid]={**known.get(pid,{}),**v,'source':BASE+pid}
+                            if v:
+                                known[pid]={**known.get(pid,{}),**v,'source':BASE+pid}
+                                if 'hand' in v:known[pid].update(hand_source=BASE+pid,hand_type='dominant')
                     except Exception as exc:print(pid,str(exc)[:200],flush=True)
                     finally:
                         q.task_done()
@@ -80,7 +82,7 @@ async def main():
                 await page.close()
             await asyncio.gather(*(worker() for _ in range(3)))
             await browser.close()
-    result={'source':'B.LEAGUE official roster profiles','season':'2026-27','total_players':len(players),'height_verified':sum(bool(v.get('height_cm')) for v in known.values()),'hand_verified':sum(bool(v.get('hand')) for v in known.values()),'profiles':dict(sorted(known.items()))}
+    result={'source':'B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)','season':'2026-27','total_players':len(players),'height_verified':sum(bool(v.get('height_cm')) for v in known.values()),'hand_verified':sum(bool(v.get('hand')) for v in known.values()),'profiles':dict(sorted(known.items()))}
     if any(prev.get(k)!=v for k,v in result.items()):
         result['updated_at']=dt.datetime.now(dt.timezone.utc).isoformat()
         OUT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
