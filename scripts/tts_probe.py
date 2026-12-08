@@ -81,11 +81,12 @@ def sample_intervals(pbp, issues=None):
         if last_period == period and clock > last_clock:
             shift = clock - last_clock
             issues.append({"event_no": integer(row.get("No")), "period": period,
-                           "seconds": shift, "action": action})
-            if shift > 1:
-                raise ValueError(f"Clock inversion >1 second at No={row.get('No')} ({shift}s)")
-            # A 1s ordering anomaly cannot be timed reliably. Exclude the
-            # pending possession and the current event, not the entire game.
+                           "seconds": shift, "action": action,
+                           "prior_remaining": last_clock, "current_remaining": clock})
+            # Some official records have timestamps out of sequence, even by
+            # multiple seconds. Never shift/rewrite these clocks. The event
+            # and any pending rebound/steal possession are excluded. This is a
+            # diagnostic-only sample, never a complete-coverage TTS result.
             pending = None
             last_period, last_clock = period, clock
             continue
@@ -142,12 +143,15 @@ def audit_game(fixture, raw):
             "verified_fga": shots, "sample_count": len(sample),
             "by_start": dict(Counter(x["source"] for x in sample)),
             "excluded_clock_anomalies": len(issues),
+            "largest_clock_inversion_s": max((i["seconds"] for i in issues), default=0),
             "clock_anomaly_examples": issues[:8],
+            "chronologically_complete": len(issues) == 0,
             "mean_by_start": {
                 c: round(sum(x["seconds"] for x in sample if x["source"] == c) /
                          sum(x["source"] == c for x in sample), 2)
                 for c in ("dreb", "steal", "oreb") if any(x["source"] == c for x in sample)},
-            "status": "diagnostic_only", "publishable": False}
+            "status": "diagnostic_clock_gaps" if issues else "diagnostic_only",
+            "publishable": False}
 
 def main():
     parser = argparse.ArgumentParser()
@@ -155,7 +159,18 @@ def main():
     parser.add_argument("--output", default="data/tts-diagnostics.json")
     args = parser.parse_args()
     cache = json.loads((ROOT / "data/defense-games.json").read_text(encoding="utf-8"))
-    fixtures = list(cache["games"].values())[:max(0, min(args.max_games, 10))]
+    # Spread the audit across the league rather than measuring only the first
+    # few scheduled games. Prefer games that cover previously unseen clubs.
+    available = sorted(cache["games"].values(), key=lambda g: (g.get("date", ""), g["game_id"]))
+    fixtures, seen = [], set()
+    cap = max(0, min(args.max_games, 26))
+    while available and len(fixtures) < cap:
+        best = max(range(len(available)), key=lambda i: (
+            len({available[i]["home_abbr"], available[i]["away_abbr"]} - seen),
+            -i))
+        game = available.pop(best)
+        fixtures.append(game)
+        seen.update((game["home_abbr"], game["away_abbr"]))
     results = []
     for i, game in enumerate(fixtures):
         try:
@@ -167,6 +182,7 @@ def main():
             time.sleep(1.1)
     output = {"schema": 1, "purpose": "non_publication_validation",
               "description": "Event-clock experimental sample only. Does not cover all shots or official impactmetrics TTS.",
+              "sampled_clubs": sorted(seen),
               "games": results}
     target = ROOT / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
