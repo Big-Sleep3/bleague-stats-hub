@@ -3,7 +3,7 @@
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 326,
+  "hand_verified": 329,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -772,7 +772,11 @@
     },
     "33040": {
       "height_cm": 185,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=33040"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=33040",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.forbes.com/sites/joelrush/2024/03/06/japanese-bleague-rookie-kaine-roberts-a-bright-future-ahead-of-him/",
+      "hand_evidence": "Jump shot photo, 2024-03-06"
     },
     "33045": {
       "height_cm": 206,
@@ -803,7 +807,11 @@
     },
     "42616": {
       "height_cm": 210,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=42616"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=42616",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://shinshu-sports.jp/articles/11135",
+      "hand_evidence": "Jump shot photo, 2024-11-14"
     },
     "47407": {
       "height_cm": 190,
@@ -1609,7 +1617,11 @@
     },
     "55000981": {
       "height_cm": 192,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=55000981"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=55000981",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://x.com/n_velca/status/1988879513783005592",
+      "hand_evidence": "Club's official U18 all-star shooting photo"
     },
     "5100000011": {
       "height_cm": 190,
@@ -1773,5 +1785,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000088"
     }
   },
-  "updated_at": "2026-12-08T15:14:24.512Z"
+  "updated_at": "2026-12-08T15:15:16.596Z"
 }
