@@ -178,10 +178,12 @@ class AdvancedLabBrowserTests(unittest.TestCase):
                 "state.fourTeams.find(t=>t.abbr==='信州').windows.last3.gp"),3)
             page.locator("#fourPeriod").select_option("season")
             page.locator("#metric").select_option("offorb")
-            values=page.evaluate("() => rows().map(r=>r.offorb)")
+            # Unverified club rows must always be below verified rows,
+            # even if that means the complete 26-row list is not globally sorted.
+            values=page.evaluate("() => rows().filter(r=>r.complete).map(r=>r.offorb)")
             self.assertEqual(values,sorted(values,reverse=True))
             page.locator("#thead th").filter(has_text="OFF ORB%").click()
-            asc=page.evaluate("() => rows().map(r=>r.offorb)")
+            asc=page.evaluate("() => rows().filter(r=>r.complete).map(r=>r.offorb)")
             self.assertEqual(asc,sorted(asc))
             page.locator("#query").fill("信州")
             self.assertEqual(page.locator("#tbody tr").count(),1)
