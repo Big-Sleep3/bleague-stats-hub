@@ -3,7 +3,7 @@
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 312,
+  "hand_verified": 316,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -745,7 +745,10 @@
     },
     "32980": {
       "height_cm": 189,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=32980"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=32980",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.gmanetwork.com/news/sports/basketball/810418/thirdy-ravena-san-en-neophoenix-fail-to-halt-skid-with-loss-vs-shinshu/story/"
     },
     "32982": {
       "height_cm": 192,
@@ -1395,7 +1398,10 @@
     },
     "51000622": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000622"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000622",
+      "hand": "R",
+      "hand_type": "dominant",
+      "hand_source": "https://www.ncsasports.org/mens-basketball-recruiting/florida/deerfield-beach/prolific-prep/lucas-saleh"
     },
     "51000623": {
       "height_cm": 198,
@@ -1472,7 +1478,11 @@
     },
     "51000655": {
       "height_cm": 201,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000655"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000655",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://www.fiba.basketball/en/events/fiba-europe-cup-25-26/news/stats-leaders-who-impressed-most-in-the-second-round-fec-25-26",
+      "hand_source_secondary": "https://gvsulakers.com/sports/mens-basketball/roster/jake-van-tubbergen/13524"
     },
     "51000658": {
       "height_cm": 196,
@@ -1500,7 +1510,10 @@
     },
     "51000670": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000670"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000670",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://sports.walla.co.il/item/3818372"
     },
     "51000671": {
       "height_cm": 205,
