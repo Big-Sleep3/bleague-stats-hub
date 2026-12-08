@@ -1,9 +1,9 @@
 {
-  "source": "B.LEAGUE official roster profiles",
+  "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 297,
+  "hand_verified": 303,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -134,7 +134,10 @@
     },
     "8538": {
       "height_cm": 178,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8538"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8538",
+      "hand": "B",
+      "hand_source": "https://www.storks.jp/player_lp/noriaki_dohara/",
+      "hand_type": "dominant"
     },
     "8582": {
       "height_cm": 198,
@@ -524,7 +527,10 @@
     },
     "20017": {
       "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=20017"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=20017",
+      "hand": "R",
+      "hand_source": "https://www.basketball-reference.com/players/j/joneske01.html",
+      "hand_type": "shooting"
     },
     "20021": {
       "height_cm": 196,
@@ -543,7 +549,10 @@
     },
     "20031": {
       "height_cm": 185,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=20031"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=20031",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/tsukasa_nakano/",
+      "hand_type": "dominant"
     },
     "20034": {
       "height_cm": 185,
@@ -1556,7 +1565,10 @@
     },
     "5100000016": {
       "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000016"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000016",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/allen_hachimura/",
+      "hand_type": "dominant"
     },
     "5100000017": {
       "height_cm": 173,
@@ -1605,7 +1617,10 @@
     },
     "5100000031": {
       "height_cm": 195,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000031"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000031",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/ryuya_kaneda/",
+      "hand_type": "dominant"
     },
     "5100000032": {
       "height_cm": 188,
@@ -1660,7 +1675,10 @@
     },
     "5100000066": {
       "height_cm": 188,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000066"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000066",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/keigo_kimura/",
+      "hand_type": "dominant"
     },
     "5100000069": {
       "height_cm": 193,
