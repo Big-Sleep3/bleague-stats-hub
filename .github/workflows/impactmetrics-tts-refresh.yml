@@ -1,0 +1,56 @@
+name: Refresh Attributed ImpactMetrics Time to Shot Reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/import_impactmetrics_tts.py
+      - tests/test_import_impactmetrics_tts.py
+      - .github/workflows/impactmetrics-tts-refresh.yml
+  schedule:
+    # The upstream publisher updates after games overnight.
+    - cron: '55 21 * * *' # 06:55 JST
+permissions:
+  contents: write
+concurrency:
+  group: impactmetrics-tts-reference
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test fail-closed external TTS parsing
+        run: python -m unittest discover -s tests -p test_import_impactmetrics_tts.py -v
+      - name: Install public browser reader
+        run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Read publicly displayed, complete season TTS table
+        run: python scripts/import_impactmetrics_tts.py
+      - name: Publish changed attributed reference snapshot
+        run: |
+          if git diff --quiet -- data/tts-impactmetrics.json && ! test -f data/tts-impactmetrics.json; then
+            echo "No validated reference data"; exit 1
+          fi
+          git add data/tts-impactmetrics.json
+          if git diff --cached --quiet; then
+            echo "Published figures unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh attributed ImpactMetrics published TTS reference'
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
