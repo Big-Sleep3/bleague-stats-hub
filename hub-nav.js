@@ -8,6 +8,7 @@
     {id:'advanced',path:'index.html#advanced',ja:'クラブ詳細',en:'Team Advanced'},
     {id:'basic',path:'index.html#basic',ja:'クラブ基本',en:'Team Basic'},
     {id:'players',path:'index.html#players',ja:'個人成績',en:'Player Stats'},
+    {id:'opponent',path:'opponent-scout.html',ja:'対戦相手 SCOUT',en:'Opponent Scout'},
     {id:'compare',path:'index.html#compare',ja:'クラブ比較',en:'Compare Teams'},
     {id:'defense',path:'defense.html',ja:'守備 DEFENSE',en:'Defense Lab'},
     {id:'tts',path:'tts.html',ja:'シュート時間 TTS',en:'Time to Shot'},
@@ -15,7 +16,7 @@
     {id:'contracts',path:'contracts/index.html',ja:'契約HUB',en:'Contract Hub'},
     {id:'recruiting',path:'recruiting/index.html',ja:'大学リクルート',en:'College Recruiting'}
   ];
-  var quickIds=['advanced','players','defense','tts','lab','contracts','recruiting'];
+  var quickIds=['advanced','players','opponent','defense','tts','lab','contracts','recruiting'];
   var current='advanced';
   var nav=null,select=null,currentText=null;
 
@@ -27,6 +28,7 @@
       var hash=location.hash.slice(1).toLowerCase();
       return ['advanced','basic','players','compare'].indexOf(hash)>=0?hash:'advanced';
     }
+    if(relative==='opponent-scout.html')return 'opponent';
     if(relative==='defense.html')return 'defense';
     if(relative==='tts.html')return 'tts';
     if(relative==='advanced-lab.html')return 'lab';
