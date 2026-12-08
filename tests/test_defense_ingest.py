@@ -108,6 +108,20 @@ class VerifiedOpponentDefenseTest(unittest.TestCase):
         self.assertAlmostEqual(shinshu["metrics"]["opp_efg_pct"], 35 / 70)
         self.assertEqual(len(out), 26)
 
+    def test_newer_verified_schedule_can_outrun_cached_club_gp(self):
+        # Official per-club table is one game stale, but the final result is
+        # independently present in the verified schedule and both box scores.
+        one = normalize_game(raw_game(), fixture(), "t")
+        abbrs = ["信州", "千葉J"] + [f"C{i:02d}" for i in range(24)]
+        ref = {"advanced": [{"abbr": a, "name": a, "gp": 0}
+                             for a in abbrs]}
+        out = aggregate_clubs(ref, {"5001": one}, {"5001": fixture()}, {})
+        shinshu = next(r for r in out if r["abbr"] == "信州")
+        self.assertEqual(shinshu["reference_gp"], 0)
+        self.assertEqual(shinshu["scheduled_gp"], 1)
+        self.assertEqual(shinshu["expected_gp"], 1)
+        self.assertTrue(shinshu["complete"])
+
     def test_missing_game_blocks_ranking(self):
         one = normalize_game(raw_game(), fixture(), "t")
         names = ["信州", "千葉J"] + [f"C{i:02d}" for i in range(24)]
