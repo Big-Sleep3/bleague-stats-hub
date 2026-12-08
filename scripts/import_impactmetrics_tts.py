@@ -93,7 +93,7 @@ def fetch_both(page):
     # Side chooser is a public select button (Base UI), not a hidden API.
     # Base UI's select trigger is a <button role="combobox">, so its
     # accessible role is not necessarily 'button'.
-    chooser=page.locator("button").filter(has_text=re.compile(r"^\\s*オフェンス\\s*$"))
+    chooser=page.locator("button").filter(has_text=re.compile(r"^\s*オフェンス\s*$"))
     if chooser.count()!=1:
         raise ValueError("Missing offense/defense chooser: "+repr(
             page.locator("button").all_inner_texts()[:48]))
