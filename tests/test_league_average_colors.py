@@ -96,6 +96,7 @@ class LeagueAverageColorTests(unittest.TestCase):
             page.goto(self.url+"tts.html",wait_until="networkidle")
             self.assertEqual(page.locator("#body td.metric-above,#body td.metric-below").count(),0)
             page.evaluate("""() => {
+                reference=null; mode='pbp';
                 data={schema:1,updated_at:null,clubs:Array.from({length:26},(_,i)=>({
                     abbr:'S'+i,name:'Synthetic '+i,
                     offense:{overall:{verified:true,total_seconds:(i+1)*10,attempts:10}},
