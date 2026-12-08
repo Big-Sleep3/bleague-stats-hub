@@ -111,18 +111,22 @@ GitHub Actionsの処理が終わるまでは `data/player-names-en.json` の `ve
 
 ### TTS event-source audit (in progress)
 
-`scripts/tts_probe.py` reads the league's original v2 PBP feed for a small
-sample of games already verified in `data/defense-games.json`. It rejects
-unexpected season/game identifiers, invalid event/quarter clocks, duplicate
-event numbers, and any mismatch between PBP field-goal attempts and official
-game-level box totals. It measures **experimental** DREB, steal and OREB to
-next FGA intervals without making the unsupported assumption that such
-intervals equal full possession TTS.
+`scripts/tts_probe.py` reads the league's original v2 PBP feed for a
+representative sample of 16 already verified games chosen to cover all 26
+clubs in `data/defense-games.json`. It rejects unexpected season/game
+identifiers, invalid event/quarter clocks, and any mismatch between PBP
+field-goal attempts and official game-level box totals. When the source's
+event-number order contains late edits or clock inversions, the audit compares
+that ordering with a reconstructed period / descending game-clock sequence,
+without changing the timestamps. It measures **experimental** DREB, steal
+and OREB to next FGA intervals. They do **not** yet equal validated full
+possession TTS or 26-club season statistics.
 
 Run `python -m unittest discover -s tests -p test_tts_probe.py -v` and
 `python scripts/tts_probe.py --max-games 3` locally, or use the
-`Audit B.PREMIER Time to Shot Events` GitHub Action. The workflow stores
-a downloadable diagnostic artifact, never commits numbers into public
+`Audit B.PREMIER Time to Shot Events` GitHub Action. The workflow runs
+daily, stores a downloadable diagnostic artifact with order anomalies, and never
+commits experimental numbers into public
 `data/tts.json` and never increments STATS HUB notification revisions.
 
 Before publishing any league TTS number, audit actual PBP feed action ordering,
