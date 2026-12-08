@@ -21,8 +21,8 @@ jobs:
           python-version: '3.12'
       - name: Test conservative event parser
         run: python -m unittest discover -s tests -p test_tts_probe.py -v
-      - name: Probe three verified official games
-        run: python scripts/tts_probe.py --max-games 3
+      - name: Audit representative games covering all 26 clubs
+        run: python scripts/tts_probe.py --max-games 16
       - name: Preserve diagnostic result
         if: always()
         uses: actions/upload-artifact@v4
