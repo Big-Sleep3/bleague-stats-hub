@@ -1,9 +1,9 @@
 {
-  "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
+  "source": "B.LEAGUE official roster profiles; supplementary club profiles, cited shooting-hand sources, and user-provided scouting confirmations (hand_source)",
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
-  "hand_verified": 329,
+  "hand_verified": 339,
   "profiles": {
     "8447": {
       "height_cm": 183,
@@ -381,7 +381,11 @@
     },
     "11309": {
       "height_cm": 201,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=11309"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=11309",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "12577": {
       "height_cm": 196,
@@ -407,7 +411,11 @@
     },
     "12642": {
       "height_cm": 206,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=12642"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=12642",
+      "hand": "L",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "14301": {
       "height_cm": 172,
@@ -471,7 +479,11 @@
     },
     "15853": {
       "height_cm": 185,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=15853"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=15853",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "18148": {
       "height_cm": 172,
@@ -815,7 +827,11 @@
     },
     "47407": {
       "height_cm": 190,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=47407"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=47407",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "49493": {
       "height_cm": 180,
@@ -915,7 +931,11 @@
     },
     "51000172": {
       "height_cm": 196,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000172"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000172",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000180": {
       "height_cm": 193,
@@ -1044,7 +1064,11 @@
     },
     "51000311": {
       "height_cm": 173,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000311"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000311",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000312": {
       "height_cm": 208,
@@ -1127,7 +1151,11 @@
     },
     "51000365": {
       "height_cm": 185,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000365"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000365",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000382": {
       "height_cm": 180,
@@ -1354,7 +1382,11 @@
     },
     "51000564": {
       "height_cm": 187,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000564"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000564",
+      "hand": "L",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000576": {
       "height_cm": 208,
@@ -1405,7 +1437,11 @@
     },
     "51000605": {
       "height_cm": 174,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000605"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000605",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000611": {
       "height_cm": 197,
@@ -1577,7 +1613,11 @@
     },
     "51000710": {
       "height_cm": 193,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000710"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000710",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "User-provided scouting confirmation",
+      "hand_evidence": "User confirmed shooting hand in OPPONENT SCOUT conversation"
     },
     "51000717": {
       "height_cm": 196,
@@ -1785,5 +1825,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000088"
     }
   },
-  "updated_at": "2026-12-08T15:15:16.596Z"
+  "updated_at": "2026-12-08T15:23:29.494Z"
 }
