@@ -99,11 +99,10 @@ def fetch_both(page):
             page.locator("button").all_inner_texts()[:48]))
     print("Chooser count",chooser.count(),"html",chooser.first.evaluate("(e)=>e.outerHTML.slice(0,900)"))
     chooser.first.click()
-    option=page.locator('[role="option"]').filter(has_text="ディフェンス")
-    if option.count()==0:
-        raise ValueError("Defense option unavailable: "+repr(
-            page.locator('[role=option]').all_inner_texts()[:12]))
-    option.first.click()
+    # The portal's options mount asynchronously after clicking its trigger.
+    # Locator.click() auto-waits; count() immediately after click can be zero.
+    option=page.locator('[role="option"]').filter(has_text="ディフェンス").first
+    option.click(timeout=12000)
     query=page.get_by_role("button",name="スタッツ取得",exact=True)
     if query.count()!=1:raise ValueError("Missing 'fetch stats' action")
     query.click()
