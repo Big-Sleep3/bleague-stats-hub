@@ -52,7 +52,7 @@ def verified_shots(pbp, fixture):
             total[side] += 1
     return all(total.get(s, 0) == fixture[s]["box"]["FGA"] for s in ("home", "away")), dict(total)
 
-def sample_intervals(pbp, issues=None):
+def sample_intervals(pbp, issues=None, ordering="event"):
     """Never infer a full possession clock, only explicit dated transition events.
 
     Each starter matches at most the next FGA by its team, within the same
@@ -63,9 +63,22 @@ def sample_intervals(pbp, issues=None):
     last_period, last_clock = None, None
     if issues is None:
         issues = []
-    ordered = sorted(pbp, key=lambda r: integer(r.get("No")) or 0)
-    if not ordered or any(integer(x.get("No")) is None for x in ordered):
+    if ordering not in ("event", "clock"):
+        raise ValueError("Unknown event ordering")
+    if not pbp or any(integer(x.get("No")) is None for x in pbp):
         raise ValueError("Missing event ordering")
+    if ordering == "event":
+        ordered = sorted(pbp, key=lambda r: integer(r["No"]))
+    else:
+        # Purely diagnostic alternate ordering. Original timestamps are kept.
+        # The feed can append late corrections (including prior periods).
+        # Same-second events retain their original event-number sequence.
+        if any(integer(r.get("Period")) is None or
+               clock_seconds(r.get("RestTime")) is None for r in pbp):
+            raise ValueError("Cannot reconstruct chronology with missing clock")
+        ordered = sorted(pbp, key=lambda r: (
+            integer(r["Period"]), -clock_seconds(r["RestTime"]),
+            integer(r["No"])))
     # v2 may reuse the same No for substitution or simultaneous events.
     # Preserve their feed order; they are not unique shot identifiers.
     for row in ordered:
@@ -138,19 +151,33 @@ def audit_game(fixture, raw):
     if not ok:
         raise ValueError(f"Shot FGA mismatch: {shots} vs verified box")
     issues = []
-    sample = sample_intervals(pbp, issues=issues)
+    try:
+        event_order_sample = sample_intervals(pbp, issues=issues)
+        raw_order_error = None
+    except ValueError as exc:
+        event_order_sample = []
+        raw_order_error = str(exc)
+    # Running both strategies on the SAME verified event set distinguishes
+    # late-inserted PBP rows from actual possession-clock discontinuities.
+    # Neither version is published as a league metric without fuller audit.
+    chronological_sample = sample_intervals(pbp, ordering="clock")
+    sample = chronological_sample
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
             "verified_fga": shots, "sample_count": len(sample),
+            "raw_order_sample_count": len(event_order_sample),
+            "raw_order_error": raw_order_error,
+            "source_event_clock_order": "quarter / clock desc / event No",
+            "clock_sorted_diagnostic": True,
             "by_start": dict(Counter(x["source"] for x in sample)),
             "excluded_clock_anomalies": len(issues),
             "largest_clock_inversion_s": max((i["seconds"] for i in issues), default=0),
             "clock_anomaly_examples": issues[:8],
-            "chronologically_complete": len(issues) == 0,
+            "chronologically_complete": len(issues) == 0 and raw_order_error is None,
             "mean_by_start": {
                 c: round(sum(x["seconds"] for x in sample if x["source"] == c) /
                          sum(x["source"] == c for x in sample), 2)
                 for c in ("dreb", "steal", "oreb") if any(x["source"] == c for x in sample)},
-            "status": "diagnostic_clock_gaps" if issues else "diagnostic_only",
+            "status": "diagnostic_reordered" if raw_order_error else ("diagnostic_clock_gaps" if issues else "diagnostic_only"),
             "publishable": False}
 
 def main():
