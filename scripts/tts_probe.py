@@ -139,6 +139,40 @@ def fetch_v2(game_id):
     time.sleep(1.1)
     return json.loads(read(f"{base}/{latest}.json"))
 
+def score_progression_audit(pbp, fixture):
+    """Strict diagnostic: require every scoring delta to match the action and side."""
+    made = {1: 3, 3: 2, 4: 2, 7: 1}
+    prior = (0, 0)
+    errors = Counter()
+    eligible = Counter()
+    if any(integer(r.get("No")) is None or integer(r.get("Period")) is None
+           or clock_seconds(r.get("RestTime")) is None for r in pbp):
+        return {"verified": False, "errors": {"missing_order": 1}}
+    ordered = sorted(pbp, key=lambda r: (integer(r["Period"]), -clock_seconds(r["RestTime"]), integer(r["No"])))
+    for r in ordered:
+        m = re.fullmatch(r"(\d+)-(\d+)", str(r.get("Score") or ""))
+        if not m:
+            errors["missing_score"] += 1
+            continue
+        current = tuple(map(int, m.groups()))
+        action = integer(r.get("ActionCD1"))
+        side = team_side(r)
+        delta = tuple(b-a for a,b in zip(prior,current))
+        expected = (made.get(action,0) if side=="home" else 0,
+                    made.get(action,0) if side=="away" else 0)
+        if delta != expected or (action in made and side is None):
+            errors["score_action_mismatch"] += 1
+        if integer(r["Period"]) >= 4 and clock_seconds(r["RestTime"]) <= 300 and abs(prior[0]-prior[1]) <= 5:
+            if action in FGA_CODES:
+                eligible[side or "unknown"] += 1
+        prior = current
+    final = tuple(fixture[s]["box"]["PTS"] for s in ("home","away"))
+    if prior != final:
+        errors["final_score_mismatch"] += 1
+    return {"verified": not errors, "errors": dict(errors), "final_score": prior,
+            "expected_final": final, "candidate_clutch_fga": dict(eligible) if not errors else None,
+            "publishable": False}
+
 def clutch_clock_audit(pbp):
     """Coverage diagnostic only; never infer score or possession boundaries."""
     candidate = [r for r in pbp if (integer(r.get("Period")) or 0) >= 4
@@ -181,7 +215,7 @@ def audit_game(fixture, raw):
     chronological_sample = sample_intervals(pbp, ordering="clock")
     sample = chronological_sample
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
-            "verified_fga": shots, "clutch_clock_audit": clutch_clock_audit(pbp), "sample_count": len(sample),
+            "verified_fga": shots, "clutch_clock_audit": {**clutch_clock_audit(pbp), "score_progression": score_progression_audit(pbp, fixture)}, "sample_count": len(sample),
             "raw_order_sample_count": len(event_order_sample),
             "raw_order_error": raw_order_error,
             "source_event_clock_order": "quarter / clock desc / event No",
