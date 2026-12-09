@@ -150,6 +150,10 @@ def clutch_clock_audit(pbp):
                      if any(t in k.lower() for t in ("score", "point", "home", "away"))})
     return {"late_period_events": len(candidate), "late_period_fga": dict(shots),
             "score_field_candidates": fields,
+            "score_examples": [{"action": integer(r.get("ActionCD1")), "side": team_side(r),
+                                "period": integer(r.get("Period")), "clock": r.get("RestTime"),
+                                "score": r.get("Score")} for r in candidate if r.get("Score") is not None][:12],
+            "score_values_by_action": {str(code): dict(Counter(str(r.get("Score")) for r in pbp if integer(r.get("ActionCD1")) == code).most_common(8)) for code in sorted(FGA_CODES | {7, 8})},
             "score_margin_verified": False, "possession_boundaries_verified": False,
             "publishable": False}
 
