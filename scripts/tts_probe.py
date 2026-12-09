@@ -205,10 +205,21 @@ def scoring_event_reconstruction(pbp, fixture):
     candidate_quality = ("box_mismatch" if not shot_box_matches else
                          "ambiguous_clock_boundary" if ambiguous_groups or order_sensitive else
                          "passes_current_diagnostics")
+    candidate_efficiency = {}
+    for side, c in counts.items():
+        three_m, three_a = c["1"], c["1"] + c["2"]
+        two_m, two_a = c["3"] + c["4"], sum(c[str(k)] for k in (3,4,5,6))
+        ft_m, ft_a = c["7"], c["7"] + c["8"]
+        candidate_efficiency[side] = {"2PM": two_m, "2PA": two_a, "3PM": three_m, "3PA": three_a,
+                                      "FTM": ft_m, "FTA": ft_a,
+                                      "eFG%": 100*(two_m+1.5*three_m)/(two_a+three_a) if two_a+three_a else None,
+                                      "2P%": 100*two_m/two_a if two_a else None,
+                                      "3P%": 100*three_m/three_a if three_a else None,
+                                      "FT%": 100*ft_m/ft_a if ft_a else None}
     if totals != expected:
         errors["final_score_mismatch"] += 1
     return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
-            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "shot_box_checks": shot_box_checks, "shot_box_matches": shot_box_matches, "candidate_quality": candidate_quality, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "shot_box_checks": shot_box_checks, "shot_box_matches": shot_box_matches, "candidate_quality": candidate_quality, "candidate_efficiency": candidate_efficiency if not errors and candidate_quality == "passes_current_diagnostics" else None, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
             "verified": False, "publishable": False}
 
 def score_progression_audit(pbp, fixture):
