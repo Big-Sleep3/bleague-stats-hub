@@ -41,6 +41,8 @@ class HubNavigationTests(unittest.TestCase):
             ("index.html#players", "players"),
             ("index.html#compare", "compare"),
             ("defense.html", "defense"),
+            ("opponent-scout.html", "opponent"),
+            ("win-loss.html", "winloss"),
             ("tts.html", "tts"),
             ("advanced-lab.html", "lab"),
             ("contracts/index.html", "contracts"),
@@ -58,7 +60,7 @@ class HubNavigationTests(unittest.TestCase):
                     page.goto(self.base() + route, wait_until="domcontentloaded")
                     nav = page.locator("#hubGlobalNav")
                     nav.wait_for(state="visible")
-                    self.assertEqual(page.locator("#hubGlobalNav .hub-nav-links a").count(), 9)
+                    self.assertEqual(page.locator("#hubGlobalNav .hub-nav-links a").count(), 11)
                     self.assertTrue(page.locator(
                         "#hubGlobalNav .hub-nav-links a[data-hub-page='%s']" % active
                     ).get_attribute("aria-current") == "page")
