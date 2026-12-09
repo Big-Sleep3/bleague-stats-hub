@@ -104,6 +104,23 @@
     nav.querySelector('.hub-nav-brand').setAttribute('aria-label',lang==='ja'?'STATS HUB トップへ':'STATS HUB home');
     document.documentElement.style.scrollPaddingTop=(window.innerWidth<=830?'110px':'60px');
   }
+  function unifyMast(){
+    var relative=location.pathname.slice(base.pathname.length);
+    if(!['','index.html','defense.html','tts.html','win-loss.html','advanced-lab.html','opponent-scout.html'].includes(relative))return;
+    var old=document.querySelector('body > header');
+    if(!old)return;
+    var mast=document.createElement('header');mast.className='hub-unified-mast';
+    var inner=document.createElement('div');inner.className='hub-unified-inner';
+    var brand=document.createElement('div');brand.className='hub-unified-brand';
+    var title=document.createElement('strong');title.textContent='◈ BASKETBALL STATS LAB';
+    var sub=document.createElement('small');sub.textContent='UNOFFICIAL SCOUTING DASHBOARD';brand.append(title,sub);
+    var right=document.createElement('div');right.className='hub-unified-right';
+    var season=document.createElement('span');season.textContent='2026–27 · B.PREMIER';right.append(season);
+    var ids=relative==='defense.html'?['ja','en']:relative==='advanced-lab.html'?['langBtn']:relative==='opponent-scout.html'?['lang']:relative==='tts.html'||relative==='win-loss.html'?['lang']:['langJa','langEn'];
+    var controls=document.createElement('div');controls.className='hub-unified-lang';
+    ids.forEach(function(id){var el=document.getElementById(id);if(el){var label=el.closest('label');if(label&&relative==='opponent-scout.html')controls.append(label);else controls.append(el)}});
+    right.append(controls);inner.append(brand,right);mast.append(inner);old.replaceWith(mast);
+  }
   function init(){
     if(document.getElementById('hubGlobalNav'))return;
     nav=document.createElement('nav');
@@ -138,6 +155,7 @@
     window.addEventListener('popstate',sync);
     window.addEventListener('hub-nav-refresh',sync);
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    unifyMast();
     sync();
     installClubOrder();
   }
