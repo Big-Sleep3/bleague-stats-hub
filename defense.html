@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B.PREMIER STATS HUB | DEFENSE LAB</title><style>
-:root{--navy:#0F0F13;--teal:#887849;--line:#d9e5e9;--muted:#607788}*{box-sizing:border-box}
+:root{--navy:#0F0F13;--teal:#887849;--line:#d9e5e9;--muted:#625f57}*{box-sizing:border-box}
 body{background:#f6f5f2;color:var(--navy);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif;margin:0}
 header{background:linear-gradient(110deg,#0F0F13,#343237);padding:25px max(20px,calc((100vw - 1460px)/2));color:#fff}
-header small{letter-spacing:.15em;color:#bfdee0}h1{margin:7px 0;font-size:clamp(27px,3vw,38px)}header p{color:#cfe3e6}
+header small{letter-spacing:.15em;color:#e9dfbd}h1{margin:7px 0;font-size:clamp(27px,3vw,38px)}header p{color:#e9dfbd}
 main{max-width:1470px;margin:auto;padding:18px}
 nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
 nav a{background:#fff;color:#242428;padding:9px 13px;border-radius:8px;text-decoration:none;border:1px solid var(--line);font-weight:700}
@@ -31,7 +31,11 @@ tr:hover td{background:#f6fbfc}.unknown{color:#9aaab0}.partial{color:#946222}.ok
 
 /* Shared brand surfaces; preserve semantic data-cell fills. */
 thead th{background:#f3eddb;color:#0F0F13}button.active:not(.hub-nav-link),button[aria-selected="true"]:not(.hub-nav-link){background:#C5A231;color:#0F0F13;border-color:#96804A}#hubGlobalNav .hub-nav-link:not([aria-current="page"]),#hubGlobalNav .hub-nav-brand{background:transparent!important;color:#FFFFFF!important}#hubGlobalNav .hub-nav-link[aria-current="page"]{background:#C5A231!important;color:#0F0F13!important}
-</style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
+
+/* Final neutral controls and warm table headings. */
+body select,body input:not([type="checkbox"]):not([type="radio"]){border-color:#d8d1c2;color:#0F0F13}body select{background-color:#faf9f6}body select:focus-visible,body input:focus-visible{outline:2px solid #C5A231;outline-offset:2px}body table thead th{background:#f3eddb!important;color:#0F0F13}#hubGlobalNav .hub-nav-select{background:#faf5e5;color:#0F0F13}
+header{background:linear-gradient(110deg,#0F0F13,#343237)!important}header small{color:#e9dfbd}
+</style><link rel="stylesheet" href="./hub-nav.css?v=20261210-brand3"><script defer src="./hub-nav.js?v=20261210-brand3"></script>
 </head><body>
 <header><small>◈ BASKETBALL STATS LAB / 2026–27</small><h1>DEFENSE LAB</h1><p id="tagline">相手に何を許しているか。26クラブの守備指標を比較。</p></header>
 <main><nav><a href="index.html">← STATS HUB</a><a href="advanced-lab.html#four">4 FACTORS｜攻守比較</a><button id="ja" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></nav>
