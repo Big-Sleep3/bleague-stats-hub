@@ -1,15 +1,15 @@
 /* Shared navigation for the STATS HUB family. Entirely scoped to #hubGlobalNav. */
 #hubGlobalNav{
   --hub-ink:#f6fafb;
-  --hub-aqua:#99e2da;
+  --hub-aqua:#C5A231;
   position:sticky;
   top:0;
   z-index:10; /* Below contract/recruiting drawers (z-index:20). */
   isolation:isolate;
   width:100%;
-  background:#132a3d;
+  background:#0F0F13;
   color:var(--hub-ink);
-  border-bottom:2px solid #138a88;
+  border-bottom:2px solid #C5A231;
   box-shadow:0 3px 12px rgba(5,29,44,.16);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
   font-size:13px;
@@ -44,12 +44,12 @@
   height:33px;
   border-radius:10px;
   color:#fff;
-  background:#078b87;
+  background:#C5A231;
   font-size:20px;
   line-height:1;
 }
 #hubGlobalNav .hub-nav-brand-name{font-weight:850;letter-spacing:.045em;font-size:14px;display:block}
-#hubGlobalNav .hub-nav-brand-desc{color:#a8c9d0;display:block;font-size:10px;font-weight:650}
+#hubGlobalNav .hub-nav-brand-desc{color:#d8c998;display:block;font-size:10px;font-weight:650}
 #hubGlobalNav .hub-nav-links{
   display:flex;
   align-items:center;
@@ -66,7 +66,7 @@
   align-items:center;
   justify-content:center;
   white-space:nowrap;
-  color:#d6e6eb!important;
+  color:#f0eee8!important;
   text-decoration:none!important;
   padding:11px 10px;
   border-radius:9px;
@@ -76,11 +76,11 @@
   transition:background-color .13s,color .13s;
   min-height:40px;
 }
-#hubGlobalNav .hub-nav-link:hover{background:#29495c;color:#fff!important}
+#hubGlobalNav .hub-nav-link:hover{background:#343237;color:#fff!important}
 #hubGlobalNav .hub-nav-link[aria-current="page"]{
   color:#fff!important;
-  background:#0e7978;
-  border-color:#4cc6bd;
+  background:#C5A231;
+  border-color:#96804A;
   font-weight:850;
 }
 #hubGlobalNav :is(a,select):focus-visible{
@@ -121,8 +121,8 @@
     padding:7px 27px 7px 10px;
     border:1px solid #8eb5be;
     border-radius:8px;
-    background:#edf8f8;
-    color:#163a49;
+    background:#faf5e5;
+    color:#0F0F13;
     font-size:13px;
     font-weight:850;
     line-height:1.2;
@@ -143,7 +143,7 @@
     min-height:32px;
     padding:7px 11px;
     font-size:11px;
-    border-color:#365869;
+    border-color:#887849;
     flex:0 0 auto;
     scroll-snap-align:start;
   }
@@ -156,3 +156,5 @@
 @media (prefers-reduced-motion:reduce){
   #hubGlobalNav .hub-nav-link{transition:none}
 }
+
+#hubGlobalNav .hub-nav-mark,#hubGlobalNav .hub-nav-link[aria-current="page"]{color:#0F0F13!important}
