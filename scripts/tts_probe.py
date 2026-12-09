@@ -160,11 +160,24 @@ def scoring_event_reconstruction(pbp, fixture):
         if integer(r["Period"]) >= 4 and clock_seconds(r["RestTime"]) <= 300 and abs(totals["home"]-totals["away"]) <= 5:
             counts[side][str(action)] += 1
         totals[side] += made.get(action, 0)
+    # Compare alternative same-clock ordering; never publish ambiguous candidates.
+    alternate = sorted(pbp, key=lambda r: (integer(r["Period"]), -clock_seconds(r["RestTime"]), -integer(r["No"])))
+    alt_totals = {"home": 0, "away": 0}
+    alt_counts = {"home": Counter(), "away": Counter()}
+    for r in alternate:
+        action = integer(r.get("ActionCD1"))
+        side = team_side(r)
+        if action not in FGA_CODES | {7, 8} or side not in alt_totals:
+            continue
+        if integer(r["Period"]) >= 4 and clock_seconds(r["RestTime"]) <= 300 and abs(alt_totals["home"]-alt_totals["away"]) <= 5:
+            alt_counts[side][str(action)] += 1
+        alt_totals[side] += made.get(action, 0)
+    order_sensitive = counts != alt_counts
     expected = {side: fixture[side]["box"]["PTS"] for side in totals}
     if totals != expected:
         errors["final_score_mismatch"] += 1
     return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
-            "final_score_matches": not errors, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
             "verified": False, "publishable": False}
 
 def score_progression_audit(pbp, fixture):
