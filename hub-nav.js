@@ -8,16 +8,16 @@
     {id:'advanced',path:'index.html#advanced',ja:'クラブ詳細',en:'Team Advanced'},
     {id:'basic',path:'index.html#basic',ja:'クラブ基本',en:'Team Basic'},
     {id:'players',path:'index.html#players',ja:'個人成績',en:'Player Stats'},
-    {id:'opponent',path:'opponent-scout.html',ja:'対戦相手 SCOUT',en:'Opponent Scout'},
     {id:'compare',path:'index.html#compare',ja:'クラブ比較',en:'Compare Teams'},
+    {id:'lab',path:'advanced-lab.html',ja:'高度 ADVANCED',en:'Advanced Lab'},
     {id:'defense',path:'defense.html',ja:'守備 DEFENSE',en:'Defense Lab'},
     {id:'tts',path:'tts.html',ja:'シュート時間 TTS',en:'Time to Shot'},
     {id:'winloss',path:'win-loss.html',ja:'勝敗分析',en:'Win / Loss'},
-    {id:'lab',path:'advanced-lab.html',ja:'高度 ADVANCED',en:'Advanced Lab'},
+    {id:'opponent',path:'opponent-scout.html',ja:'対戦相手 SCOUT',en:'Opponent Scout'},
     {id:'contracts',path:'contracts/index.html',ja:'契約HUB',en:'Contract Hub'},
     {id:'recruiting',path:'recruiting/index.html',ja:'大学リクルート',en:'College Recruiting'}
   ];
-  var quickIds=['advanced','players','opponent','defense','tts','lab','winloss','contracts','recruiting'];
+  var quickIds=["advanced","basic","players","compare","lab","defense","tts","winloss","opponent","contracts","recruiting"];
   var current='advanced';
   var nav=null,select=null,currentText=null;
 
