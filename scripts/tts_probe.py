@@ -173,11 +173,31 @@ def scoring_event_reconstruction(pbp, fixture):
             alt_counts[side][str(action)] += 1
         alt_totals[side] += made.get(action, 0)
     order_sensitive = counts != alt_counts
+    # Identify clock groups where an alternative order can change eligibility.
+    groups = {}
+    for r in ordered:
+        action = integer(r.get("ActionCD1"))
+        if action in FGA_CODES | {7, 8} and team_side(r) in totals:
+            groups.setdefault((integer(r["Period"]), clock_seconds(r["RestTime"])), []).append(r)
+    running = {"home": 0, "away": 0}
+    ambiguous_groups = []
+    for (period, clock), events in groups.items():
+        before = running["home"] - running["away"]
+        positive = sum(made.get(integer(r["ActionCD1"]), 0) for r in events if team_side(r) == "home")
+        negative = sum(made.get(integer(r["ActionCD1"]), 0) for r in events if team_side(r) == "away")
+        low, high = before - negative, before + positive
+        if period >= 4 and clock <= 300 and len(events) > 1 and low <= 5 and high >= -5 and (low < -5 or high > 5):
+            ambiguous_groups.append({"period": period, "clock_seconds": clock, "margin_before": before,
+                                     "possible_margin_range": [low, high],
+                                     "events": [{"no": r["No"], "action": r["ActionCD1"], "side": team_side(r)} for r in events]})
+        running["home"] += positive
+        running["away"] += negative
+
     expected = {side: fixture[side]["box"]["PTS"] for side in totals}
     if totals != expected:
         errors["final_score_mismatch"] += 1
     return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
-            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
             "verified": False, "publishable": False}
 
 def score_progression_audit(pbp, fixture):
