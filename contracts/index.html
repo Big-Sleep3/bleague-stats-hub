@@ -2,6 +2,8 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F0F13"><title>B.LEAGUE CONTRACT HUB | 2026-27</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap');
+
 :root{--navy:#0F0F13;--teal:#887849;--line:#dce7e7;--muted:#625f57;--text:#242428}
 *{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal)}
 .shell{max-width:1450px;margin:auto;padding:0 22px}header{background:linear-gradient(110deg,#0F0F13,#343237);color:white}.head{min-height:75px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#C5A231;font-weight:900;font-size:16px}.brand strong{display:block;letter-spacing:.03em;font-size:18px}.brand small{color:#d8c998;letter-spacing:.1em;font-size:10px}.nav{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.nav a{color:#e9dfbd;font-size:11px;font-weight:800;text-decoration:none}.lang{display:flex;border-radius:8px;border:1px solid #887849;padding:3px}.lang button{background:transparent;border:0;color:#fff;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:800}.lang button.active{background:#fff;color:#242428}
@@ -17,6 +19,9 @@ thead th{background:#f3eddb;color:#0F0F13}button.active:not(.hub-nav-link),butto
 /* Final neutral controls and warm table headings. */
 body select,body input:not([type="checkbox"]):not([type="radio"]){border-color:#d8d1c2;color:#0F0F13}body select{background-color:#faf9f6}body select:focus-visible,body input:focus-visible{outline:2px solid #C5A231;outline-offset:2px}body table thead th{background:#f3eddb!important;color:#0F0F13}#hubGlobalNav .hub-nav-select{background:#faf5e5;color:#0F0F13}
 header{background:linear-gradient(110deg,#0F0F13,#343237)!important}header small{color:#e9dfbd}
+
+/* Typography: local Hiragino for reading, condensed English display headings. */
+body{font-family:"Hiragino Kaku Gothic StdN","ヒラギノ角ゴ StdN","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}button,input,select,textarea,table{font-family:inherit}table,td,th,input{font-variant-numeric:tabular-nums}h1{font-family:"Barlow Condensed","Hiragino Kaku Gothic StdN","Hiragino Sans",sans-serif;font-weight:800;letter-spacing:.015em}#hubGlobalNav{font-family:"Hiragino Kaku Gothic StdN","Hiragino Sans",Meiryo,sans-serif}
 </style><link rel="stylesheet" href="../hub-nav.css?v=20261210-brand3"><script defer src="../hub-nav.js?v=20261210-brand3"></script>
 </head><body>
 <header><div class="shell head"><div class="logo">BC</div><div class="brand"><strong>B.LEAGUE CONTRACT HUB</strong><small>2026–27 · PUBLIC CONTRACT INTELLIGENCE</small></div><div class="nav"><a href="../index.html">STATS HUB</a><a href="../recruiting/">UNIVERSITY HUB</a><a href="./salary.html">CLUB SALARY / CAP</a><a href="./salary-estimate.html">PAY SCENARIO LAB</a><a href="./watch.html">OFFICIAL NEWS WATCH</a><a href="./staff.html">STAFF SCOUTING</a><div class="lang"><button id="ja" type="button">日本語</button><button id="en" type="button">English</button></div></div></div></header>
