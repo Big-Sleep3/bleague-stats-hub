@@ -17,9 +17,9 @@ input{min-width:220px;flex:1;max-width:400px}select{max-width:230px}.spacer{flex
 .bar strong{font-size:18px}.bar span{color:var(--muted);font-size:12px}
 .scroller{overflow:auto;max-height:72vh}table{border-collapse:separate;border-spacing:0;min-width:1450px;width:100%;font-size:12px;white-space:nowrap}
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;background:#e9f1f3;color:var(--navy);font-size:11px;z-index:2;cursor:pointer;user-select:none}
+th{position:sticky;top:0;background:#f3eddb;color:var(--navy);font-size:11px;z-index:2;cursor:pointer;user-select:none}
 tr:hover td{background:#f1faf8}th:nth-child(1),td:nth-child(1){text-align:left;position:sticky;left:0;z-index:1;background:white;min-width:150px}
-th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.missing{color:#9daab2}th .arrow{color:var(--teal)}th.th-static{cursor:default}.shot-mix{display:flex;width:125px;height:10px;overflow:hidden;border-radius:6px;background:#e4edf0;margin-left:auto}.shot-mix .twopt{background:#C5A231;height:100%}.shot-mix .threept{background:#d6a652;height:100%}.shot-legend{font-size:11px;color:var(--muted)}.shot-legend .two{color:#887849;font-weight:850}.shot-legend .three{color:#9d711c;font-weight:850}
+th:nth-child(1){z-index:3;background:#f3eddb}td:first-child{font-weight:800}td.missing{color:#9daab2}th .arrow{color:var(--teal)}th.th-static{cursor:default}.shot-mix{display:flex;width:125px;height:10px;overflow:hidden;border-radius:6px;background:#e4edf0;margin-left:auto}.shot-mix .twopt{background:#C5A231;height:100%}.shot-mix .threept{background:#d6a652;height:100%}.shot-legend{font-size:11px;color:var(--muted)}.shot-legend .two{color:#887849;font-weight:850}.shot-legend .three{color:#9d711c;font-weight:850}
 .legend{margin-top:18px;background:var(--soft);border:1px solid #e9dfbd;padding:14px 16px;border-radius:10px}
 .legend strong{color:var(--navy)}.legend p{font-size:12px;line-height:1.7}
 .meta{color:var(--muted);font-size:12px;margin:18px 0}.four-note{padding:9px 12px;border:1px solid #e9dfbd;border-radius:8px;background:#faf7ee;color:#343237;margin:10px 0;font-size:12px}.factor-off{border-bottom:3px solid #C5A231}.factor-def{border-bottom:3px solid #bd8a3a}footer{color:var(--muted);font-size:12px;padding-bottom:50px}
@@ -28,7 +28,10 @@ th:nth-child(1){z-index:3;background:#e9f1f3}td:first-child{font-weight:800}td.m
 .metric-good{background:#e4f3fc!important;color:#095b93!important;font-weight:800}.metric-bad{background:#fdebec!important;color:#a12c37!important;font-weight:800}.metric-above{background:#e4f3fc!important;color:#095b93!important;font-weight:800}.metric-below{background:#fdebec!important;color:#a12c37!important;font-weight:800}.metric-equal{background:#edf1f3!important;color:#435b69!important;font-weight:800}.league-average-row td{background:#eaf1f5!important;color:#242428!important}
 
 /* Brave Gold controls retain dark text for contrast. */
-button:is(.active,[aria-selected="true"]), .tab.active, .tabs button.active {color:#0F0F13;}
+
+
+/* Shared brand surfaces; preserve semantic data-cell fills. */
+thead th{background:#f3eddb;color:#0F0F13}button.active:not(.hub-nav-link),button[aria-selected="true"]:not(.hub-nav-link){background:#C5A231;color:#0F0F13;border-color:#96804A}#hubGlobalNav .hub-nav-link:not([aria-current="page"]),#hubGlobalNav .hub-nav-brand{background:transparent!important;color:#FFFFFF!important}#hubGlobalNav .hub-nav-link[aria-current="page"]{background:#C5A231!important;color:#0F0F13!important}
 </style><link rel="stylesheet" href="./hub-nav.css?v=20261127"><script defer src="./hub-nav.js?v=20261127"></script>
 </head>
 <body><header><div class="wrap"><div><a href="./index.html">◈ BASKETBALL STATS LAB</a><small>2026–27 · B.PREMIER</small></div><div><a href="./index.html" id="back">← STATS HUB</a></div></div></header>
