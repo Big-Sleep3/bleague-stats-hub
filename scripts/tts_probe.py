@@ -185,11 +185,24 @@ def scoring_event_reconstruction(pbp, fixture):
         before = running["home"] - running["away"]
         positive = sum(made.get(integer(r["ActionCD1"]), 0) for r in events if team_side(r) == "home")
         negative = sum(made.get(integer(r["ActionCD1"]), 0) for r in events if team_side(r) == "away")
-        low, high = before - negative, before + positive
-        if period >= 4 and clock <= 300 and len(events) > 1 and low <= 5 and high >= -5 and (low < -5 or high > 5):
+        # For each event, enumerate reachable margins before that event,
+        # excluding its own points. This avoids flagging impossible margins.
+        uncertain = []
+        for i, event in enumerate(events):
+            reachable = {before}
+            for j, other in enumerate(events):
+                if i == j:
+                    continue
+                delta = made.get(integer(other["ActionCD1"]), 0) * (1 if team_side(other) == "home" else -1)
+                reachable |= {m + delta for m in reachable}
+            eligibility = {abs(m) <= 5 for m in reachable}
+            if len(eligibility) > 1:
+                uncertain.append({"no": event["No"], "action": event["ActionCD1"], "side": team_side(event),
+                                  "possible_pre_event_margins": sorted(reachable)})
+        if period >= 4 and clock <= 300 and uncertain:
             ambiguous_groups.append({"period": period, "clock_seconds": clock, "margin_before": before,
-                                     "possible_margin_range": [low, high],
-                                     "events": [{"no": r["No"], "action": r["ActionCD1"], "side": team_side(r)} for r in events]})
+                                     "possible_margin_range": [before-negative, before+positive],
+                                     "events": uncertain})
         running["home"] += positive
         running["away"] += negative
 
