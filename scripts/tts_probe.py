@@ -201,10 +201,14 @@ def scoring_event_reconstruction(pbp, fixture):
                   "3PM": actions[1], "3PA": actions[1]+actions[2], "FTM": actions[7], "FTA": actions[7]+actions[8]}
         box = fixture[side]["box"]
         shot_box_checks[side] = {k: {"reconstructed": v, "official": box.get(k), "matches": v == box.get(k)} for k,v in actual.items()}
+    shot_box_matches = all(check["matches"] for checks in shot_box_checks.values() for check in checks.values())
+    candidate_quality = ("box_mismatch" if not shot_box_matches else
+                         "ambiguous_clock_boundary" if ambiguous_groups or order_sensitive else
+                         "passes_current_diagnostics")
     if totals != expected:
         errors["final_score_mismatch"] += 1
     return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
-            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "shot_box_checks": shot_box_checks, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "shot_box_checks": shot_box_checks, "shot_box_matches": shot_box_matches, "candidate_quality": candidate_quality, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
             "verified": False, "publishable": False}
 
 def score_progression_audit(pbp, fixture):
