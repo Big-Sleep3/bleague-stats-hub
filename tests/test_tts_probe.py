@@ -1,6 +1,6 @@
 """Synthetic guards for Time-to-Shot diagnostic PBP collector."""
 import unittest
-from scripts.tts_probe import clock_seconds, sample_intervals, verified_shots, audit_game
+from scripts.tts_probe import clock_seconds, sample_intervals, verified_shots, audit_game, clutch_clock_audit
 
 def e(no, code, rest, side=1, period=1):
     return {"No":no,"ActionCD1":code,"RestTime":rest,"HomeAway":side,"Period":period}
@@ -68,5 +68,21 @@ class TimeToShotProbeTests(unittest.TestCase):
     def test_reject_incorrect_game(self):
         with self.assertRaises(ValueError):
             audit_game({"game_id":"123"}, {"Game":{"ScheduleKey":124,"Year":2026}})
+    def test_clutch_clock_boundary_and_overtime(self):
+        rows=[e(1,1,"05:00",period=4),e(2,2,"05:01",period=4),
+              e(3,3,"04:59",side=2,period=5),e(4,1,"00:01",period=3),
+              e(5,1,"invalid",period=4),e(6,22,"00:00",period=4)]
+        rows[0]["HomeScore"]=80
+        result=clutch_clock_audit(rows)
+        self.assertEqual(result["late_period_events"],3)
+        self.assertEqual(result["late_period_fga"],{"home":1,"away":1})
+        self.assertIn("HomeScore",result["score_field_candidates"])
+        self.assertFalse(result["score_margin_verified"])
+        self.assertFalse(result["possession_boundaries_verified"])
+        self.assertFalse(result["publishable"])
+    def test_clutch_empty_sample_is_not_verified(self):
+        result=clutch_clock_audit([])
+        self.assertEqual(result["late_period_events"],0)
+        self.assertFalse(result["publishable"])
 if __name__=="__main__":
     unittest.main()
