@@ -145,6 +145,8 @@ def score_progression_audit(pbp, fixture):
     prior = (0, 0)
     errors = Counter()
     eligible = Counter()
+    missing_by_action = Counter()
+    mismatch_examples = []
     if any(integer(r.get("No")) is None or integer(r.get("Period")) is None
            or clock_seconds(r.get("RestTime")) is None for r in pbp):
         return {"verified": False, "errors": {"missing_order": 1}}
@@ -153,6 +155,7 @@ def score_progression_audit(pbp, fixture):
         m = re.fullmatch(r"(\d+)-(\d+)", str(r.get("Score") or ""))
         if not m:
             errors["missing_score"] += 1
+            missing_by_action[str(r.get("ActionCD1"))] += 1
             continue
         current = tuple(map(int, m.groups()))
         action = integer(r.get("ActionCD1"))
@@ -162,6 +165,8 @@ def score_progression_audit(pbp, fixture):
                     made.get(action,0) if side=="away" else 0)
         if delta != expected or (action in made and side is None):
             errors["score_action_mismatch"] += 1
+            if len(mismatch_examples) < 12:
+                mismatch_examples.append({"no": r.get("No"), "period": r.get("Period"), "clock": r.get("RestTime"), "action": action, "side": side, "before": prior, "after": current, "expected_delta": expected})
         if integer(r["Period"]) >= 4 and clock_seconds(r["RestTime"]) <= 300 and abs(prior[0]-prior[1]) <= 5:
             if action in FGA_CODES:
                 eligible[side or "unknown"] += 1
@@ -170,7 +175,8 @@ def score_progression_audit(pbp, fixture):
     if prior != final:
         errors["final_score_mismatch"] += 1
     return {"verified": not errors, "errors": dict(errors), "final_score": prior,
-            "expected_final": final, "candidate_clutch_fga": dict(eligible) if not errors else None,
+            "expected_final": final, "missing_by_action": dict(missing_by_action),
+            "mismatch_examples": mismatch_examples, "candidate_clutch_fga": dict(eligible) if not errors else None,
             "publishable": False}
 
 def clutch_clock_audit(pbp):
