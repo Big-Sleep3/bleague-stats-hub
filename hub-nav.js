@@ -119,6 +119,16 @@
     var ids=relative==='defense.html'?['ja','en']:relative==='advanced-lab.html'?['langBtn']:relative==='opponent-scout.html'?['lang']:relative==='tts.html'||relative==='win-loss.html'?['lang']:['langJa','langEn'];
     var controls=document.createElement('div');controls.className='hub-unified-lang';
     ids.forEach(function(id){var el=document.getElementById(id);if(el){var label=el.closest('label');if(label&&relative==='opponent-scout.html')controls.append(label);else controls.append(el)}});
+    controls.setAttribute('role','group');controls.setAttribute('aria-label','Language');
+    if(ids.length===1&&controls.firstElementChild){
+      var original=document.getElementById(ids[0]);
+      if(original&&original.tagName==='BUTTON'){
+        original.hidden=true;
+        var buttons=['ja','en'].map(function(lang){var b=document.createElement('button');b.type='button';b.textContent=lang==='ja'?'日本語':'English';b.addEventListener('click',function(){if(language()!==lang)original.click()});controls.append(b);return b});
+        var refresh=function(){buttons.forEach(function(b,i){b.setAttribute('aria-pressed',String(language()===(i===0?'ja':'en')))})};
+        new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});refresh();
+      }
+    }
     right.append(controls);inner.append(brand,right);mast.append(inner);old.replaceWith(mast);
   }
   function init(){
