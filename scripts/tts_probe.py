@@ -194,10 +194,17 @@ def scoring_event_reconstruction(pbp, fixture):
         running["away"] += negative
 
     expected = {side: fixture[side]["box"]["PTS"] for side in totals}
+    shot_box_checks = {}
+    for side in totals:
+        actions = Counter(integer(r.get("ActionCD1")) for r in pbp if team_side(r) == side)
+        actual = {"FGM": actions[1]+actions[3]+actions[4], "FGA": sum(actions[k] for k in FGA_CODES),
+                  "3PM": actions[1], "3PA": actions[1]+actions[2], "FTM": actions[7], "FTA": actions[7]+actions[8]}
+        box = fixture[side]["box"]
+        shot_box_checks[side] = {k: {"reconstructed": v, "official": box.get(k), "matches": v == box.get(k)} for k,v in actual.items()}
     if totals != expected:
         errors["final_score_mismatch"] += 1
     return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
-            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "final_score_matches": not errors, "same_clock_order_sensitive": order_sensitive, "potential_boundary_groups": ambiguous_groups, "shot_box_checks": shot_box_checks, "alternate_clutch_actions": {s: dict(c) for s,c in alt_counts.items()}, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
             "verified": False, "publishable": False}
 
 def score_progression_audit(pbp, fixture):
