@@ -228,6 +228,9 @@ def main():
     target = ROOT / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(output, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    print(json.dumps({"games": len(results), "rejected": sum(x["status"] == "rejected" for x in results)}, ensure_ascii=False))
+    print(json.dumps({"games": len(results), "rejected": sum(x["status"] == "rejected" for x in results),
+                      "sampled_clubs": len(seen),
+                      "clutch_clock_audits": [{"game_id": x["game_id"], **x["clutch_clock_audit"]}
+                          for x in results if "clutch_clock_audit" in x]}, ensure_ascii=False))
 if __name__ == "__main__":
     main()
