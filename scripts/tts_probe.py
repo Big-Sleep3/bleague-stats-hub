@@ -139,6 +139,34 @@ def fetch_v2(game_id):
     time.sleep(1.1)
     return json.loads(read(f"{base}/{latest}.json"))
 
+def scoring_event_reconstruction(pbp, fixture):
+    """Diagnostic only: reconstruct from scoring actions, not snapshot scores."""
+    made = {1: 3, 3: 2, 4: 2, 7: 1}
+    totals = {"home": 0, "away": 0}
+    counts = {"home": Counter(), "away": Counter()}
+    errors = Counter()
+    if any(integer(r.get("No")) is None or integer(r.get("Period")) is None
+           or clock_seconds(r.get("RestTime")) is None for r in pbp):
+        return {"verified": False, "errors": {"missing_order": 1}, "publishable": False}
+    ordered = sorted(pbp, key=lambda r: (integer(r["Period"]), -clock_seconds(r["RestTime"]), integer(r["No"])))
+    for r in ordered:
+        action = integer(r.get("ActionCD1"))
+        side = team_side(r)
+        if action not in FGA_CODES | {7, 8}:
+            continue
+        if side not in totals:
+            errors["missing_team"] += 1
+            continue
+        if integer(r["Period"]) >= 4 and clock_seconds(r["RestTime"]) <= 300 and abs(totals["home"]-totals["away"]) <= 5:
+            counts[side][str(action)] += 1
+        totals[side] += made.get(action, 0)
+    expected = {side: fixture[side]["box"]["PTS"] for side in totals}
+    if totals != expected:
+        errors["final_score_mismatch"] += 1
+    return {"final_score": totals, "expected_final": expected, "errors": dict(errors),
+            "final_score_matches": not errors, "candidate_clutch_actions": {s: dict(c) for s,c in counts.items()} if not errors else None,
+            "verified": False, "publishable": False}
+
 def score_progression_audit(pbp, fixture):
     """Strict diagnostic: require every scoring delta to match the action and side."""
     made = {1: 3, 3: 2, 4: 2, 7: 1}
@@ -221,7 +249,7 @@ def audit_game(fixture, raw):
     chronological_sample = sample_intervals(pbp, ordering="clock")
     sample = chronological_sample
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
-            "verified_fga": shots, "clutch_clock_audit": {**clutch_clock_audit(pbp), "score_progression": score_progression_audit(pbp, fixture)}, "sample_count": len(sample),
+            "verified_fga": shots, "clutch_clock_audit": {**clutch_clock_audit(pbp), "score_progression": score_progression_audit(pbp, fixture), "scoring_reconstruction": scoring_event_reconstruction(pbp, fixture)}, "sample_count": len(sample),
             "raw_order_sample_count": len(event_order_sample),
             "raw_order_error": raw_order_error,
             "source_event_clock_order": "quarter / clock desc / event No",
