@@ -71,6 +71,30 @@ class HubNavigationTests(unittest.TestCase):
             self.assertFalse(errors, errors)
             browser.close()
 
+    def test_win_loss_takeaways_render(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            page = browser.new_page()
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(self.base() + "win-loss.html", wait_until="domcontentloaded")
+            page.locator("#takeaways p").first.wait_for(timeout=20000)
+            self.assertIn("W", page.locator("#takeaways").inner_text())
+            clubs = page.locator("#club option").evaluate_all("(opts) => opts.map(o => o.value)")
+            self.assertEqual(len(clubs), 26)
+            for club in clubs:
+                page.locator("#club").select_option(club)
+                self.assertGreaterEqual(page.locator("#takeaways p").count(), 2)
+            page.locator("#from").fill("2099-01-01")
+            page.locator("#from").dispatch_event("change")
+            self.assertIn("標本不足", page.locator("#takeaways").inner_text())
+            page.locator("#resetFilters").click()
+            page.locator("#lang").click()
+            self.assertIn("Sample", page.locator("#takeaways").inner_text())
+            self.assertFalse(errors, errors)
+            browser.close()
+
     def test_main_page_deep_links_and_browser_history(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
