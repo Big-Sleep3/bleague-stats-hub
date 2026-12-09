@@ -139,6 +139,20 @@ def fetch_v2(game_id):
     time.sleep(1.1)
     return json.loads(read(f"{base}/{latest}.json"))
 
+def clutch_clock_audit(pbp):
+    """Coverage diagnostic only; never infer score or possession boundaries."""
+    candidate = [r for r in pbp if (integer(r.get("Period")) or 0) >= 4
+                 and clock_seconds(r.get("RestTime")) is not None
+                 and clock_seconds(r.get("RestTime")) <= 300]
+    shots = Counter(team_side(r) or "unknown" for r in candidate
+                    if integer(r.get("ActionCD1")) in FGA_CODES)
+    fields = sorted({k for r in candidate for k in r
+                     if any(t in k.lower() for t in ("score", "point", "home", "away"))})
+    return {"late_period_events": len(candidate), "late_period_fga": dict(shots),
+            "score_field_candidates": fields,
+            "score_margin_verified": False, "possession_boundaries_verified": False,
+            "publishable": False}
+
 def audit_game(fixture, raw):
     gid = str(fixture["game_id"])
     header = raw.get("Game") or {}
@@ -163,7 +177,7 @@ def audit_game(fixture, raw):
     chronological_sample = sample_intervals(pbp, ordering="clock")
     sample = chronological_sample
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
-            "verified_fga": shots, "sample_count": len(sample),
+            "verified_fga": shots, "clutch_clock_audit": clutch_clock_audit(pbp), "sample_count": len(sample),
             "raw_order_sample_count": len(event_order_sample),
             "raw_order_error": raw_order_error,
             "source_event_clock_order": "quarter / clock desc / event No",
