@@ -1,319 +1,10 @@
 {
-  "source": "B.LEAGUE official roster profiles; supplementary club profiles, cited shooting-hand sources, and user-provided scouting confirmations (hand_source)",
+  "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
   "total_players": 339,
   "height_verified": 339,
   "hand_verified": 339,
   "profiles": {
-    "8447": {
-      "height_cm": 183,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8447",
-      "hand": "R",
-      "hand_source": "https://www.sunrockers.jp/roster/players/2024-25/detail/PlayerID%3D8447",
-      "hand_type": "dominant"
-    },
-    "8456": {
-      "height_cm": 181,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8456"
-    },
-    "8467": {
-      "height_cm": 181,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8467"
-    },
-    "8468": {
-      "height_cm": 184,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8468"
-    },
-    "8469": {
-      "height_cm": 194,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8469"
-    },
-    "8470": {
-      "height_cm": 201,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8470"
-    },
-    "8481": {
-      "height_cm": 184,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8481"
-    },
-    "8482": {
-      "height_cm": 178,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8482"
-    },
-    "8483": {
-      "height_cm": 191,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8483"
-    },
-    "8484": {
-      "height_cm": 178,
-      "hand": "L",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8484"
-    },
-    "8486": {
-      "height_cm": 201,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8486"
-    },
-    "8487": {
-      "height_cm": 185,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8487"
-    },
-    "8492": {
-      "height_cm": 190,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8492"
-    },
-    "8493": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8493"
-    },
-    "8494": {
-      "height_cm": 190,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8494"
-    },
-    "8496": {
-      "height_cm": 203,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8496"
-    },
-    "8497": {
-      "height_cm": 186,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8497"
-    },
-    "8498": {
-      "height_cm": 195,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8498"
-    },
-    "8499": {
-      "height_cm": 180,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8499"
-    },
-    "8500": {
-      "height_cm": 190,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8500"
-    },
-    "8503": {
-      "height_cm": 191,
-      "hand": "B",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8503"
-    },
-    "8504": {
-      "height_cm": 183,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8504"
-    },
-    "8516": {
-      "height_cm": 191,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8516"
-    },
-    "8520": {
-      "height_cm": 184,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8520"
-    },
-    "8529": {
-      "height_cm": 185,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8529"
-    },
-    "8538": {
-      "height_cm": 178,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8538",
-      "hand": "B",
-      "hand_source": "https://www.storks.jp/player_lp/noriaki_dohara/",
-      "hand_type": "dominant"
-    },
-    "8582": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8582"
-    },
-    "8583": {
-      "height_cm": 182,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8583"
-    },
-    "8584": {
-      "height_cm": 187,
-      "hand": "L",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8584"
-    },
-    "8589": {
-      "height_cm": 191,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8589"
-    },
-    "8592": {
-      "height_cm": 192,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8592"
-    },
-    "8593": {
-      "height_cm": 206,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8593"
-    },
-    "8594": {
-      "height_cm": 185,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8594"
-    },
-    "8597": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8597"
-    },
-    "8608": {
-      "height_cm": 201,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8608"
-    },
-    "8649": {
-      "height_cm": 206,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8649"
-    },
-    "8654": {
-      "height_cm": 180,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8654"
-    },
-    "8655": {
-      "height_cm": 176,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8655"
-    },
-    "8656": {
-      "height_cm": 188,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8656"
-    },
-    "8658": {
-      "height_cm": 175,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8658"
-    },
-    "8701": {
-      "height_cm": 188,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8701"
-    },
-    "8726": {
-      "height_cm": 206,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8726"
-    },
-    "8727": {
-      "height_cm": 186,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8727"
-    },
-    "8734": {
-      "height_cm": 189,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8734"
-    },
-    "8737": {
-      "height_cm": 195,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8737"
-    },
-    "8738": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8738"
-    },
-    "8756": {
-      "height_cm": 182,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8756"
-    },
-    "9031": {
-      "height_cm": 193,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9031"
-    },
-    "9033": {
-      "height_cm": 207,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9033"
-    },
-    "9037": {
-      "height_cm": 193,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9037"
-    },
-    "9040": {
-      "height_cm": 203,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9040"
-    },
-    "9044": {
-      "height_cm": 177,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9044"
-    },
-    "9055": {
-      "height_cm": 167,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9055"
-    },
-    "9063": {
-      "height_cm": 208,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9063"
-    },
-    "9283": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9283"
-    },
-    "9329": {
-      "height_cm": 189,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9329"
-    },
-    "9345": {
-      "height_cm": 203,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9345"
-    },
-    "9369": {
-      "height_cm": 208,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9369"
-    },
-    "9405": {
-      "height_cm": 191,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9405"
-    },
-    "9435": {
-      "height_cm": 198,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9435"
-    },
-    "9489": {
-      "height_cm": 172,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
-    },
     "10258": {
       "height_cm": 201,
       "hand": "R",
@@ -839,6 +530,167 @@
       "hand": "R",
       "hand_type": "shooting",
       "hand_source": "https://sports.yahoo.co.jp/video/player/15318149"
+    },
+    "5100000011": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000011"
+    },
+    "5100000012": {
+      "height_cm": 189,
+      "hand": "L",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000012"
+    },
+    "5100000014": {
+      "height_cm": 192,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000014"
+    },
+    "5100000015": {
+      "height_cm": 204,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000015"
+    },
+    "5100000016": {
+      "height_cm": 198,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000016",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/allen_hachimura/",
+      "hand_type": "dominant"
+    },
+    "5100000017": {
+      "height_cm": 173,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000017"
+    },
+    "5100000021": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000021"
+    },
+    "5100000022": {
+      "height_cm": 177,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000022"
+    },
+    "5100000023": {
+      "height_cm": 184,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000023"
+    },
+    "5100000024": {
+      "height_cm": 185,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000024"
+    },
+    "5100000025": {
+      "height_cm": 197,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000025"
+    },
+    "5100000027": {
+      "height_cm": 182,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000027"
+    },
+    "5100000028": {
+      "height_cm": 183,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000028"
+    },
+    "5100000030": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000030"
+    },
+    "5100000031": {
+      "height_cm": 195,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000031",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/ryuya_kaneda/",
+      "hand_type": "dominant"
+    },
+    "5100000032": {
+      "height_cm": 188,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000032"
+    },
+    "5100000033": {
+      "height_cm": 176,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000033",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/asato_ogawa/",
+      "hand_type": "dominant"
+    },
+    "5100000034": {
+      "height_cm": 181,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000034",
+      "hand": "R",
+      "hand_type": "shooting",
+      "hand_source": "https://prtimes.jp/main/html/rd/p/000000004.000116683.html",
+      "hand_source_secondary": "https://www.shibukei.com/photoflash/21303/"
+    },
+    "5100000035": {
+      "height_cm": 193,
+      "hand": "L",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000035"
+    },
+    "5100000036": {
+      "height_cm": 191,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000036"
+    },
+    "5100000039": {
+      "height_cm": 176,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000039"
+    },
+    "5100000046": {
+      "height_cm": 208,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000046"
+    },
+    "5100000049": {
+      "height_cm": 207,
+      "hand": "B",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000049"
+    },
+    "5100000055": {
+      "height_cm": 195,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000055",
+      "hand": "R"
+    },
+    "5100000062": {
+      "height_cm": 183,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000062"
+    },
+    "5100000066": {
+      "height_cm": 188,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000066",
+      "hand": "R",
+      "hand_source": "https://www.storks.jp/player_lp/keigo_kimura/",
+      "hand_type": "dominant"
+    },
+    "5100000069": {
+      "height_cm": 193,
+      "hand": "L",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000069"
+    },
+    "5100000081": {
+      "height_cm": 203,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000081"
+    },
+    "5100000087": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000087"
+    },
+    "5100000088": {
+      "height_cm": 206,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000088"
     },
     "51000101": {
       "height_cm": 208,
@@ -1663,167 +1515,315 @@
       "hand_source": "https://x.com/n_velca/status/1988879513783005592",
       "hand_evidence": "Club's official U18 all-star shooting photo"
     },
-    "5100000011": {
-      "height_cm": 190,
+    "8447": {
+      "height_cm": 183,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8447",
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000011"
-    },
-    "5100000012": {
-      "height_cm": 189,
-      "hand": "L",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000012"
-    },
-    "5100000014": {
-      "height_cm": 192,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000014"
-    },
-    "5100000015": {
-      "height_cm": 204,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000015"
-    },
-    "5100000016": {
-      "height_cm": 198,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000016",
-      "hand": "R",
-      "hand_source": "https://www.storks.jp/player_lp/allen_hachimura/",
+      "hand_source": "https://www.sunrockers.jp/roster/players/2024-25/detail/PlayerID%3D8447",
       "hand_type": "dominant"
     },
-    "5100000017": {
-      "height_cm": 173,
+    "8456": {
+      "height_cm": 181,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000017"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8456"
     },
-    "5100000021": {
-      "height_cm": 190,
+    "8467": {
+      "height_cm": 181,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000021"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8467"
     },
-    "5100000022": {
-      "height_cm": 177,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000022"
-    },
-    "5100000023": {
+    "8468": {
       "height_cm": 184,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000023"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8468"
     },
-    "5100000024": {
-      "height_cm": 185,
+    "8469": {
+      "height_cm": 194,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000024"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8469"
     },
-    "5100000025": {
-      "height_cm": 197,
+    "8470": {
+      "height_cm": 201,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000025"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8470"
     },
-    "5100000027": {
-      "height_cm": 182,
+    "8481": {
+      "height_cm": 184,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000027"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8481"
     },
-    "5100000028": {
-      "height_cm": 183,
+    "8482": {
+      "height_cm": 178,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000028"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8482"
     },
-    "5100000030": {
-      "height_cm": 190,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000030"
-    },
-    "5100000031": {
-      "height_cm": 195,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000031",
-      "hand": "R",
-      "hand_source": "https://www.storks.jp/player_lp/ryuya_kaneda/",
-      "hand_type": "dominant"
-    },
-    "5100000032": {
-      "height_cm": 188,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000032"
-    },
-    "5100000033": {
-      "height_cm": 176,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000033",
-      "hand": "R",
-      "hand_source": "https://www.storks.jp/player_lp/asato_ogawa/",
-      "hand_type": "dominant"
-    },
-    "5100000034": {
-      "height_cm": 181,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000034",
-      "hand": "R",
-      "hand_type": "shooting",
-      "hand_source": "https://prtimes.jp/main/html/rd/p/000000004.000116683.html",
-      "hand_source_secondary": "https://www.shibukei.com/photoflash/21303/"
-    },
-    "5100000035": {
-      "height_cm": 193,
-      "hand": "L",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000035"
-    },
-    "5100000036": {
+    "8483": {
       "height_cm": 191,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000036"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8483"
     },
-    "5100000039": {
-      "height_cm": 176,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000039"
-    },
-    "5100000046": {
-      "height_cm": 208,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000046"
-    },
-    "5100000049": {
-      "height_cm": 207,
-      "hand": "B",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000049"
-    },
-    "5100000055": {
-      "height_cm": 195,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000055",
-      "hand": "R"
-    },
-    "5100000062": {
-      "height_cm": 183,
-      "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000062"
-    },
-    "5100000066": {
-      "height_cm": 188,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000066",
-      "hand": "R",
-      "hand_source": "https://www.storks.jp/player_lp/keigo_kimura/",
-      "hand_type": "dominant"
-    },
-    "5100000069": {
-      "height_cm": 193,
+    "8484": {
+      "height_cm": 178,
       "hand": "L",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000069"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8484"
     },
-    "5100000081": {
-      "height_cm": 203,
+    "8486": {
+      "height_cm": 201,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000081"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8486"
     },
-    "5100000087": {
+    "8487": {
+      "height_cm": 185,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8487"
+    },
+    "8492": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8492"
+    },
+    "8493": {
       "height_cm": 198,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000087"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8493"
     },
-    "5100000088": {
+    "8494": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8494"
+    },
+    "8496": {
+      "height_cm": 203,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8496"
+    },
+    "8497": {
+      "height_cm": 186,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8497"
+    },
+    "8498": {
+      "height_cm": 195,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8498"
+    },
+    "8499": {
+      "height_cm": 180,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8499"
+    },
+    "8500": {
+      "height_cm": 190,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8500"
+    },
+    "8503": {
+      "height_cm": 191,
+      "hand": "B",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8503"
+    },
+    "8504": {
+      "height_cm": 183,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8504"
+    },
+    "8516": {
+      "height_cm": 191,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8516"
+    },
+    "8520": {
+      "height_cm": 184,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8520"
+    },
+    "8529": {
+      "height_cm": 185,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8529"
+    },
+    "8538": {
+      "height_cm": 178,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8538",
+      "hand": "B",
+      "hand_source": "https://www.storks.jp/player_lp/noriaki_dohara/",
+      "hand_type": "dominant"
+    },
+    "8582": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8582"
+    },
+    "8583": {
+      "height_cm": 182,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8583"
+    },
+    "8584": {
+      "height_cm": 187,
+      "hand": "L",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8584"
+    },
+    "8589": {
+      "height_cm": 191,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8589"
+    },
+    "8592": {
+      "height_cm": 192,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8592"
+    },
+    "8593": {
       "height_cm": 206,
       "hand": "R",
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000088"
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8593"
+    },
+    "8594": {
+      "height_cm": 185,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8594"
+    },
+    "8597": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8597"
+    },
+    "8608": {
+      "height_cm": 201,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8608"
+    },
+    "8649": {
+      "height_cm": 206,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8649"
+    },
+    "8654": {
+      "height_cm": 180,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8654"
+    },
+    "8655": {
+      "height_cm": 176,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8655"
+    },
+    "8656": {
+      "height_cm": 188,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8656"
+    },
+    "8658": {
+      "height_cm": 175,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8658"
+    },
+    "8701": {
+      "height_cm": 188,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8701"
+    },
+    "8726": {
+      "height_cm": 206,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8726"
+    },
+    "8727": {
+      "height_cm": 186,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8727"
+    },
+    "8734": {
+      "height_cm": 189,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8734"
+    },
+    "8737": {
+      "height_cm": 195,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8737"
+    },
+    "8738": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8738"
+    },
+    "8756": {
+      "height_cm": 182,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8756"
+    },
+    "9031": {
+      "height_cm": 193,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9031"
+    },
+    "9033": {
+      "height_cm": 207,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9033"
+    },
+    "9037": {
+      "height_cm": 193,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9037"
+    },
+    "9040": {
+      "height_cm": 203,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9040"
+    },
+    "9044": {
+      "height_cm": 177,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9044"
+    },
+    "9055": {
+      "height_cm": 167,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9055"
+    },
+    "9063": {
+      "height_cm": 208,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9063"
+    },
+    "9283": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9283"
+    },
+    "9329": {
+      "height_cm": 189,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9329"
+    },
+    "9345": {
+      "height_cm": 203,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9345"
+    },
+    "9369": {
+      "height_cm": 208,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9369"
+    },
+    "9405": {
+      "height_cm": 191,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9405"
+    },
+    "9435": {
+      "height_cm": 198,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9435"
+    },
+    "9489": {
+      "height_cm": 172,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
     }
   },
-  "updated_at": "2026-12-08T15:23:29.494Z"
+  "updated_at": "2026-12-10T04:02:49.184133+00:00"
 }
