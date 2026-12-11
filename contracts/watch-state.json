@@ -29,6 +29,8 @@
     "https://www.ibarakirobots.win/news/detail/id=25588",
     "https://www.ibarakirobots.win/news/detail/id=25756",
     "https://www.ibarakirobots.win/news/detail/id=25789",
+    "https://www.neophoenix.jp/news/detail/id=25835",
+    "https://www.neophoenix.jp/news/detail/id=25837",
     "https://www.storks.jp/news/detail/id=22230",
     "https://www.sunrockers.jp/news/detail/id=23461",
     "https://www.sunrockers.jp/news/detail/id=23462",
@@ -259,10 +261,32 @@
       "url": "https://chibajets.jp/news/detail/id=27639",
       "source": "club_official",
       "firstSeen": "2026-12-09"
+    },
+    {
+      "club": "三遠",
+      "title": "2026/12/10 ワース・スミス選手 短期契約締結のお知らせ TEAM",
+      "url": "https://www.neophoenix.jp/news/detail/id=25835",
+      "source": "club_official",
+      "firstSeen": "2026-12-11"
+    },
+    {
+      "club": "三遠",
+      "title": "2026/12/10 リヴァース 怜央選手（特別指定選手）加入のお知らせ TEAM",
+      "url": "https://www.neophoenix.jp/news/detail/id=25837",
+      "source": "club_official",
+      "firstSeen": "2026-12-11"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-11",
+      "digest": "48b311805e23b381438aa9ac22e7956f112b84a2796bd87bc0fa2292c0ea1797"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "3c87f2a4578bff012bf816f5112ba3971bb6e2be6be018be3caf6a3be7c93774"
+    "B.LEAGUE自由交渉リスト": "48b311805e23b381438aa9ac22e7956f112b84a2796bd87bc0fa2292c0ea1797"
   },
   "sourceCoverage": [
     "A千葉",
