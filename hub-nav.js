@@ -131,6 +131,37 @@
     }
     right.append(controls);inner.append(brand,right);mast.append(inner);old.replaceWith(mast);
   }
+  function installAverageAlignment(){
+    var pending=false;
+    function align(){
+      pending=false;
+      document.querySelectorAll('table').forEach(function(table){
+        if(!table.tFoot||!table.tHead||!table.tHead.rows.length)return;
+        var headers=Array.from(table.tHead.rows[table.tHead.rows.length-1].cells);
+        Array.from(table.tFoot.rows).forEach(function(row){
+          if(row.cells.length!==headers.length||headers.some(function(h){return h.colSpan!==1}))return;
+          Array.from(row.cells).forEach(function(cell,i){
+            var h=getComputedStyle(headers[i]);
+            var frozen=h.position==='sticky'&&h.left!=='auto';
+            cell.style.position='sticky';
+            cell.style.bottom='0px';
+            cell.style.left=frozen?h.left:'auto';
+            cell.style.zIndex=frozen?'4':'1';
+            cell.style.textAlign=h.textAlign;
+            cell.style.paddingLeft=h.paddingLeft;
+            cell.style.paddingRight=h.paddingRight;
+            if(frozen)cell.style.backgroundColor='#eaf1f5';
+          });
+        });
+      });
+    }
+    function schedule(){if(!pending){pending=true;requestAnimationFrame(align)}}
+    new MutationObserver(function(records){
+      if(records.some(function(r){return r.target.closest&&r.target.closest('table')||Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&(n.matches('table')||n.querySelector('table'))})}))schedule();
+    }).observe(document.body,{childList:true,subtree:true});
+    window.addEventListener('resize',schedule);
+    schedule();
+  }
   function init(){
     if(document.getElementById('hubGlobalNav'))return;
     nav=document.createElement('nav');
@@ -168,6 +199,7 @@
     unifyMast();
     sync();
     installClubOrder();
+    installAverageAlignment();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
