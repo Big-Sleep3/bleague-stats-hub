@@ -622,7 +622,7 @@ function translatePhrase(source,element){
 }
 function translatePage(){
  document.documentElement.lang=language;
- document.querySelectorAll('.lang-switch [data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===language)));
+ document.querySelectorAll('#langJa, #langEn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===language)));
  document.getElementById('search').placeholder=language==='en'?'Club / Player Name':'クラブ・選手名';
  document.querySelector('nav.tabs')?.setAttribute('aria-label',language==='en'?'Data categories':'データ種別');
  document.querySelector('.table-scroll')?.setAttribute('aria-label',language==='en'?'Statistics table: scroll horizontally':'成績表：横スクロール可');
