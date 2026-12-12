@@ -376,7 +376,7 @@ function verifiedEnglishName(p){
  // Early per-player extraction sometimes stored a partial name (e.g. "El Darwich").
  return EN_OFFICIAL_NAMES[playerId(p)]||'';
 }
-const REALGM_VERIFIED = {"Josh Hawkinson":"https://basketball.realgm.com/player/Josh-Hawkinson/Summary/56854","Yudai Baba":"https://basketball.realgm.com/player/Yudai-Baba/Summary/93409","Yuki Togashi":"https://basketball.realgm.com/player/Yuki-Togashi/Summary/73959"};
+const REALGM_VERIFIED = {"Josh Hawkinson":"https://basketball.realgm.com/player/Josh-Hawkinson/Summary/56854","Yudai Baba":"https://basketball.realgm.com/player/Yudai-Baba/Summary/93409","Yuki Togashi":"https://basketball.realgm.com/player/Yuki-Togashi/Summary/73959","Shuto Ando":"https://basketball.realgm.com/player/Ando-Shuto/International/116526"};
 function realgmProfile(p){return Object.hasOwn(REALGM_VERIFIED,verifiedEnglishName(p))?REALGM_VERIFIED[verifiedEnglishName(p)]:'';}
 function displayPlayerName(p){
  if(!p)return '';
