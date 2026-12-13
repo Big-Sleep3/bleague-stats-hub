@@ -14,7 +14,9 @@ class PossessionTests(unittest.TestCase):
     def test_last_ft_miss_offensive_rebound(self):
         self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="ft_miss",side="home",last=True),dict(kind="oreb",side="home"),dict(kind="made",side="home"))),1)
     def test_retained_ball(self):
-        with self.assertRaises(ValueError):self.run_events(dict(kind="start",side="home"),dict(kind="ft_made",side="home",last=True,retains_ball=True),dict(kind="made",side="home"))
+        result=self.run_events(dict(kind="start",side="home"),dict(kind="ft_made",side="home",last=True,retains_ball=True),dict(kind="made",side="home"))
+        self.assertEqual(len(result),1)
+        self.assertEqual(result[0]["points"],3)
     def test_turnover(self):
         self.assertEqual(len(self.run_events(dict(kind="start",side="away"),dict(kind="turnover",side="away"))),1)
     def test_empty_period(self):
@@ -52,10 +54,10 @@ class PossessionTests(unittest.TestCase):
         rows=[dict(ActionCD1=2,HomeAway=1),dict(ActionCD1=19,HomeAway=1),dict(ActionCD1=6,HomeAway=1),dict(ActionCD1=18,HomeAway=2),dict(ActionCD1=3,HomeAway=2),dict(ActionCD1=83)]
         result=audit(rows,{"home":0,"away":2})
         self.assertEqual(result["possessions"],{"home":1,"away":1})
-    def test_raw_disruptive_foul_rejected(self):
-        from scripts.possession_adapter import normalize
-        with self.assertRaisesRegex(ValueError,"Disruptive foul"):
-            normalize([dict(ActionCD1=94,HomeAway=2,PlayText="フリースローオンファウル2")])
+    def test_raw_disruptive_foul(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=94,HomeAway=2,PlayText="フリースローオンファウル2"),dict(ActionCD1=7,HomeAway=1),dict(ActionCD1=8,HomeAway=1),dict(ActionCD1=3,HomeAway=1),dict(ActionCD1=83)]
+        self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"],{"home":1,"away":0})
     def test_raw_ft_wrong_team(self):
         from scripts.possession_adapter import normalize
         with self.assertRaisesRegex(ValueError,"FT shooter side"):
@@ -64,3 +66,7 @@ class PossessionTests(unittest.TestCase):
         from scripts.possession_adapter import audit
         rows=[dict(ActionCD1=c,HomeAway=s,Period=1,RestTime="08:28",PlayText=t) for c,s,t in [(3,1,""),(12,1,""),(22,2,"フリースローオンファウル1"),(7,1,""),(83,0,"")]]
         self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"]["home"],1)
+    def test_raw_flagrant_and_one_retained(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=c,HomeAway=side,Period=1,RestTime=clock,PlayText=t) for c,side,clock,t in [(1,1,"01:44",""),(12,1,"01:44",""),(93,2,"01:44","フリースローオンファウル1"),(8,1,"01:44",""),(1,1,"01:30",""),(83,0,"00:00","")]]
+        self.assertEqual(audit(rows,{"home":6,"away":0})["possessions"]["home"],1)
