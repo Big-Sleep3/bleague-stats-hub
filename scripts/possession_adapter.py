@@ -10,7 +10,7 @@ def normalize(rows):
     events=[]
     active=None
     def emit(kind,side=None,**kw):
-        events.append(dict(id=len(events),kind=kind,side=side,**kw))
+        events.append(dict(id=len(events),kind=kind,side=side,source_index=i,source_no=r.get('No'),period=r.get('Period'),clock=r.get('RestTime'),**kw))
     remaining=0
     ft_side=None
     retained=False
