@@ -3,12 +3,14 @@ def possessions(events):
     result=[]
     side=None
     pending=False
+    points=0
     def finish(e):
-        nonlocal side,pending
+        nonlocal side,pending,points
         if side is None: raise ValueError("Unknown possession")
-        result.append({"side":side,"end":e["id"]})
+        result.append({"side":side,"end":e["id"],"points":points})
         side=None
         pending=False
+        points=0
     for e in events:
         k=e["kind"]
         s=e.get("side")
@@ -18,11 +20,15 @@ def possessions(events):
         elif k in ("made","miss","turnover","ft_made","ft_miss","oreb"):
             if side is None or s!=side:raise ValueError("Offense mismatch")
             if k=="made":
+                value=e.get("points",2)
+                if value not in (2,3):raise ValueError("Invalid FG points")
+                points+=value
                 if e.get("and_one"):pending=True
                 else:finish(e)
             elif k=="turnover":finish(e)
             elif k in ("ft_made","ft_miss"):
-                if e.get("retains_ball"):continue
+                if e.get("retains_ball"):raise ValueError("Retained-ball FT requires explicit scoring attribution")
+                if k=="ft_made":points+=1
                 if e.get("last") and k=="ft_made":finish(e)
                 elif e.get("last"):pending=True
             elif k=="miss":pending=True
