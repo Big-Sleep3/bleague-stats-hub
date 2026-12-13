@@ -3,6 +3,7 @@ from collections import defaultdict
 from tts_probe import ROOT, fetch_v2, clock_seconds
 from lineup_adapter import normalize
 from lineup_core import reconstruct
+from rotation_core import rotation, minute_bins
 
 def audit(game):
     raw=fetch_v2(game["game_id"])
@@ -28,7 +29,16 @@ def audit(game):
         if set(per)!=set(range(1,periods+1)):
             raise ValueError("Missing period BOX")
         seconds[side]={pid:sum(x.get(pid,0) for x in per.values()) for pid in set().union(*per.values())}
-    result=reconstruct(starters,events,[600]*4+[300]*(periods-4),seconds,{s:game[s]["box"]["PTS"] for s in seconds})
+    lengths=[600]*4+[300]*(periods-4)
+    rot=rotation(starters,events,lengths,seconds)
+    bins={s:{p:minute_bins(spans,lengths) for p,spans in players.items()} for s,players in rot["intervals"].items()}
+    for side,players in bins.items():
+        for q,n in enumerate(lengths):
+            for m in range(n//60):
+                if sum(b[q][m] for b in players.values())!=300:
+                    raise ValueError("Heatmap team minute coverage mismatch")
+    print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
+    result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
 
 if __name__=="__main__":
