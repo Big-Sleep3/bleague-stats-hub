@@ -23,7 +23,9 @@ def audit(g):
     for side in ("home","away"):
         c=Counter(integer(r.get("ActionCD1")) for r in rows if team_side(r)==side)
         actual={"FGA":sum(c[k] for k in range(1,7)),"FTA":c[7]+c[8],"ORB":c[10],"DRB":c[9],"TOV":c[13]+c[17]}
-        checks[side]={k:{"pbp":v,"box":g[side]["box"].get(k)} for k,v in actual.items()}
+        checks[side]={k:{"pbp":v,"box":g[side]["box"].get({"ORB":"OREB"}.get(k,k))} for k,v in actual.items()}
+        for k,v in checks[side].items():
+            v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
     return {"game_id":g["game_id"],"checks":checks,"examples":examples,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
