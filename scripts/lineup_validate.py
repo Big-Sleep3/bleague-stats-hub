@@ -49,6 +49,20 @@ def audit(game, verified=None):
             diff={p:actual.get(p,0)-expected.get(p,0) for p in set(actual)|set(expected) if actual.get(p,0)!=expected.get(p,0)}
             if diff:
                 period_delta[side][q+1]=diff
+    diagnostics={}
+    for side,quarters in period_seconds.items():
+        diagnostics[side]={}
+        for q,expected in quarters.items():
+            diff=period_delta[side].get(q,{})
+            diagnostics[side][q]={
+                "official_team_seconds":sum(expected.values()),
+                "required_team_seconds":5*lengths[q-1],
+                "official_team_delta":sum(expected.values())-5*lengths[q-1],
+                "max_player_delta":max((abs(v) for v in diff.values()),default=0),
+                "affected_players":len(diff),
+                "net_player_delta":sum(diff.values())
+            }
+    print(json.dumps({"game_id":game["game_id"],"box_clock_diagnostics":diagnostics,"publishable":False},ensure_ascii=False))
     boundary_candidates=[]
     for side,quarters in period_delta.items():
         for q,diff in quarters.items():
