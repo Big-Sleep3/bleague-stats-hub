@@ -54,7 +54,7 @@ def normalize(raw):
                 starters[s]=sorted(inc)
                 continue
             if len(inc)!=len(out) or not set(out)<=active[s] or set(inc)&active[s]:
-                raise ValueError(f"Unpaired substitution at {p}/{t}/{n}")
+                raise ValueError(f"Unpaired substitution at {p}/{t}/{n}; side={s}; active={sorted(active[s])}; in={inc}; out={out}; raw={[(e.get('No'),e.get('ActionCD1'),e.get('PlayerID1'),e.get('PlayText')) for e in subs]}")
             active[s]=(active[s]-set(out))|set(inc)
             output.append(dict(period=p,clock=t,kind="sub",side=s,out=out,**{"in":inc}))
         for e in scoring:
