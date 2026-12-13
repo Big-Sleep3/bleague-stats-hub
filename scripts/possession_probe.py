@@ -24,13 +24,22 @@ def audit(g):
     for side in ("home","away"):
         box_rows=raw.get(side.title()+"Boxscores",[])
         box_schema[side]={"period_categories":dict(Counter(str(r.get("PeriodCategory")) for r in box_rows)),
-                          "rebound_fields":sorted({k for r in box_rows for k in r if "reb" in k.lower()}),
+                          "rebound_fields":sorted({k for r in box_rows for k in r if "reb" in k.lower() or k.startswith("RB_")}),
                           "sample_total_rows":[r for r in box_rows if not r.get("PlayerID")][:2]}
     checks={}
     for side in ("home","away"):
         c=Counter(integer(r.get("ActionCD1")) for r in rows if team_side(r)==side)
         actual={"FGA":sum(c[k] for k in range(1,7)),"FTA":c[7]+c[8],"ORB":c[10],"DRB":c[9],"TOV":c[13]+c[17]}
         checks[side]={k:{"pbp":v,"box":g[side]["box"].get({"ORB":"OREB"}.get(k,k))} for k,v in actual.items()}
+        totals=[r for r in raw.get(side.title()+"Boxscores",[]) if integer(r.get("Category"))==3 and integer(r.get("PeriodCategory")) in range(1,15)]
+        periods=[integer(r.get("PeriodCategory")) for r in totals]
+        expected={integer(r.get("Period")) for r in rows if integer(r.get("ActionCD1"))==83}
+        if len(periods)==len(set(periods)) and set(periods)==expected and sum(integer(r.get("Point")) or 0 for r in totals)==g[side]["box"]["PTS"]:
+            for k,field in (("ORB","RB_OFF"),("DRB","RB_DEF")):
+                vals=[integer(r.get(field)) for r in totals]
+                if all(v is not None for v in vals):
+                    checks[side][k]["raw_box"]=sum(vals)
+                    checks[side][k]["raw_box_matches"]=checks[side][k]["pbp"]==sum(vals)
         for k,v in checks[side].items():
             v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
     try:
