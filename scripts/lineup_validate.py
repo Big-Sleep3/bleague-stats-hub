@@ -14,6 +14,7 @@ def audit(game):
     if periods<4:
         raise ValueError("Incomplete game")
     seconds={}
+    period_seconds={}
     for side in ("home","away"):
         rows=raw[side.title()+"Boxscores"]
         per=defaultdict(dict)
@@ -28,6 +29,7 @@ def audit(game):
             per[p][pid]=t
         if set(per)!=set(range(1,periods+1)):
             raise ValueError("Missing period BOX")
+        period_seconds[side]=per
         seconds[side]={pid:sum(x.get(pid,0) for x in per.values()) for pid in set().union(*per.values())}
     lengths=[600]*4+[300]*(periods-4)
     rot=rotation(starters,events,lengths,seconds)
@@ -37,6 +39,16 @@ def audit(game):
             for m in range(n//60):
                 if sum(b[q][m] for b in players.values())!=300:
                     raise ValueError("Heatmap team minute coverage mismatch")
+    period_delta={}
+    for side,players in bins.items():
+        period_delta[side]={}
+        for q in range(periods):
+            expected=period_seconds[side][q+1]
+            actual={p:sum(b[q]) for p,b in players.items()}
+            diff={p:actual.get(p,0)-expected.get(p,0) for p in set(actual)|set(expected) if actual.get(p,0)!=expected.get(p,0)}
+            if diff:
+                period_delta[side][q+1]=diff
+    print(json.dumps({"game_id":game["game_id"],"period_seconds_delta":period_delta,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
