@@ -30,7 +30,7 @@ def audit(g):
     checks={}
     for side in ("home","away"):
         c=Counter(integer(r.get("ActionCD1")) for r in rows if team_side(r)==side)
-        actual={"FGA":sum(c[k] for k in range(1,7)),"FTA":c[7]+c[8],"ORB":c[10],"DRB":c[9],"TOV":c[13]+c[17]}
+        actual={"FGA":sum(c[k] for k in range(1,7)),"FTA":c[7]+c[8],"ORB":c[10]+c[19],"DRB":c[9]+c[18],"TOV":c[13]+c[17]}
         checks[side]={k:{"pbp":v,"box":g[side]["box"].get({"ORB":"OREB"}.get(k,k))} for k,v in actual.items()}
         totals=[r for r in raw.get(side.title()+"Boxscores",[]) if integer(r.get("Category"))==3 and integer(r.get("PeriodCategory")) in range(1,15)]
         periods=[integer(r.get("PeriodCategory")) for r in totals]
