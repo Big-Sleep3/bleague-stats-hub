@@ -33,7 +33,12 @@ def audit(g):
         checks[side]={k:{"pbp":v,"box":g[side]["box"].get({"ORB":"OREB"}.get(k,k))} for k,v in actual.items()}
         for k,v in checks[side].items():
             v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
-    return {"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    try:
+        from possession_adapter import audit as audit_possessions
+        candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
+    except Exception as e:
+        candidate={"error":str(e),"publishable":False}
+    return {"possession_candidate":candidate,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
