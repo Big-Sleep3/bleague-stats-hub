@@ -107,3 +107,14 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual([e["source_index"] for e in events],[0,0,1])
         self.assertEqual(events[1]["source_no"],100)
         self.assertEqual(events[1]["clock"],"09:00")
+
+    def test_stable_possession_totals(self):
+        from scripts.possession_lineups import stable_possession_totals
+        h=list(range(5)); a=list(range(5,10)); changed=[0,1,2,3,10]
+        events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home",and_one=True),dict(id=2,kind="ft_made",side="home",last=True),dict(id=3,kind="start",side="away"),dict(id=4,kind="made",side="away")]
+        snaps={i:{"home":h if i<2 else changed,"away":a} for i in range(5)}
+        totals,excluded=stable_possession_totals(events,snaps)
+        self.assertEqual(excluded,1)
+        self.assertEqual(totals["away"][(tuple(a),"off")],1)
+        self.assertEqual(totals["home"][(tuple(changed),"def")],1)
+        self.assertEqual(sum(totals["home"].values()),1)
