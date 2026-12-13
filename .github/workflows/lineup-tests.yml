@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'scripts/lineup_core.py'
+      - 'scripts/lineup_probe.py'
       - 'tests/test_lineup_core.py'
       - '.github/workflows/lineup-tests.yml'
 permissions:
@@ -17,3 +18,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_lineup_core.py -v
+  official-feed-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/lineup_probe.py
