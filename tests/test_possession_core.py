@@ -74,3 +74,19 @@ class PossessionTests(unittest.TestCase):
         from scripts.possession_adapter import audit
         rows=[dict(ActionCD1=c,HomeAway=s,PlayText=t) for c,s,t in [(22,1,"フリースローオンファウル2"),(21,1,"フリースローオンファウル1"),(7,2,""),(8,2,""),(7,2,""),(83,0,"")]]
         self.assertEqual(audit(rows,{"home":0,"away":2})["possessions"],{"home":0,"away":1})
+
+    def test_conservation_and_attribution_difference(self):
+        from scripts.possession_lineups import reconcile,attribution_diagnostics
+        h=list(range(5)); a=list(range(5,10)); old=[0,1,2,3,10]
+        events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home",and_one=True),dict(id=2,kind="ft_made",side="home",last=True)]
+        snaps={2:{"home":h,"away":a}}
+        r=reconcile(events,snaps,{"home":3,"away":0})
+        self.assertEqual(r["home"][tuple(h)]["off_rtg"],300)
+        with self.assertRaisesRegex(ValueError,"Point conservation"):
+            reconcile(events,snaps,{"home":2,"away":0})
+        actual={"home":[{"players":old,"pts":2,"opp_pts":0},{"players":h,"pts":1,"opp_pts":0}],"away":[{"players":a,"pts":0,"opp_pts":3}]}
+        d=attribution_diagnostics(events,snaps,actual)
+        self.assertEqual(d["sides"]["home"]["affected_lineups"],2)
+        self.assertEqual(d["sides"]["home"]["net_delta"],{"pts":0,"opp_pts":0})
+        self.assertEqual(d["sides"]["away"]["affected_lineups"],0)
+        self.assertFalse(d["publishable"])
