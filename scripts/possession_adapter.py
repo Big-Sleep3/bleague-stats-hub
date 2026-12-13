@@ -12,6 +12,7 @@ def normalize(rows):
     def emit(kind,side=None,**kw):
         events.append(dict(id=len(events),kind=kind,side=side,**kw))
     remaining=0
+    ft_side=None
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
@@ -22,10 +23,13 @@ def normalize(rows):
             if n:
                 if c in (93,94):raise ValueError(("Flagrant" if c==93 else "Disruptive")+" foul: retained possession and FT attribution require explicit verification")
                 if c!=22 or remaining:raise ValueError("Unsupported foul sequence")
+                if s not in ('home','away'):raise ValueError('Missing foul side')
+                ft_side='away' if s=='home' else 'home'
                 remaining=n
             continue
         if c in (7,8):
             if not remaining or not s:raise ValueError(f"Unpaired FT: row={r}, previous={rows[max(0,i-8):i]}")
+            if s!=ft_side:raise ValueError("FT shooter side differs from foul award")
             if active is None:
                 emit("start",s);active=s
             if active!=s:raise ValueError("FT offense mismatch")
@@ -46,7 +50,7 @@ def normalize(rows):
                     if nxt.get('Period')!=r.get('Period') or nxt.get('RestTime')!=r.get('RestTime'):break
                     if int(nxt['ActionCD1']) in (12,15,84,85,86,87):continue
                     following=[nxt];break
-                and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
+                and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and int(following[0].get("HomeAway") or 0)==(2 if s=="home" else 1) and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
                 emit("made",s,points=3 if c==1 else 2,and_one=and_one)
                 if not and_one:active=None
             elif c in (13,17):
