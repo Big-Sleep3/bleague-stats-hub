@@ -1,0 +1,29 @@
+name: Lineup season audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/lineup-season-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: lineup-season-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_lineup_core.py' -v
+      - run: python -m unittest discover -s tests -p 'test_rotation_core.py' -v
+      - run: python scripts/lineup_validate.py --all --output rotation-season-audit.json > lineup-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineup-season-audit
+          path: |
+            rotation-season-audit.json
+            lineup-audit.log
