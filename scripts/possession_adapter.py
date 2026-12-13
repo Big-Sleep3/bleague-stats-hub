@@ -33,7 +33,7 @@ def normalize(rows):
             emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0)
             if c==7 and not remaining:active=None
             continue
-        if remaining and c in (1,2,3,4,5,6,9,10,13,17,83):
+        if remaining and c in (1,2,3,4,5,6,9,10,18,19,13,17,83):
             raise ValueError("Interrupted FT sequence")
         if c in (1,2,3,4,5,6,13,17):
             if not s:raise ValueError("Missing offense")
@@ -48,8 +48,8 @@ def normalize(rows):
             elif c in (13,17):
                 emit("turnover",s);active=None
             else:emit("miss",s)
-        elif c==10:emit("oreb",s)
-        elif c==9:
+        elif c in (10,19):emit("oreb",s)
+        elif c in (9,18):
             emit("dreb",s);active=None
         elif c==83:
             emit("period_end");active=None
