@@ -27,7 +27,10 @@ def possessions(events):
                 else:finish(e)
             elif k=="turnover":finish(e)
             elif k in ("ft_made","ft_miss"):
-                if e.get("retains_ball"):raise ValueError("Retained-ball FT requires explicit scoring attribution")
+                if e.get("retains_ball"):
+                    if k=="ft_made":points+=1
+                    pending=False
+                    continue
                 if k=="ft_made":points+=1
                 if e.get("last") and k=="ft_made":finish(e)
                 elif e.get("last"):pending=True
