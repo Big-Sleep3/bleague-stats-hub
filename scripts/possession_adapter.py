@@ -1,23 +1,46 @@
-"""Strict first-pass raw PBP adapter for games without free throws.
+"""Strict first-pass raw PBP adapter with ordinary free throws.
 Diagnostic only: reject unsupported events rather than publish partial counts.
 """
 from scripts.possession_core import possessions
+import re
 def normalize(rows):
     events=[]
     active=None
     def emit(kind,side=None,**kw):
         events.append(dict(id=len(events),kind=kind,side=side,**kw))
-    for r in rows:
+    remaining=0
+    for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
-        if c in (7,8):raise ValueError("FT sequence not supported yet")
+        if c in (22,23,24,25):
+            m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
+            if not m:raise ValueError("Unknown foul award")
+            n=int(m.group(1))
+            if n:
+                if c!=22 or remaining:raise ValueError("Unsupported foul sequence")
+                remaining=n
+            continue
+        if c in (7,8):
+            if not remaining or not s:raise ValueError("Unpaired FT")
+            if active is None:
+                emit("start",s);active=s
+            if active!=s:raise ValueError("FT offense mismatch")
+            remaining-=1
+            emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0)
+            if c==7 and not remaining:active=None
+            continue
+        if remaining and c in (1,2,3,4,5,6,9,10,13,17,83):
+            raise ValueError("Interrupted FT sequence")
         if c in (1,2,3,4,5,6,13,17):
             if not s:raise ValueError("Missing offense")
             if active is None:
                 emit("start",s);active=s
             if active!=s:raise ValueError("Unexpected offense")
             if c in (1,3,4):
-                emit("made",s,points=3 if c==1 else 2);active=None
+                following=rows[i+1:i+2]
+                and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
+                emit("made",s,points=3 if c==1 else 2,and_one=and_one)
+                if not and_one:active=None
             elif c in (13,17):
                 emit("turnover",s);active=None
             else:emit("miss",s)
@@ -26,6 +49,7 @@ def normalize(rows):
             emit("dreb",s);active=None
         elif c==83:
             emit("period_end");active=None
+    if remaining:raise ValueError('Incomplete FT sequence')
     return events
 def audit(rows,official_points):
     result=possessions(normalize(rows))
