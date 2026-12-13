@@ -106,3 +106,23 @@ def substitution_diagnostics(events,snapshots):
             counts["either"]+=int(any(changed.values()))
             active=None
     return {"counts":counts,"publishable":False}
+
+def stable_possession_totals(events,snapshots):
+    """Diagnostic counts restricted to possessions with unchanged event snapshots."""
+    substitution_diagnostics(events,snapshots)
+    ends={p["end"]:p for p in possessions(events)}
+    totals={"home":Counter(),"away":Counter()}
+    seen={"home":set(),"away":set()}
+    excluded=0
+    for e in events:
+        if e["kind"]=="start":seen={"home":set(),"away":set()}
+        if e["kind"]=="period_end" and e["id"] not in ends:continue
+        for side in seen:seen[side].add(tuple(sorted(snapshots[e["id"]][side])))
+        if e["id"] in ends:
+            p=ends[e["id"]]
+            if any(len(v)!=1 for v in seen.values()):excluded+=1
+            else:
+                for side in seen:
+                    players=next(iter(seen[side]))
+                    totals[side][(players,"off" if side==p["side"] else "def")]+=1
+    return totals,excluded
