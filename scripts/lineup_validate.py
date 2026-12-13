@@ -6,7 +6,7 @@ from lineup_adapter import normalize
 from lineup_core import reconstruct
 from rotation_core import rotation, minute_bins
 
-def audit(game):
+def audit(game, verified=None):
     raw=fetch_v2(game["game_id"])
     if str(raw["Game"]["ScheduleKey"]) != str(game["game_id"]):
         raise ValueError("Game identity mismatch")
@@ -63,11 +63,15 @@ def audit(game):
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     if not any(period_delta.values()):
         print(json.dumps({"game_id":game["game_id"],"lineup_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lineup_rows":result,"publishable":False},ensure_ascii=False))
+    if verified is not None and not any(period_delta.values()) and rot["exact_box_match"]:
+        verified.append({"game_id":game["game_id"],"date":game.get("date"),"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"intervals":rot["intervals"],"lineups":result,"exact_box_match":True,"exact_period_match":True})
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--game-id")
+    parser.add_argument("--all",action="store_true")
+    parser.add_argument("--output")
     args=parser.parse_args()
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     ordered=sorted(games,key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
@@ -81,14 +85,23 @@ if __name__=="__main__":
     for g in [g for g in ordered if "信州" in (g.get("home_abbr"),g.get("away_abbr"))][:5]:
         if g not in selected:
             selected.append(g)
+    if args.all:
+        selected=ordered
+        covered={g.get(s+"_abbr") for g in selected for s in ("home","away")}-{None,""}
     if args.game_id:
         selected=[g for g in ordered if str(g["game_id"])==args.game_id]
         if not selected:
             raise SystemExit("Unknown game ID")
         covered={g.get(s+"_abbr") for g in selected for s in ("home","away")}
     print(json.dumps({"audit_games":len(selected),"clubs":sorted(covered),"publishable":False},ensure_ascii=False))
+    verified=[]
     for g in selected:
         try:
-            print(json.dumps(audit(g),ensure_ascii=False))
+            print(json.dumps(audit(g,verified),ensure_ascii=False))
         except Exception as e:
             print(json.dumps({"game_id":g["game_id"],"rejected":str(e),"publishable":False},ensure_ascii=False))
+
+    if args.output:
+        from pathlib import Path
+        target=Path(args.output)
+        target.write_text(json.dumps({"games":verified,"attempted":len(selected),"verified":len(verified)},ensure_ascii=False))
