@@ -11,3 +11,13 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="miss",side="home"),dict(kind="dreb",side="away"))),1)
     def test_incomplete(self):
         with self.assertRaises(ValueError):self.run_events(dict(kind="start",side="home"))
+    def test_last_ft_miss_offensive_rebound(self):
+        self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="ft_miss",side="home",last=True),dict(kind="oreb",side="home"),dict(kind="made",side="home"))),1)
+    def test_retained_ball(self):
+        self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="ft_made",side="home",last=True,retains_ball=True),dict(kind="made",side="home"))),1)
+    def test_turnover(self):
+        self.assertEqual(len(self.run_events(dict(kind="start",side="away"),dict(kind="turnover",side="away"))),1)
+    def test_empty_period(self):
+        self.assertEqual(self.run_events(dict(kind="period_end")),[])
+    def test_wrong_rebound_side(self):
+        with self.assertRaises(ValueError):self.run_events(dict(kind="start",side="home"),dict(kind="miss",side="home"),dict(kind="dreb",side="home"))
