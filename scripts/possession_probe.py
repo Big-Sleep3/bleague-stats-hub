@@ -17,12 +17,12 @@ def audit(g):
     team_events=[{k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","PlayText","PlayerID1")} for r in rows if ("リバウンド" in str(r.get("PlayText","")) and integer(r.get("ActionCD1")) not in (9,10)) or integer(r.get("ActionCD1"))==94]
     special_sequences=[]
     for i,r in enumerate(rows):
-        if integer(r.get("ActionCD1")) not in (93,94):continue
+        if integer(r.get("ActionCD1")) not in (20,21,23,24,25,93,94):continue
         fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayText","Score")
-        special_sequences.append({"foul_no":r.get("No"),"events":[{k:x.get(k) for k in fields} for x in rows[max(0,i-8):i+35]]})
+        special_sequences.append({"foul_no":r.get("No"),"events":[{k:x.get(k) for k in fields} for x in rows[max(0,i-25):i+35]]})
     ft_awards=Counter()
     for r in rows:
-        if integer(r.get("ActionCD1")) in {22,23,24,25,93,94}:
+        if integer(r.get("ActionCD1")) in {20,21,22,23,24,25,93,94}:
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             ft_awards[(str(r.get("ActionCD1")),m.group(1) if m else "unknown")]+=1
     # Inventory full-game BOX schema before choosing rebound fields.
