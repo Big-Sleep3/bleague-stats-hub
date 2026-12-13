@@ -70,3 +70,7 @@ class PossessionTests(unittest.TestCase):
         from scripts.possession_adapter import audit
         rows=[dict(ActionCD1=c,HomeAway=side,Period=1,RestTime=clock,PlayText=t) for c,side,clock,t in [(1,1,"01:44",""),(12,1,"01:44",""),(93,2,"01:44","フリースローオンファウル1"),(8,1,"01:44",""),(1,1,"01:30",""),(83,0,"00:00","")]]
         self.assertEqual(audit(rows,{"home":6,"away":0})["possessions"]["home"],1)
+    def test_technical_before_pending_ordinary_ft(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=c,HomeAway=s,PlayText=t) for c,s,t in [(22,1,"フリースローオンファウル2"),(21,1,"フリースローオンファウル1"),(7,2,""),(8,2,""),(7,2,""),(83,0,"")]]
+        self.assertEqual(audit(rows,{"home":0,"away":2})["possessions"],{"home":0,"away":1})
