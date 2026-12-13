@@ -1,0 +1,15 @@
+{
+  "season": "2026-27",
+  "teams": {
+    "信州": {
+      "primary": "#C5A231",
+      "secondary": [
+        "#96804A",
+        "#887849"
+      ],
+      "background": "#0F0F13",
+      "source": "https://www.b-warriors.net/brandsite2026-27/",
+      "verified": true
+    }
+  }
+}
