@@ -64,14 +64,21 @@ if __name__=="__main__":
     if args.all:
         passed=0
         failures=Counter()
+        samples={}
         for g in ordered:
             try:
                 d=audit(g); c=d["possession_candidate"]
-                if "error" in c:failures[c["error"].split(":")[0]]+=1
+                if "error" in c:
+                    reason=c["error"].split(":")[0]
+                    failures[reason]+=1
+                    bucket=samples.setdefault(reason,[])
+                    if len(bucket)<3:
+                        bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"]})
                 elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
                 else:failures["BOX mismatch or missing"]+=1
                 print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"]},ensure_ascii=False))
             except Exception as e:failures[type(e).__name__]+=1
+        (ROOT/"possession-failure-samples.json").write_text(json.dumps(samples,ensure_ascii=False))
         print(json.dumps({"attempted":len(ordered),"candidate_passed":passed,"failures":dict(failures),"publishable":False}))
         raise SystemExit(0)
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
