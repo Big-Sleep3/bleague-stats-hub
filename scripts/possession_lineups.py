@@ -43,3 +43,19 @@ def aligned_points(events,snapshots):
             row=result[side].setdefault(players,{"pts":0,"opp_pts":0})
             row["pts" if side==p["side"] else "opp_pts"]+=p["points"]
     return result
+
+def reconcile(events,snapshots,official_points):
+    """Check conservation under ending-lineup attribution; diagnostic only."""
+    ps=possessions(events)
+    totals=attribute(events,snapshots)
+    points=aligned_points(events,snapshots)
+    for side in ("home","away"):
+        other="away" if side=="home" else "home"
+        for kind,owner in (("off",side),("def",other)):
+            actual=sum(v for (_,k),v in totals[side].items() if k==kind)
+            expected=sum(p["side"]==owner for p in ps)
+            if actual!=expected:raise ValueError("Possession conservation failed")
+        for field,owner in (("pts",side),("opp_pts",other)):
+            if sum(r[field] for r in points[side].values())!=official_points[owner]:
+                raise ValueError("Point conservation failed")
+    return ratings(totals,points)
