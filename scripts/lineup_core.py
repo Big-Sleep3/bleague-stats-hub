@@ -50,11 +50,14 @@ def reconstruct(starters, events, period_lengths, official_seconds, official_poi
     if period != len(period_lengths):
         raise ValueError("Incomplete game")
     accrue(clock)
+    failures = []
     for s in sides:
         expected = Counter({p:t for p,t in official_seconds[s].items() if t})
         if minutes[s] != expected or scores[s] != official_points[s]:
-            raise ValueError(f"Official BOX reconciliation failed: {s}; seconds_delta={dict((p, minutes[s][p]-expected[p]) for p in sorted(set(minutes[s])|set(expected)) if minutes[s][p]!=expected[p])}; points_actual={scores[s]}; points_expected={official_points[s]}")
+            failures.append(f"Official BOX reconciliation failed: {s}; seconds_delta={dict((p, minutes[s][p]-expected[p]) for p in sorted(set(minutes[s])|set(expected)) if minutes[s][p]!=expected[p])}; points_actual={scores[s]}; points_expected={official_points[s]}")
         if sum(x["seconds"] for x in rows[s].values()) != sum(period_lengths):
             raise ValueError("Lineup duration mismatch")
+    if failures:
+        raise ValueError(" | ".join(failures))
     return {s:[dict(players=list(k), **v, plus_minus=v["pts"]-v["opp_pts"])
                for k,v in rows[s].items() if v["seconds"] or v["pts"] or v["opp_pts"]] for s in sides}
