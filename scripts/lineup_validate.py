@@ -1,0 +1,42 @@
+import json
+from collections import defaultdict
+from tts_probe import ROOT, fetch_v2, clock_seconds
+from lineup_adapter import normalize
+from lineup_core import reconstruct
+
+def audit(game):
+    raw=fetch_v2(game["game_id"])
+    if str(raw["Game"]["ScheduleKey"]) != str(game["game_id"]):
+        raise ValueError("Game identity mismatch")
+    starters, events=normalize(raw)
+    periods=max(e["period"] for e in events)
+    if periods<4:
+        raise ValueError("Incomplete game")
+    seconds={}
+    for side in ("home","away"):
+        rows=raw[side.title()+"Boxscores"]
+        per=defaultdict(dict)
+        for r in rows:
+            p=r.get("PeriodCategory")
+            if p not in range(1,periods+1) or not r.get("PlayerID"):
+                continue
+            pid=str(r["PlayerID"])
+            t=0 if r["PlayTime"]=="DNP" else clock_seconds(r["PlayTime"])
+            if t is None or pid in per[p]:
+                raise ValueError("Invalid period BOX")
+            per[p][pid]=t
+        if set(per)!=set(range(1,periods+1)):
+            raise ValueError("Missing period BOX")
+        seconds[side]={pid:sum(x.get(pid,0) for x in per.values()) for pid in set().union(*per.values())}
+    result=reconstruct(starters,events,[600]*4+[300]*(periods-4),seconds,{s:game[s]["box"]["PTS"] for s in seconds})
+    return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
+
+if __name__=="__main__":
+    games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
+    ordered=sorted(games,key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
+    selected=ordered[:1]+[g for g in ordered if "信州" in (g.get("home_abbr"),g.get("away_abbr"))][:2]
+    for g in selected:
+        try:
+            print(json.dumps(audit(g),ensure_ascii=False))
+        except Exception as e:
+            print(json.dumps({"game_id":g["game_id"],"rejected":str(e),"publishable":False},ensure_ascii=False))
