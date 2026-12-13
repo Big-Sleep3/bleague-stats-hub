@@ -1,0 +1,23 @@
+name: Possession season audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/possession-season-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/possession_probe.py --all > possession-audit.log
+      - run: tail -n 1 possession-audit.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: possession-season-audit
+          path: possession-audit.log
