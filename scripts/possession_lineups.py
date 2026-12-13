@@ -59,3 +59,20 @@ def reconcile(events,snapshots,official_points):
             if sum(r[field] for r in points[side].values())!=official_points[owner]:
                 raise ValueError("Point conservation failed")
     return ratings(totals,points)
+
+def attribution_diagnostics(events,snapshots,actual_lineups):
+    """Compare ending-lineup points with actual on-court scoring, without publishing."""
+    aligned=aligned_points(events,snapshots)
+    result={}
+    for side in ("home","away"):
+        actual={tuple(sorted(r["players"])):r for r in actual_lineups[side]}
+        rows=[]
+        for players in sorted(set(actual)|set(aligned[side])):
+            a=actual.get(players,{})
+            b=aligned[side].get(players,{})
+            delta={k:b.get(k,0)-a.get(k,0) for k in ("pts","opp_pts")}
+            if any(delta.values()):
+                rows.append({"players":list(players),"delta":delta})
+        result[side]={"affected_lineups":len(rows),"differences":rows,
+                      "net_delta":{k:sum(r["delta"][k] for r in rows) for k in ("pts","opp_pts")}}
+    return {"sides":result,"publishable":False}
