@@ -1,9 +1,9 @@
 {
   "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
-  "total_players": 339,
-  "height_verified": 339,
-  "hand_verified": 339,
+  "total_players": 343,
+  "height_verified": 343,
+  "hand_verified": 340,
   "profiles": {
     "10258": {
       "height_cm": 201,
@@ -502,6 +502,10 @@
       "height_cm": 201,
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=33097"
+    },
+    "36414": {
+      "height_cm": 198,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=36414"
     },
     "42539": {
       "height_cm": 174,
@@ -1492,6 +1496,14 @@
       "hand_type": "shooting",
       "hand_source": "https://www.basketball-reference.com/players/p/prathca01.html"
     },
+    "51000730": {
+      "height_cm": 202,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000730"
+    },
+    "51000731": {
+      "height_cm": 192,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000731"
+    },
     "55000567": {
       "height_cm": 187,
       "hand": "R",
@@ -1641,6 +1653,13 @@
       "height_cm": 185,
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=8529"
+    },
+    "8532": {
+      "height_cm": 183,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8532",
+      "hand_source": "https://www.bleague.jp/roster_detail/?PlayerID=8532",
+      "hand_type": "dominant"
     },
     "8538": {
       "height_cm": 178,
@@ -1825,5 +1844,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
     }
   },
-  "updated_at": "2026-12-10T04:02:49.184133+00:00"
+  "updated_at": "2026-12-13T05:10:36.418666+00:00"
 }
