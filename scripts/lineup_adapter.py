@@ -14,8 +14,24 @@ def normalize(raw):
     starters = {}
     output = []
     made = {1:3,3:2,4:2,7:1}
-    for (p,neg), group in groupby(ordered,key=lambda e:key(e)[:2]):
-        n = 'same-clock'
+    def batches():
+        for (p,neg), group in groupby(ordered,key=lambda e:key(e)[:2]):
+            pending=[]
+            for _, same_no in groupby(group,key=key):
+                rows=list(same_no)
+                if any(integer(e.get("ActionCD1")) in made for e in rows):
+                    if any(integer(e.get("ActionCD1")) in (86,87) for e in rows):
+                        raise ValueError("Scoring and substitution share event number")
+                    if pending:
+                        yield (p,neg),pending
+                        pending=[]
+                    yield (p,neg),rows
+                else:
+                    pending.extend(rows)
+            if pending:
+                yield (p,neg),pending
+    for (p,neg), group in batches():
+        n = "same-clock batch"
         t = -neg
         group = list(group)
         subs = [e for e in group if integer(e.get("ActionCD1")) in (86,87)]
