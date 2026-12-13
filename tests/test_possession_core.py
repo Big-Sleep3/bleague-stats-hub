@@ -90,3 +90,12 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(d["sides"]["home"]["net_delta"],{"pts":0,"opp_pts":0})
         self.assertEqual(d["sides"]["away"]["affected_lineups"],0)
         self.assertFalse(d["publishable"])
+
+    def test_substitution_diagnostics(self):
+        from scripts.possession_lineups import substitution_diagnostics
+        events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home",and_one=True),dict(id=2,kind="ft_made",side="home",last=True)]
+        a=list(range(5,10)); h=list(range(5)); changed=[0,1,2,3,10]
+        snaps={0:{"home":h,"away":a},1:{"home":h,"away":a},2:{"home":changed,"away":a}}
+        self.assertEqual(substitution_diagnostics(events,snaps)["counts"],{"home":1,"away":0,"either":1,"total":1})
+        with self.assertRaisesRegex(ValueError,"Missing event"):
+            substitution_diagnostics(events,{2:snaps[2]})
