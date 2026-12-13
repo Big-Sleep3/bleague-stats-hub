@@ -1,7 +1,10 @@
 """Strict first-pass raw PBP adapter with ordinary free throws.
 Diagnostic only: reject unsupported events rather than publish partial counts.
 """
-from scripts.possession_core import possessions
+if __package__:
+    from .possession_core import possessions
+else:
+    from possession_core import possessions
 import re
 def normalize(rows):
     events=[]
