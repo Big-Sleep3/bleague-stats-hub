@@ -76,3 +76,33 @@ def attribution_diagnostics(events,snapshots,actual_lineups):
         result[side]={"affected_lineups":len(rows),"differences":rows,
                       "net_delta":{k:sum(r["delta"][k] for r in rows) for k in ("pts","opp_pts")}}
     return {"sides":result,"publishable":False}
+
+def substitution_diagnostics(events,snapshots):
+    """Identify possessions with changing lineups at normalized event boundaries.
+    Requires snapshots at every event; does not infer unobserved substitutions.
+    """
+    ps=possessions(events)
+    ends={p["end"] for p in ps}
+    active=None
+    changed={"home":False,"away":False}
+    counts={"home":0,"away":0,"either":0,"total":len(ps)}
+    for e in events:
+        if e["kind"]=="start":
+            active=None
+            changed={"home":False,"away":False}
+        if e["kind"]=="period_end" and e["id"] not in ends:
+            continue
+        snap=snapshots.get(e["id"])
+        if not snap or set(snap)!={"home","away"}:
+            raise ValueError("Missing event lineup snapshot")
+        current={s:tuple(sorted(snap[s])) for s in ("home","away")}
+        if any(len(v)!=5 for v in current.values()) or len(set(current["home"]+current["away"]))!=10:
+            raise ValueError("Invalid event lineup snapshot")
+        if active is not None:
+            for s in changed:changed[s]|=current[s]!=active[s]
+        active=current
+        if e["id"] in ends:
+            for s in changed:counts[s]+=int(changed[s])
+            counts["either"]+=int(any(changed.values()))
+            active=None
+    return {"counts":counts,"publishable":False}
