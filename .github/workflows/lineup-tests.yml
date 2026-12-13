@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/lineup_core.py'
       - 'scripts/lineup_probe.py'
+      - 'scripts/lineup_adapter.py'
+      - 'scripts/lineup_validate.py'
       - 'tests/test_lineup_core.py'
       - '.github/workflows/lineup-tests.yml'
 permissions:
@@ -27,3 +29,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/lineup_probe.py
+      - run: python scripts/lineup_validate.py
