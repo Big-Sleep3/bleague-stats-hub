@@ -53,7 +53,17 @@ def audit(g):
         candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
-    return {"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    lineup_diagnostic={"publishable":False}
+    if "error" not in candidate:
+        try:
+            from possession_adapter import normalize
+            from possession_snapshots import snapshots
+            from possession_lineups import stable_possession_totals
+            events=normalize(rows)
+            totals,excluded=stable_possession_totals(events,snapshots(rows,events))
+            lineup_diagnostic.update(excluded=excluded,stable={side:sum(v.values()) for side,v in totals.items()})
+        except Exception as e:lineup_diagnostic["error"]=str(e)
+    return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
@@ -80,7 +90,7 @@ if __name__=="__main__":
                         bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"]})
                 elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
                 else:failures["BOX mismatch or missing"]+=1
-                print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"]},ensure_ascii=False))
+                print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]},ensure_ascii=False))
             except Exception as e:failures[type(e).__name__]+=1
         (ROOT/"possession-failure-samples.json").write_text(json.dumps(samples,ensure_ascii=False))
         print(json.dumps({"attempted":len(ordered),"candidate_passed":passed,"failures":dict(failures),"publishable":False}))
