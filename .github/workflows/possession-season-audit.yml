@@ -1,9 +1,11 @@
 name: Possession season audit
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/possession-season-audit.yml
+    inputs:
+      game_ids:
+        description: 'Space-separated game IDs; blank audits all games'
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -15,7 +17,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/possession_probe.py --all > possession-audit.log
+      - name: Audit selected games or full season
+        env:
+          GAME_IDS: ${{ inputs.game_ids }}
+        run: |
+          args=()
+          for id in $GAME_IDS; do
+            [[ "$id" =~ ^[0-9]+$ ]] || exit 1
+            args+=(--game-id "$id")
+          done
+          if [ "${#args[@]}" -eq 0 ]; then args=(--all); fi
+          python scripts/possession_probe.py "${args[@]}" > possession-audit.log
       - run: tail -n 1 possession-audit.log
       - uses: actions/upload-artifact@v4
         with:
