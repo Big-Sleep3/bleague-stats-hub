@@ -24,7 +24,7 @@ def normalize(rows):
                 remaining=n
             continue
         if c in (7,8):
-            if not remaining or not s:raise ValueError("Unpaired FT")
+            if not remaining or not s:raise ValueError(f"Unpaired FT: row={r}, previous={rows[max(0,i-8):i]}")
             if active is None:
                 emit("start",s);active=s
             if active!=s:raise ValueError("FT offense mismatch")
@@ -38,7 +38,7 @@ def normalize(rows):
             if not s:raise ValueError("Missing offense")
             if active is None:
                 emit("start",s);active=s
-            if active!=s:raise ValueError("Unexpected offense")
+            if active!=s:raise ValueError(f"Unexpected offense: active={active}, row={r}, previous={rows[max(0,i-5):i]}")
             if c in (1,3,4):
                 following=rows[i+1:i+2]
                 and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
