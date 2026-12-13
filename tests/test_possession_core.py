@@ -38,3 +38,8 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(r["home"][h]["off_rtg"],300)
         self.assertEqual(r["away"][a]["def_rtg"],300)
         self.assertIsNone(r["home"][h]["net_rtg"])
+    def test_raw_adapter(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=1,HomeAway=1),dict(ActionCD1=13,HomeAway=2),dict(ActionCD1=83)]
+        self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"],{"home":1,"away":1})
+        with self.assertRaises(ValueError):audit(rows,{"home":2,"away":0})
