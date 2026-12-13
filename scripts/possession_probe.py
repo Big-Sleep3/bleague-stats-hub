@@ -19,6 +19,13 @@ def audit(g):
         if integer(r.get("ActionCD1")) in {22,23,24,25}:
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             ft_awards[(str(r.get("ActionCD1")),m.group(1) if m else "unknown")]+=1
+    # Inventory full-game BOX schema before choosing rebound fields.
+    box_schema={}
+    for side in ("home","away"):
+        box_rows=raw.get(side.title()+"Boxscores",[])
+        box_schema[side]={"period_categories":dict(Counter(str(r.get("PeriodCategory")) for r in box_rows)),
+                          "rebound_fields":sorted({k for r in box_rows for k in r if "reb" in k.lower()}),
+                          "sample_total_rows":[r for r in box_rows if not r.get("PlayerID")][:2]}
     checks={}
     for side in ("home","away"):
         c=Counter(integer(r.get("ActionCD1")) for r in rows if team_side(r)==side)
@@ -26,7 +33,7 @@ def audit(g):
         checks[side]={k:{"pbp":v,"box":g[side]["box"].get({"ORB":"OREB"}.get(k,k))} for k,v in actual.items()}
         for k,v in checks[side].items():
             v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
-    return {"game_id":g["game_id"],"checks":checks,"examples":examples,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    return {"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
