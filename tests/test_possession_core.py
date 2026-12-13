@@ -56,3 +56,11 @@ class PossessionTests(unittest.TestCase):
         from scripts.possession_adapter import normalize
         with self.assertRaisesRegex(ValueError,"Disruptive foul"):
             normalize([dict(ActionCD1=94,HomeAway=2,PlayText="フリースローオンファウル2")])
+    def test_raw_ft_wrong_team(self):
+        from scripts.possession_adapter import normalize
+        with self.assertRaisesRegex(ValueError,"FT shooter side"):
+            normalize([dict(ActionCD1=22,HomeAway=2,PlayText="フリースローオンファウル2"),dict(ActionCD1=7,HomeAway=2)])
+    def test_raw_and_one_with_assist(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=c,HomeAway=s,Period=1,RestTime="08:28",PlayText=t) for c,s,t in [(3,1,""),(12,1,""),(22,2,"フリースローオンファウル1"),(7,1,""),(83,0,"")]]
+        self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"]["home"],1)
