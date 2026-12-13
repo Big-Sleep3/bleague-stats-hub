@@ -1,5 +1,6 @@
 """Read-only possession-ending event inventory; not a possession count."""
 import json
+import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
 def audit(g):
@@ -13,12 +14,17 @@ def audit(g):
         if c in codes:
             examples.setdefault(c,[])
             if len(examples[c])<4:examples[c].append({k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayText","Score")})
+    ft_awards=Counter()
+    for r in rows:
+        if integer(r.get("ActionCD1")) in {22,23,24,25}:
+            m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
+            ft_awards[(str(r.get("ActionCD1")),m.group(1) if m else "unknown")]+=1
     checks={}
     for side in ("home","away"):
         c=Counter(integer(r.get("ActionCD1")) for r in rows if team_side(r)==side)
         actual={"FGA":sum(c[k] for k in range(1,7)),"FTA":c[7]+c[8],"ORB":c[10],"DRB":c[9],"TOV":c[13]+c[17]}
         checks[side]={k:{"pbp":v,"box":g[side]["box"].get(k)} for k,v in actual.items()}
-    return {"game_id":g["game_id"],"checks":checks,"examples":examples,"publishable":False}
+    return {"game_id":g["game_id"],"checks":checks,"examples":examples,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
