@@ -61,6 +61,8 @@ def audit(game):
     if not any(period_delta.values()) and rot["exact_box_match"]:
         print(json.dumps({"game_id":game["game_id"],"rotation_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"intervals":rot["intervals"],"publishable":False},ensure_ascii=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
+    if not any(period_delta.values()):
+        print(json.dumps({"game_id":game["game_id"],"lineup_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lineup_rows":result,"publishable":False},ensure_ascii=False))
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
 
 if __name__=="__main__":
