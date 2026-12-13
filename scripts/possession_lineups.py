@@ -33,3 +33,13 @@ def ratings(totals, points):
             d=100*p["opp_pts"]/defense if defense else None
             result[side][players]={"off_poss":off,"def_poss":defense,"off_rtg":o,"def_rtg":d,"net_rtg":o-d if o is not None and d is not None else None}
     return result
+
+def aligned_points(events,snapshots):
+    result={"home":{},"away":{}}
+    attribute(events,snapshots)  # validate all ending snapshots
+    for p in possessions(events):
+        for side in ("home","away"):
+            players=tuple(sorted(snapshots[p["end"]][side]))
+            row=result[side].setdefault(players,{"pts":0,"opp_pts":0})
+            row["pts" if side==p["side"] else "opp_pts"]+=p["points"]
+    return result
