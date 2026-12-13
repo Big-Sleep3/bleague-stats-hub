@@ -99,3 +99,11 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(substitution_diagnostics(events,snaps)["counts"],{"home":1,"away":0,"either":1,"total":1})
         with self.assertRaisesRegex(ValueError,"Missing event"):
             substitution_diagnostics(events,{2:snaps[2]})
+
+    def test_raw_event_provenance(self):
+        from scripts.possession_adapter import normalize
+        rows=[dict(ActionCD1=3,HomeAway=1,No=100,Period=1,RestTime="09:00"),dict(ActionCD1=83,No=200,Period=1,RestTime="00:00")]
+        events=normalize(rows)
+        self.assertEqual([e["source_index"] for e in events],[0,0,1])
+        self.assertEqual(events[1]["source_no"],100)
+        self.assertEqual(events[1]["clock"],"09:00")
