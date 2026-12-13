@@ -55,7 +55,25 @@ def audit(g):
         candidate={"error":str(e),"publishable":False}
     return {"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--all",action="store_true")
+    args=parser.parse_args()
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
+    ordered=sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)
+    if args.all:
+        passed=0
+        failures=Counter()
+        for g in ordered:
+            try:
+                d=audit(g); c=d["possession_candidate"]
+                if "error" in c:failures[c["error"].split(":")[0]]+=1
+                elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
+                else:failures["BOX mismatch or missing"]+=1
+                print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"]},ensure_ascii=False))
+            except Exception as e:failures[type(e).__name__]+=1
+        print(json.dumps({"attempted":len(ordered),"candidate_passed":passed,"failures":dict(failures),"publishable":False}))
+        raise SystemExit(0)
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
         try:print(json.dumps(audit(g),ensure_ascii=False))
         except Exception as e:print(json.dumps({"game_id":g["game_id"],"error":str(e),"publishable":False}))
