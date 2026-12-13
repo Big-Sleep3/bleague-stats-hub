@@ -43,3 +43,7 @@ class PossessionTests(unittest.TestCase):
         rows=[dict(ActionCD1=1,HomeAway=1),dict(ActionCD1=13,HomeAway=2),dict(ActionCD1=83)]
         self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"],{"home":1,"away":1})
         with self.assertRaises(ValueError):audit(rows,{"home":2,"away":0})
+    def test_raw_and_one(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=3,HomeAway=1,Period=1,RestTime="08:28"),dict(ActionCD1=22,HomeAway=2,Period=1,RestTime="08:28",PlayText="フリースローオンファウル1"),dict(ActionCD1=7,HomeAway=1),dict(ActionCD1=83)]
+        self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"]["home"],1)
