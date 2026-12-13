@@ -9,6 +9,7 @@ on:
       - 'scripts/lineup_probe.py'
       - 'scripts/possession_probe.py'
       - 'scripts/possession_core.py'
+      - 'scripts/possession_lineups.py'
       - 'tests/test_possession_core.py'
       - 'scripts/lineup_adapter.py'
       - 'scripts/lineup_validate.py'
