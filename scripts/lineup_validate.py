@@ -1,4 +1,5 @@
 import json
+import argparse
 from collections import defaultdict
 from tts_probe import ROOT, fetch_v2, clock_seconds
 from lineup_adapter import normalize
@@ -57,10 +58,15 @@ def audit(game):
     print(json.dumps({"game_id":game["game_id"],"rotation_boundary_candidates":boundary_candidates,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"period_seconds_delta":period_delta,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
+    if not any(period_delta.values()) and rot["exact_box_match"]:
+        print(json.dumps({"game_id":game["game_id"],"rotation_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"publishable":False},ensure_ascii=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--game-id")
+    args=parser.parse_args()
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     ordered=sorted(games,key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
     selected=[]
@@ -73,6 +79,11 @@ if __name__=="__main__":
     for g in [g for g in ordered if "信州" in (g.get("home_abbr"),g.get("away_abbr"))][:5]:
         if g not in selected:
             selected.append(g)
+    if args.game_id:
+        selected=[g for g in ordered if str(g["game_id"])==args.game_id]
+        if not selected:
+            raise SystemExit("Unknown game ID")
+        covered={g.get(s+"_abbr") for g in selected for s in ("home","away")}
     print(json.dumps({"audit_games":len(selected),"clubs":sorted(covered),"publishable":False},ensure_ascii=False))
     for g in selected:
         try:
