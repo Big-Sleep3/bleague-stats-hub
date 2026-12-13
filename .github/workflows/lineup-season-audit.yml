@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/lineup-season-audit.yml'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: lineup-season-audit
   cancel-in-progress: false
@@ -27,3 +27,26 @@ jobs:
           path: |
             rotation-season-audit.json
             lineup-audit.log
+      - name: Publish strictly verified games
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('data/rotation-verified.json')
+          old=json.loads(p.read_text())
+          new=json.loads(Path('rotation-season-audit.json').read_text())
+          assert new['verified']==len(new['games']) and new['verified']>0
+          assert all(g['exact_box_match'] and g['exact_period_match'] and g['lineups'] and g['intervals'] for g in new['games'])
+          assert len({str(g['game_id']) for g in new['games']})==new['verified']
+          merged={str(g['game_id']):g for g in old['games']}
+          merged.update({str(g['game_id']):g for g in new['games']})
+          old['games']=sorted(merged.values(),key=lambda g:str(g['game_id']))
+          p.write_text(json.dumps(old,ensure_ascii=False,separators=(',',':'))+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/rotation-verified.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish strictly verified lineup and rotation data'
+          git pull --rebase origin main
+          git push origin HEAD:main
