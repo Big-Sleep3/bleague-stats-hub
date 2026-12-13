@@ -14,7 +14,8 @@ def normalize(raw):
     starters = {}
     output = []
     made = {1:3,3:2,4:2,7:1}
-    for (p,neg,n), group in groupby(ordered,key=key):
+    for (p,neg), group in groupby(ordered,key=lambda e:key(e)[:2]):
+        n = 'same-clock'
         t = -neg
         group = list(group)
         subs = [e for e in group if integer(e.get("ActionCD1")) in (86,87)]
