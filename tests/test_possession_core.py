@@ -21,3 +21,11 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(self.run_events(dict(kind="period_end")),[])
     def test_wrong_rebound_side(self):
         with self.assertRaises(ValueError):self.run_events(dict(kind="start",side="home"),dict(kind="miss",side="home"),dict(kind="dreb",side="home"))
+    def test_lineup_attribution(self):
+        from scripts.possession_lineups import attribute
+        events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home")]
+        h=tuple(range(5));a=tuple(range(5,10))
+        result=attribute(events,{1:{"home":h,"away":a}})
+        self.assertEqual(result["home"][(h,"off")],1)
+        self.assertEqual(result["away"][(a,"def")],1)
+        with self.assertRaises(ValueError):attribute(events,{})
