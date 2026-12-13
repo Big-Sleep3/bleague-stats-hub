@@ -14,7 +14,7 @@ class PossessionTests(unittest.TestCase):
     def test_last_ft_miss_offensive_rebound(self):
         self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="ft_miss",side="home",last=True),dict(kind="oreb",side="home"),dict(kind="made",side="home"))),1)
     def test_retained_ball(self):
-        self.assertEqual(len(self.run_events(dict(kind="start",side="home"),dict(kind="ft_made",side="home",last=True,retains_ball=True),dict(kind="made",side="home"))),1)
+        with self.assertRaises(ValueError):self.run_events(dict(kind="start",side="home"),dict(kind="ft_made",side="home",last=True,retains_ball=True),dict(kind="made",side="home"))
     def test_turnover(self):
         self.assertEqual(len(self.run_events(dict(kind="start",side="away"),dict(kind="turnover",side="away"))),1)
     def test_empty_period(self):
@@ -29,3 +29,12 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(result["home"][(h,"off")],1)
         self.assertEqual(result["away"][(a,"def")],1)
         with self.assertRaises(ValueError):attribute(events,{})
+    def test_aligned_ratings(self):
+        from scripts.possession_lineups import attribute,aligned_points,ratings
+        events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home",points=3)]
+        h=tuple(range(5));a=tuple(range(5,10))
+        snaps={1:{"home":h,"away":a}}
+        r=ratings(attribute(events,snaps),aligned_points(events,snaps))
+        self.assertEqual(r["home"][h]["off_rtg"],300)
+        self.assertEqual(r["away"][a]["def_rtg"],300)
+        self.assertIsNone(r["home"][h]["net_rtg"])
