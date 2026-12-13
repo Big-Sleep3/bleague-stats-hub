@@ -47,3 +47,12 @@ class PossessionTests(unittest.TestCase):
         from scripts.possession_adapter import audit
         rows=[dict(ActionCD1=3,HomeAway=1,Period=1,RestTime="08:28"),dict(ActionCD1=22,HomeAway=2,Period=1,RestTime="08:28",PlayText="フリースローオンファウル1"),dict(ActionCD1=7,HomeAway=1),dict(ActionCD1=83)]
         self.assertEqual(audit(rows,{"home":3,"away":0})["possessions"]["home"],1)
+    def test_raw_team_rebounds(self):
+        from scripts.possession_adapter import audit
+        rows=[dict(ActionCD1=2,HomeAway=1),dict(ActionCD1=19,HomeAway=1),dict(ActionCD1=6,HomeAway=1),dict(ActionCD1=18,HomeAway=2),dict(ActionCD1=3,HomeAway=2),dict(ActionCD1=83)]
+        result=audit(rows,{"home":0,"away":2})
+        self.assertEqual(result["possessions"],{"home":1,"away":1})
+    def test_raw_disruptive_foul_rejected(self):
+        from scripts.possession_adapter import normalize
+        with self.assertRaisesRegex(ValueError,"Disruptive foul"):
+            normalize([dict(ActionCD1=94,HomeAway=2,PlayText="フリースローオンファウル2")])
