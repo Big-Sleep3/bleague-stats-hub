@@ -58,10 +58,14 @@ if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
+    parser.add_argument("--game-id",action="append",default=[])
     args=parser.parse_args()
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     ordered=sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)
-    if args.all:
+    if args.game_id:
+        ordered=[g for g in ordered if str(g["game_id"]) in args.game_id]
+        if len(ordered)!=len(set(args.game_id)):raise ValueError("Unknown game ID")
+    if args.all or args.game_id:
         passed=0
         failures=Counter()
         samples={}
