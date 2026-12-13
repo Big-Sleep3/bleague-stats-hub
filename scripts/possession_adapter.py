@@ -14,9 +14,19 @@ def normalize(rows):
     remaining=0
     ft_side=None
     retained=False
+    technical=0
+    technical_side=None
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
+        if c in (20,21):
+            m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
+            if not m or m.group(1)!="1" or technical or not remaining or retained or s not in ("home","away"):
+                raise ValueError("Unsupported technical FT context")
+            technical_side="away" if s=="home" else "home"
+            if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
+            technical=1
+            continue
         if c in (22,23,24,25,93,94):
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             if not m:raise ValueError("Unknown foul award")
@@ -27,6 +37,13 @@ def normalize(rows):
                 ft_side='away' if s=='home' else 'home'
                 retained=c in (93,94)
                 remaining=n
+            continue
+        if c in (7,8) and technical:
+            if s!=technical_side:raise ValueError('Technical FT shooter mismatch')
+            if active is None:emit('start',s);active=s
+            if active!=s:raise ValueError('Technical FT offense mismatch')
+            emit('ft_made' if c==7 else 'ft_miss',s,last=False,retains_ball=True)
+            technical=0
             continue
         if c in (7,8):
             if not remaining or not s:raise ValueError(f"Unpaired FT: row={r}, previous={rows[max(0,i-8):i]}")
@@ -62,7 +79,7 @@ def normalize(rows):
             emit("dreb",s);active=None
         elif c==83:
             emit("period_end");active=None
-    if remaining:raise ValueError('Incomplete FT sequence')
+    if remaining or technical:raise ValueError('Incomplete FT sequence')
     return events
 def audit(rows,official_points):
     result=possessions(normalize(rows))
