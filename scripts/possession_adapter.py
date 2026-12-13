@@ -15,12 +15,12 @@ def normalize(rows):
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
-        if c in (22,23,24,25,94):
+        if c in (22,23,24,25,93,94):
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             if not m:raise ValueError("Unknown foul award")
             n=int(m.group(1))
             if n:
-                if c==94:raise ValueError("Disruptive foul: retained possession and FT attribution require explicit verification")
+                if c in (93,94):raise ValueError(("Flagrant" if c==93 else "Disruptive")+" foul: retained possession and FT attribution require explicit verification")
                 if c!=22 or remaining:raise ValueError("Unsupported foul sequence")
                 remaining=n
             continue
@@ -41,7 +41,11 @@ def normalize(rows):
                 emit("start",s);active=s
             if active!=s:raise ValueError(f"Unexpected offense: active={active}, row={r}, previous={rows[max(0,i-5):i]}")
             if c in (1,3,4):
-                following=rows[i+1:i+2]
+                following=[]
+                for nxt in rows[i+1:]:
+                    if nxt.get('Period')!=r.get('Period') or nxt.get('RestTime')!=r.get('RestTime'):break
+                    if int(nxt['ActionCD1']) in (12,15,84,85,86,87):continue
+                    following=[nxt];break
                 and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
                 emit("made",s,points=3 if c==1 else 2,and_one=and_one)
                 if not and_one:active=None
