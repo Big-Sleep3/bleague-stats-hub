@@ -7,6 +7,7 @@ on:
       - 'scripts/rotation_core.py'
       - 'tests/test_rotation_core.py'
       - 'scripts/lineup_probe.py'
+      - 'scripts/possession_probe.py'
       - 'scripts/lineup_adapter.py'
       - 'scripts/lineup_validate.py'
       - 'tests/test_lineup_core.py'
@@ -33,3 +34,5 @@ jobs:
           python-version: '3.12'
       - run: python scripts/lineup_probe.py
       - run: python scripts/lineup_validate.py
+
+      - run: python scripts/possession_probe.py
