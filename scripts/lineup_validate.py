@@ -59,7 +59,7 @@ def audit(game):
     print(json.dumps({"game_id":game["game_id"],"period_seconds_delta":period_delta,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
     if not any(period_delta.values()) and rot["exact_box_match"]:
-        print(json.dumps({"game_id":game["game_id"],"rotation_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"publishable":False},ensure_ascii=False))
+        print(json.dumps({"game_id":game["game_id"],"rotation_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"intervals":rot["intervals"],"publishable":False},ensure_ascii=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     return {"game_id":game["game_id"],"lineups":{s:len(v) for s,v in result.items()},"candidate_box_match":True,"publishable":False}
 
