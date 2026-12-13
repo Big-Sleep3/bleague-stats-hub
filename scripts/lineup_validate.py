@@ -63,7 +63,17 @@ def audit(game):
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     ordered=sorted(games,key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
-    selected=ordered[:1]+[g for g in ordered if "信州" in (g.get("home_abbr"),g.get("away_abbr"))][:2]
+    selected=[]
+    covered=set()
+    for g in ordered:
+        clubs={g.get("home_abbr"),g.get("away_abbr")}-{None,""}
+        if clubs-covered:
+            selected.append(g)
+            covered.update(clubs)
+    for g in [g for g in ordered if "信州" in (g.get("home_abbr"),g.get("away_abbr"))][:5]:
+        if g not in selected:
+            selected.append(g)
+    print(json.dumps({"audit_games":len(selected),"clubs":sorted(covered),"publishable":False},ensure_ascii=False))
     for g in selected:
         try:
             print(json.dumps(audit(g),ensure_ascii=False))
