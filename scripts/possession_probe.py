@@ -14,6 +14,7 @@ def audit(g):
         if c in codes:
             examples.setdefault(c,[])
             if len(examples[c])<4:examples[c].append({k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayText","Score")})
+    team_events=[{k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","PlayText","PlayerID1")} for r in rows if ("リバウンド" in str(r.get("PlayText","")) and integer(r.get("ActionCD1")) not in (9,10)) or integer(r.get("ActionCD1"))==94]
     ft_awards=Counter()
     for r in rows:
         if integer(r.get("ActionCD1")) in {22,23,24,25}:
@@ -47,7 +48,7 @@ def audit(g):
         candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
-    return {"possession_candidate":candidate,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    return {"possession_candidate":candidate,"team_events":team_events,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     games=json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
     for g in sorted(games,key=lambda x:(x.get("date",""),str(x["game_id"])),reverse=True)[:3]:
