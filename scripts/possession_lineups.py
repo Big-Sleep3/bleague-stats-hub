@@ -18,3 +18,18 @@ def attribute(events, snapshots):
         for side,players in (("home",h),("away",a)):
             totals[side][(players,"off" if side==p["side"] else "def")]+=1
     return totals
+
+def ratings(totals, points):
+    """Points must use the same ending-lineup convention as possessions."""
+    result={}
+    for side in ("home","away"):
+        result[side]={}
+        for players in {key[0] for key in totals[side]}:
+            off=totals[side].get((players,"off"),0)
+            defense=totals[side].get((players,"def"),0)
+            p=points[side].get(players)
+            if p is None:raise ValueError("Missing aligned points")
+            o=100*p["pts"]/off if off else None
+            d=100*p["opp_pts"]/defense if defense else None
+            result[side][players]={"off_poss":off,"def_poss":defense,"off_rtg":o,"def_rtg":d,"net_rtg":o-d if o is not None and d is not None else None}
+    return result
