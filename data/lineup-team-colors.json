@@ -10,6 +10,16 @@
       "background": "#0F0F13",
       "source": "https://www.b-warriors.net/brandsite2026-27/",
       "verified": true
+    },
+    "千葉J": {
+      "primary": null,
+      "colorNames": [
+        "チャレンジング レッド",
+        "ライジング プラチナ",
+        "ビヨンド ブルー"
+      ],
+      "source": "https://chibajets.jp/lp/2021_rebranding/",
+      "verified": false
     }
   }
 }
