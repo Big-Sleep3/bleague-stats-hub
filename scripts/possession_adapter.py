@@ -15,11 +15,12 @@ def normalize(rows):
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
-        if c in (22,23,24,25):
+        if c in (22,23,24,25,94):
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             if not m:raise ValueError("Unknown foul award")
             n=int(m.group(1))
             if n:
+                if c==94:raise ValueError("Disruptive foul: retained possession and FT attribution require explicit verification")
                 if c!=22 or remaining:raise ValueError("Unsupported foul sequence")
                 remaining=n
             continue
