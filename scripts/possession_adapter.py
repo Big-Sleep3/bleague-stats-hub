@@ -13,6 +13,7 @@ def normalize(rows):
         events.append(dict(id=len(events),kind=kind,side=side,**kw))
     remaining=0
     ft_side=None
+    retained=False
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
@@ -21,10 +22,10 @@ def normalize(rows):
             if not m:raise ValueError("Unknown foul award")
             n=int(m.group(1))
             if n:
-                if c in (93,94):raise ValueError(("Flagrant" if c==93 else "Disruptive")+" foul: retained possession and FT attribution require explicit verification")
-                if c!=22 or remaining:raise ValueError("Unsupported foul sequence")
+                if c not in (22,93,94) or remaining:raise ValueError("Unsupported foul sequence")
                 if s not in ('home','away'):raise ValueError('Missing foul side')
                 ft_side='away' if s=='home' else 'home'
+                retained=c in (93,94)
                 remaining=n
             continue
         if c in (7,8):
@@ -34,8 +35,8 @@ def normalize(rows):
                 emit("start",s);active=s
             if active!=s:raise ValueError("FT offense mismatch")
             remaining-=1
-            emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0)
-            if c==7 and not remaining:active=None
+            emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0,retains_ball=retained)
+            if c==7 and not remaining and not retained:active=None
             continue
         if remaining and c in (1,2,3,4,5,6,9,10,18,19,13,17,83):
             raise ValueError("Interrupted FT sequence")
@@ -50,7 +51,7 @@ def normalize(rows):
                     if nxt.get('Period')!=r.get('Period') or nxt.get('RestTime')!=r.get('RestTime'):break
                     if int(nxt['ActionCD1']) in (12,15,84,85,86,87):continue
                     following=[nxt];break
-                and_one=bool(following and int(following[0]["ActionCD1"])==22 and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and int(following[0].get("HomeAway") or 0)==(2 if s=="home" else 1) and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
+                and_one=bool(following and int(following[0]["ActionCD1"]) in (22,93,94) and following[0].get("RestTime")==r.get("RestTime") and following[0].get("Period")==r.get("Period") and int(following[0].get("HomeAway") or 0)==(2 if s=="home" else 1) and re.search(r"フリースローオンファウル1",str(following[0].get("PlayText",""))))
                 emit("made",s,points=3 if c==1 else 2,and_one=and_one)
                 if not and_one:active=None
             elif c in (13,17):
