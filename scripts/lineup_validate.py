@@ -48,6 +48,13 @@ def audit(game):
             diff={p:actual.get(p,0)-expected.get(p,0) for p in set(actual)|set(expected) if actual.get(p,0)!=expected.get(p,0)}
             if diff:
                 period_delta[side][q+1]=diff
+    boundary_candidates=[]
+    for side,quarters in period_delta.items():
+        for q,diff in quarters.items():
+            for e in events:
+                if e["kind"]=="sub" and e["side"]==side and e["period"]==q and set(e["out"]+e["in"])&set(diff):
+                    boundary_candidates.append({"side":side,"period":q,"clock":e["clock"],"out":e["out"],"in":e["in"]})
+    print(json.dumps({"game_id":game["game_id"],"rotation_boundary_candidates":boundary_candidates,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"period_seconds_delta":period_delta,"publishable":False},ensure_ascii=False))
     print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
