@@ -8,6 +8,8 @@ on:
       - 'tests/test_rotation_core.py'
       - 'scripts/lineup_probe.py'
       - 'scripts/possession_probe.py'
+      - 'scripts/possession_core.py'
+      - 'tests/test_possession_core.py'
       - 'scripts/lineup_adapter.py'
       - 'scripts/lineup_validate.py'
       - 'tests/test_lineup_core.py'
@@ -24,6 +26,7 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_lineup_core.py -v
       - run: python -m unittest discover -s tests -p test_rotation_core.py -v
+      - run: python -m unittest discover -s tests -p test_possession_core.py -v
   official-feed-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
