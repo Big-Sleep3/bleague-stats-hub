@@ -35,6 +35,8 @@ jobs:
           done
           if [ "${#args[@]}" -eq 0 ]; then args=(--all); fi
           python scripts/possession_probe.py "${args[@]}" > possession-audit.log
+      - name: Aggregate gated possession samples
+        run: python scripts/lineup_sample_aggregate.py possession-audit.log stable-rating-candidates.json
       - name: Summarize full-season diagnostic coverage
         run: |
           python - <<'PY'
@@ -53,8 +55,8 @@ jobs:
           assert len({str(r['game_id']) for r in games})==len(games)
           counts=Counter()
           ft_failures=Counter()
-          aggregated={}
           gated_games=[]
+          gate_failures=Counter()
           for g in games:
               d=g.get('lineup_diagnostic',{})
               raw=d.get('raw_scoring_attribution',{})
@@ -75,18 +77,12 @@ jobs:
                       counts['gross_redistributed_points']+=sum(v['gross_redistributed_points'].values())
                       counts['net_redistributed_points']+=sum(v['net_redistributed_points'].values())
                       counts['displaced_scoring_events']+=v['displaced_scoring_events']
+              gates=d.get('stable_export_gates',{})
+              gate_failures.update(k for k,v in gates.items() if v is not True)
               export=d.get('stable_export')
-              if export:
-                  assert all(d['stable_export_gates'].values()) and export['publishable'] is False
+              if export and export.get('included',0)>0:
+                  assert all(gates.values()) and export['publishable'] is False
                   gated_games.append(str(g['game_id']))
-                  for s, rows in export['lineups'].items():
-                      club=export['clubs'][s]
-                      for r in rows:
-                          key=(club,tuple(sorted(r['players'])))
-                          bucket=aggregated.setdefault(key,dict(off_poss=0,def_poss=0,pts=0,opp_pts=0,games=set()))
-                          for k in ('off_poss','def_poss','pts','opp_pts'):
-                              bucket[k]+=r[k]
-                          bucket['games'].add(str(g['game_id']))
               sample=d.get('stable_rating_sample')
               if not sample or 'error' in d:
                   continue
@@ -99,20 +95,20 @@ jobs:
                   counts['side_total_poss']+=2*side['total']
                   counts['side_included_poss']+=sum(v['observed'].get('included',0) for v in side['sides'].values())
                   counts['gap_sensitive_included_poss']+=sum(v['gap_sensitive'].get('included',0) for v in side['sides'].values())
-          rows=[]
-          for (club,players),r in sorted(aggregated.items()):
-              o=100*r['pts']/r['off_poss'] if r['off_poss'] else None
-              de=100*r['opp_pts']/r['def_poss'] if r['def_poss'] else None
-              rows.append(dict(r,club=club,players=list(players),games=sorted(r['games']),
-                  off_rtg=o,def_rtg=de,net_rtg=o-de if o is not None and de is not None else None))
-          counts['gated_sample_games']=len(gated_games)
-          counts['gated_sample_clubs']=len({r['club'] for r in rows})
-          counts['gated_sample_lineups']=len(rows)
-          Path('stable-rating-candidates.json').write_text(json.dumps(
-              dict(publishable=False,scope='observed_stable_possessions_only',games=gated_games,lineups=rows),
-              ensure_ascii=False)+'\n')
+          pooled=json.loads(Path('stable-rating-candidates.json').read_text())
+          assert pooled['schema_version']==3 and pooled['publishable'] is False
+          assert pooled['scope']=='observed_stable_possessions_only'
+          assert set(pooled['games'])==set(gated_games)
+          assert pooled['diagnostic_game_records']==len(games)
+          counts['gated_sample_games']=len(pooled['games'])
+          counts['gated_sample_clubs']=len(pooled['clubs'])
+          counts['gated_sample_lineups']=len(pooled['lineups'])
+          counts['gated_sample_onoff_players']=len(pooled['onoff'])
+          for size in (2,3,4):
+              counts[f'gated_sample_groups_{size}']=sum(r['size']==size for r in pooled['groups'])
           report={**summary,'diagnostic_game_records':len(games),'coverage_counts':dict(counts),
-                  'technical_failure_game_award_inventory':dict(ft_failures),'publishable':False}
+                  'technical_failure_game_award_inventory':dict(ft_failures),
+                  'stable_export_gate_failures':dict(gate_failures),'publishable':False}
           Path('possession-audit-summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps(report,ensure_ascii=False))
           PY
