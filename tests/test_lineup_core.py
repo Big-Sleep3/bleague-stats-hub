@@ -38,5 +38,30 @@ class LineupTests(unittest.TestCase):
         result=reconstruct(self.starters,events,[600]*4+[300],minutes,{"home":0,"away":0})
         self.assertEqual(result["home"][0]["seconds"],2700)
 
+    def test_same_clock_return(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        from lineup_adapter import normalize
+        def r(n,c,pid,side=1,clock="10:00"):
+            return dict(No=n,ActionCD1=c,PlayerID1=pid,HomeAway=side,Period=1,RestTime=clock)
+        raw=[r(i,86,str(i)) for i in range(1,6)]+[r(i,86,str(i),2) for i in range(11,16)]
+        swap=[r(21,87,"1",clock="00:28"),r(22,87,"2",clock="00:28"),
+              r(23,86,"6",clock="00:28"),r(24,86,"7",clock="00:28"),
+              r(25,87,"3",clock="00:28"),r(26,86,"1",clock="00:28")]
+        _,events=normalize({"PlayByPlays":raw+swap})
+        self.assertEqual(len(events),1)
+        self.assertEqual(events[0]["out"],["2","3"])
+        self.assertEqual(events[0]["in"],["6","7"])
+        _,events=normalize({"PlayByPlays":raw+[r(21,87,"1",clock="00:20"),r(22,86,"6",clock="00:20"),
+                                               r(23,87,"6",clock="00:20"),r(24,86,"1",clock="00:20")]})
+        self.assertEqual(events,[])
+        _,events=normalize({"PlayByPlays":raw+[r(21,87,"1",clock="00:20"),r(22,86,"6",clock="00:20"),
+                                               r(23,7,"6",clock="00:20"),r(24,87,"6",clock="00:20"),r(25,86,"1",clock="00:20")]})
+        self.assertEqual([e["kind"] for e in events],["sub","score","sub"])
+        self.assertEqual(events[1]["player"],"6")
+        with self.assertRaises(ValueError):
+            normalize({"PlayByPlays":raw+[r(21,86,"1",clock="00:20"),r(22,87,"1",clock="00:20")]})
+
 if __name__ == "__main__":
     unittest.main()

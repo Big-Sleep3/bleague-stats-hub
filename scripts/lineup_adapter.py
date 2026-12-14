@@ -53,10 +53,30 @@ def normalize(raw):
                 active[s]=set(inc)
                 starters[s]=sorted(inc)
                 continue
-            if len(inc)!=len(out) or not set(out)<=active[s] or set(inc)&active[s]:
-                raise ValueError(f"Unpaired substitution at {p}/{t}/{n}; side={s}; active={sorted(active[s])}; in={inc}; out={out}; raw={[(e.get('No'),e.get('ActionCD1'),e.get('PlayerID1'),e.get('PlayText')) for e in subs]}")
-            active[s]=(active[s]-set(out))|set(inc)
-            output.append(dict(period=p,clock=t,kind="sub",side=s,out=out,**{"in":inc}))
+            # Validate ordered same-clock substitutions before collapsing
+            # zero-duration reversals; scoring events already split batches.
+            failure=f"Unpaired substitution at {p}/{t}/{n}; side={s}; active={sorted(active[s])}; in={inc}; out={out}"
+            if len(inc)!=len(out):
+                raise ValueError(failure)
+            previous=set(active[s])
+            current=set(previous)
+            for e in subs:
+                if team_side(e)!=s:
+                    continue
+                pid=str(e["PlayerID1"])
+                if integer(e["ActionCD1"])==87:
+                    if pid not in current:raise ValueError(failure)
+                    current.remove(pid)
+                else:
+                    if pid in current:raise ValueError(failure)
+                    current.add(pid)
+            if len(current)!=5:
+                raise ValueError(failure)
+            active[s]=current
+            net_out=sorted(previous-current)
+            net_in=sorted(current-previous)
+            if net_out:
+                output.append(dict(period=p,clock=t,kind="sub",side=s,out=net_out,**{"in":net_in}))
         for e in scoring:
             s=team_side(e)
             player=str(e.get("PlayerID1"))
