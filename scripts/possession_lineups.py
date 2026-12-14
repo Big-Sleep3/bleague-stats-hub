@@ -4,7 +4,10 @@ This is an end-of-possession convention, not fractional possession allocation.
 Reject missing or ambiguous snapshots rather than guessing substitutions.
 """
 from collections import Counter
-from scripts.possession_core import possessions
+if __package__:
+    from .possession_core import possessions
+else:
+    from possession_core import possessions
 
 def attribute(events, snapshots):
     totals={"home":Counter(),"away":Counter()}
