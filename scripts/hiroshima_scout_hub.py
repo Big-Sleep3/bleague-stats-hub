@@ -5,69 +5,73 @@ import json
 import re
 from pathlib import Path
 from lineup_clean_periods import group_rows,onoff_rows,SCOPE
-from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE
+from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE,SCOPE as STRICT_SCOPE
 
 CLUB="広島"
 
-def partial_dataset(game):
+def partial_dataset(game, club=CLUB):
     gid=str(game["game_id"])
-    side=next(s for s in ("home","away") if game["clubs"][s]==CLUB)
+    side=next(s for s in ("home","away") if game["clubs"][s]==club)
     rows=group_rows(game["lineups"][side])
     lineups=[]; groups=[]
     for row in rows:
-        r=dict(row,club=CLUB,games=[gid],size=len(row["players"]))
+        r=dict(row,club=club,games=[gid],size=len(row["players"]))
         (lineups if r["size"]==5 else groups).append(r)
     onoff=[]
     for row in onoff_rows(game["lineups"][side]):
         a,b=row["on"]["net_rtg"],row["off"]["net_rtg"]
-        onoff.append(dict(row,club=CLUB,games=[gid],net_rtg_diff=a-b if a is not None and b is not None else None))
+        onoff.append(dict(row,club=club,games=[gid],net_rtg_diff=a-b if a is not None and b is not None else None))
     return dict(schema_version=3,publishable=False,scope=SCOPE,games=[gid],
-        clubs={CLUB:dict(games=[gid],included=game["included"],total=game["total"])},
+        clubs={club:dict(games=[gid],included=game["included"],total=game["total"])},
         lineups=lineups,groups=groups,onoff=onoff,onoff_scope="player_present_in_included_sample_games")
 
-def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status):
+def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status, *, club=CLUB, filename="hiroshima-scout-hub.html", strict=None, pace=None):
     entries=[]
     seen=set()
-    for ref,ja,en,scope in zip(refs,("基本参考値","BOX時間不整合","PBP順序補正"),("Near-clock reference","Unbalanced BOX","Repaired chronology"),(REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE),strict=True):
+    tiers=list(zip(refs,("基本参考値","BOX時間不整合","PBP順序補正"),("Near-clock reference","Unbalanced BOX","Repaired chronology"),(REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE),strict=True))
+    if strict is not None:tiers.insert(0,(strict,"厳密照合・安定POSS","Exact-clock stable sample",STRICT_SCOPE))
+    for ref,ja,en,scope in tiers:
         if ref["publishable"] is not False or ref["scope"]!=scope:raise ValueError("Unexpected reference scope")
-        if CLUB not in ref["clubs"]:continue
-        club=ref["clubs"][CLUB]
-        ids=set(club["games"])
+        if club not in ref["clubs"]:continue
+        club_info=ref["clubs"][club]
+        ids=set(club_info["games"])
         if seen&ids:raise ValueError("Overlapping scopes")
         seen.update(ids)
-        d=dict(ref,clubs={CLUB:club},games=club["games"])
-        for key in ("lineups","groups","onoff"):d[key]=[r for r in ref[key] if r["club"]==CLUB]
+        d=dict(ref,clubs={club:club_info},games=club_info["games"])
+        for key in ("lineups","groups","onoff"):d[key]=[r for r in ref[key] if r["club"]==club]
         entries.append(dict(ja=ja,en=en,data=d))
     dates={str(g["game_id"]):g for g in status}
     for g in partial:
-        if not g.get("accepted"):continue
+        if not g.get("accepted") or club not in g["clubs"].values():continue
         gid=str(g["game_id"])
         if gid in seen:raise ValueError("Overlapping partial scope")
         seen.add(gid)
-        other=next(v for v in g["clubs"].values() if v!=CLUB)
+        other=next(v for v in g["clubs"].values() if v!=club)
         accepted=" / ".join("Q"+str(q["period"]) for q in g["accepted"])
         excluded=" / ".join("Q"+str(q["period"]) for q in g["excluded"])
-        entries.append(dict(ja=f'{dates[gid]["date"]} {other}（一部Q）',en=f'{dates[gid]["date"]} {other} (partial)',data=partial_dataset(g),
+        entries.append(dict(ja=f'{dates[gid]["date"]} {other}（一部Q）',en=f'{dates[gid]["date"]} {other} (partial)',data=partial_dataset(g,club),
                             accepted=accepted,excluded=excluded))
     if not entries:raise ValueError("No eligible scouting datasets")
     rotations=[]
     for g in clock+unbalanced_clock:
-        gid=str(g["game_id"]); side=next(s for s in ("home","away") if g["clubs"][s]==CLUB)
-        rotations.append(dict(id=gid,date=dates[gid]["date"],opponent=dates[gid]["opponent"],
+        if club not in g["clubs"].values():continue
+        gid=str(g["game_id"]); side=next(s for s in ("home","away") if g["clubs"][s]==club)
+        rotations.append(dict(id=gid,date=dates[gid]["date"],opponent=g["clubs"]["away" if side=="home" else "home"],
             scope=g.get("scope") or "near_clock_reference_only",rows=g["lineups"][side]))
     rotations.sort(key=lambda g:(g["date"],g["id"]),reverse=True)
     if len({g["id"] for g in rotations})!=len(rotations):raise ValueError("Duplicate rotation game")
     ids={p for e in entries for r in e["data"]["lineups"] for p in r["players"]}
     ids.update(str(p) for g in rotations for r in g["rows"] for p in r["players"])
     players=[p for p in stats["players"] if (m:=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url",""))) and m[1] in ids]
-    payload=json.dumps(dict(entries=entries,rotations=rotations,attempted=len(status),covered=len(seen),
+    pace_rows=[r for r in (pace or {}).get("rows",[]) if r["club"]==club]
+    payload=json.dumps(dict(club=club,entries=entries,rotations=rotations,pace=pace_rows,attempted=len(status),covered=len(seen),
         names=dict(season=stats["season"],league=stats["league"],players=players)),ensure_ascii=False).replace("<","\\u003c")
     def replace(a,b):
         nonlocal viewer
         if viewer.count(a)!=1:raise ValueError("Unexpected viewer anchor "+a[:60])
         viewer=viewer.replace(a,b)
-    replace('<title>LINEUP · Diagnostic Viewer</title>','<title>HIROSHIMA · LINEUP SCOUT</title>')
-    replace('<h1>LINEUP ANALYTICS</h1>','<h1>HIROSHIMA · LINEUP SCOUT</h1>')
+    replace('<title>LINEUP · Diagnostic Viewer</title>','<title>LINEUP SCOUT</title>')
+    replace('<h1>LINEUP ANALYTICS</h1>','<h1 id="hubTitle">LINEUP SCOUT</h1>')
     replace('<a id="back" href="../lineup-preview.html">ラインナップに戻る</a>','<span id="back" hidden></span>')
     replace('<section><label><span id="fileLabel">','<section id="manual" hidden><label><span id="fileLabel">')
     replace('<section><label><span id="clubLabel">','''<section><label><span id="tierLabel"></span> <select id="tier"></select></label><p id="overview"></p><p id="periodInfo"></p></section>
@@ -81,7 +85,8 @@ def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status
     replace('\nrender();\n</script>',r'''
 const hub=JSON.parse($("hub-data").textContent);
 names=parseNames(hub.names);
-$("club").add(new Option("広島","広島"));$("club").value="広島";
+$("hubTitle").textContent=hub.club+" · LINEUP SCOUT";
+$("club").add(new Option(hub.club,hub.club));$("club").value=hub.club;
 $("min").value="20";
 function tierOptions(){
  const current=$("tier").value;
@@ -121,13 +126,13 @@ $("rotationGame").onchange=rotationRender;
 $("rotationCsv").onclick=()=>{
  const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const url=URL.createObjectURL(new Blob(["\uFEFF",rotationRows.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download="hiroshima-rotation-"+$("rotationGame").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement("a");a.href=url;a.download="lineup-rotation-"+$("rotationGame").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $("tier").onchange=selectTier;
 $("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender()};
 tierOptions();selectTier();rotationRender();
 </script>''')
-    (out/"hiroshima-scout-hub.html").write_text(viewer,encoding="utf-8")
+    (out/filename).write_text(viewer,encoding="utf-8")
 
 if __name__=="__main__":
     import argparse
