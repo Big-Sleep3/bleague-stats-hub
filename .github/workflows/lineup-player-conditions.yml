@@ -43,7 +43,7 @@ jobs:
           python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49355030689
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - name: Browser verification before publishing
+      - name: Browser verification of single and multiple player conditions before publishing
         run: |
           python -m http.server 8765 >/tmp/conditions-server.log 2>&1 &
           node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
