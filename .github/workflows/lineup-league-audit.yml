@@ -10,6 +10,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/lineup-league-audit.yml'
+      - 'scripts/lineup_league_audit.py'
+      - 'scripts/lineup_clean_periods.py'
 permissions:
   contents: read
 concurrency:
