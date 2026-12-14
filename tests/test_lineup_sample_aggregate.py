@@ -176,3 +176,45 @@ class AggregateTests(unittest.TestCase):
             with self.assertRaises(ValueError):clean_period_reference(game,raw,bad)
         finally:
             sys.path.pop(0)
+
+    def test_clean_period_reference_preserves_interleaved_overtime_evidence(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        try:
+            from lineup_clean_periods import clean_period_reference,FIELDS
+            sides={"home":["11","12","13","14","15"],"away":["21","22","23","24","25"]}
+            raw={"PlayByPlays":[],"HomeBoxscores":[],"AwayBoxscores":[]}
+            buckets={p:[] for p in range(1,6)}
+            def row(p,c,side=None,pid=None,clock="0:00"):
+                return dict(Period=p,ActionCD1=c,HomeAway={"home":1,"away":2}.get(side),
+                            PlayerID1=pid,RestTime=clock,PlayText="")
+            for side in sides:
+                for pid in sides[side]:buckets[1].append(row(1,86,side,pid,"10:00"))
+            for p in range(1,6):
+                buckets[p].extend([row(p,3,"home","11","4:30" if p==5 else "9:00"),
+                                   row(p,3,"away","21","4:00" if p==5 else "8:00"),row(p,83)])
+                for side in sides:
+                    box=raw[side.title()+"Boxscores"]
+                    totals=dict.fromkeys(FIELDS,0)
+                    totals.update(PT2M=1,PT2A=1,Point=2)
+                    box.append(dict(totals,Category=3,PeriodCategory=p))
+                    for pid in sides[side]:box.append(dict(Category=1,PeriodCategory=p,PlayerID=pid,TO=0))
+                    box.append(dict(Category=2,PeriodCategory=p,PlayerID="",TO=0))
+            raw["PlayByPlays"]=buckets[1][:-1]+buckets[5][:1]+buckets[1][-1:]+buckets[2]+buckets[3]+buckets[4]+buckets[5][1:]
+            for i,r in enumerate(raw["PlayByPlays"]):r["No"]=(i+1)*1000
+            original=deepcopy(raw)
+            game=dict(game_id="2",home_abbr="広島",away_abbr="相手",
+                      home={"box":{"PTS":10}},away={"box":{"PTS":10}})
+            ref=dict(game_id="2",publishable=False,clock_basis="unmodified_official_pbp_integer_clock",
+                     clubs={"home":"広島","away":"相手"},lineups={s:[dict(players=ids,pts=10,opp_pts=10)] for s,ids in sides.items()})
+            d=clean_period_reference(game,raw,ref)
+            self.assertEqual(raw,original)
+            self.assertEqual([q["period"] for q in d["accepted"]],[1,2,3,4,5])
+            self.assertEqual(d["included"],10)
+            self.assertEqual(d["period_order_repairs"][0]["reason"],"interleaved_regulation_and_overtime_periods")
+            bad=deepcopy(raw)
+            next(r for r in bad["PlayByPlays"] if r["Period"]==5 and r["HomeAway"]==2)["RestTime"]="4:59"
+            with self.assertRaises(ValueError):clean_period_reference(game,bad,ref)
+        finally:
+            sys.path.pop(0)
