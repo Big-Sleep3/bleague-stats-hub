@@ -665,6 +665,37 @@ def repair_linked_late_oreb(rows):
         result[i],result[i+1]=reb,made
     return result,changes
 
+
+def repair_interleaved_periods(rows):
+    """Diagnostic only: separate interleaved regulation/OT PBP periods.
+    Retain original order within each period, every clock and event identity.
+    Require a complete set of explicit period-end markers and descending clocks.
+    """
+    periods=[integer(r.get("Period")) for r in rows]
+    clocks=[clock_seconds(r.get("RestTime")) for r in rows]
+    if not periods or any(p is None or p<1 or p>14 for p in periods) or any(t is None for t in clocks):
+        return list(rows),[]
+    if max(periods)<=4 or set(periods)!=set(range(1,max(periods)+1)):
+        return list(rows),[]
+    if periods==sorted(periods):
+        return list(rows),[]
+    regulation=[p for p in periods if p<=4]
+    overtime=[p for p in periods if p>4]
+    if regulation!=sorted(regulation) or overtime!=sorted(overtime):
+        return list(rows),[]
+    for p in sorted(set(periods)):
+        idx=[i for i,q in enumerate(periods) if p==q]
+        ts=[clocks[i] for i in idx]
+        if ts!=sorted(ts,reverse=True) or max(ts)>(600 if p<=4 else 300):
+            return list(rows),[]
+        ends=[i for i in idx if integer(rows[i].get("ActionCD1"))==83]
+        if len(ends)!=1 or clocks[ends[0]]!=0:
+            return list(rows),[]
+    order=sorted(range(len(rows)),key=lambda i:periods[i])
+    return [rows[i] for i in order],[dict(reason="interleaved_regulation_and_overtime_periods",
+        moved_rows=sum(i!=j for i,j in enumerate(order)),periods=sorted(set(periods)),
+        source_indices=order)]
+
 def _check_delayed_rebound_repair():
     def row(code,side,no,clock="0:07",player=None,desc=""):
         return dict(ActionCD1=code,HomeAway=side,No=no,Period=2,RestTime=clock,PlayerID1=player,PlayText=desc)
@@ -696,7 +727,19 @@ def _check_delayed_rebound_repair():
     assert audit(ordered,{"home":2,"away":0})["possessions"]=={"home":1,"away":0}
     for bad in (dict(late[2],No=386003),dict(late[2],PlayerID1="other"),dict(late[2],RestTime="0:01")):
         assert repair_linked_late_oreb(late[:2]+[bad]+late[3:])[1]==[]
-    print("Delayed rebound and standalone technical FT regression tests passed")
+    # Interleave an explicit Q5 event into Q1, preserving each period's order.
+    regulation=[]
+    for p in range(1,5):
+        regulation.extend([dict(row(3,1,p*100,"3:00"),Period=p),
+                           dict(row(83,0,p*100+1,"0:00"),Period=p)])
+    ot=[dict(row(3,2,501,"3:55"),Period=5),dict(row(83,0,502,"0:00"),Period=5)]
+    mixed=regulation[:1]+ot[:1]+regulation[1:]+ot[1:]
+    recovered,changes=repair_interleaved_periods(mixed)
+    assert recovered==regulation+ot and len(changes)==1
+    assert audit(recovered,{"home":8,"away":2})["possessions"]=={"home":4,"away":1}
+    assert repair_interleaved_periods(mixed[:-1])[1]==[]
+    assert repair_interleaved_periods(regulation+ot)[1]==[]
+    print("Delayed rebound, period interleaving and standalone technical FT regression tests passed")
 
 def audit(g, *, raw=None, verified_games=None, clock_reference=None):
     if raw is None:raw=fetch_v2(g["game_id"])
@@ -755,6 +798,8 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
                 candidate_rows,repairs=repair_delayed_rebound(rows)
             elif str(original_error)=="Offense mismatch":
                 candidate_rows,repairs=repair_linked_late_oreb(rows)
+            elif str(original_error).startswith("Unexpected offense:"):
+                candidate_rows,repairs=repair_interleaved_periods(rows)
             else:raise
             if not repairs:raise
             candidate=audit_possessions(candidate_rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
