@@ -218,3 +218,31 @@ class AggregateTests(unittest.TestCase):
             with self.assertRaises(ValueError):clean_period_reference(game,bad,ref)
         finally:
             sys.path.pop(0)
+
+    def test_pace_end_attribution_and_exact_exposure(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        try:
+            from lineup_pace_reference import pace_reference,aggregate_pace
+            h=list("abcde"); a=list("fghij"); h2=list("abcdf")
+            h2[-1]="k"
+            events=[dict(id=0,kind="start",side="home"),dict(id=1,kind="made",side="home",points=2),
+                    dict(id=2,kind="start",side="away"),dict(id=3,kind="turnover",side="away")]
+            snap={1:{"home":h,"away":a},3:{"home":h2,"away":a}}
+            v=dict(game_id="1",clubs={"home":"信州","away":"広島"},exact_box_match=True,
+                   exact_period_match=True,lengths=[600],lineups={"home":[dict(players=h,seconds=300),dict(players=h2,seconds=300)],
+                   "away":[dict(players=a,seconds=600)]})
+            d=pace_reference(events,snap,v,{"home":1,"away":1})
+            self.assertEqual(d["lineups"]["away"][0]["pace_per40"],4)
+            self.assertEqual(sum(r["seconds"] for r in d["lineups"]["home"]),600)
+            pooled=aggregate_pace([d])
+            pair=next(r for r in pooled["rows"] if r["club"]=="信州" and r["players"]==["a","b"])
+            self.assertEqual(pair["pace_per40"],4)
+            bad=deepcopy(v);bad["exact_period_match"]=False
+            with self.assertRaises(ValueError):pace_reference(events,snap,bad,{"home":1,"away":1})
+            bad=deepcopy(v);bad["lineups"]["home"][0]["seconds"]=0;bad["lineups"]["home"][1]["seconds"]=600
+            with self.assertRaises(ValueError):pace_reference(events,snap,bad,{"home":1,"away":1})
+            with self.assertRaises(ValueError):aggregate_pace([d,d])
+        finally:
+            sys.path.pop(0)
