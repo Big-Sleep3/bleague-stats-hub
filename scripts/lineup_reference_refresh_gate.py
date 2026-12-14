@@ -1,21 +1,33 @@
 """Run a new league audit only for changed official game IDs or BOX records.
 
-The initial snapshot predates the digest. Do not re-fetch the same 279
-games just to establish it. The next changed game set establishes a digest.
+The initial snapshot uses the exact audited Git revision as its baseline.
+A same-game BOX correction must trigger a refresh, even before the first
+scheduled snapshot writes a digest.
 """
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
-def official_games(root):
-    rows=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
+def inventory(data):
+    rows=list(data["games"].values())
     ids={str(g["game_id"]) for g in rows}
     if not rows or len(ids)!=len(rows):raise ValueError("Invalid official game inventory")
     canonical=[{k:g[k] for k in ("game_id","date","home_abbr","away_abbr","home","away")} for g in rows]
     canonical.sort(key=lambda g:str(g["game_id"]))
     digest=hashlib.sha256(json.dumps(canonical,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
     return ids,digest
+
+def official_games(root):
+    return inventory(json.loads((root/"data/defense-games.json").read_text()))
+
+def initial_snapshot_baseline(root):
+    # 49355327065 merges 49351539347 (audited at this exact revision)
+    # with the independently verified prefix for game 506412.
+    revision="00d8da88311fd3377eec72dada0ab7d3907d2b24"
+    raw=subprocess.check_output(["git","show",revision+":data/defense-games.json"],cwd=root,text=True)
+    return inventory(json.loads(raw))
 
 def published_games(root):
     directory=root/"lineup-reference"
@@ -44,7 +56,13 @@ def needs_refresh(root):
     published,previous=published_games(root)
     if not published<=official:
         raise ValueError("Official game inventory lost previously audited games; keep prior snapshot")
-    return official!=published or (previous is not None and previous!=digest),digest
+    if previous is None:
+        manifest=json.loads((root/"lineup-reference/manifest.json").read_text())
+        if manifest.get("source_run")!="49355327065":
+            raise ValueError("No known baseline for undigested snapshot")
+        baseline_ids,previous=initial_snapshot_baseline(root)
+        if baseline_ids!=published:raise ValueError("Initial snapshot does not match audited inventory")
+    return official!=published or previous!=digest,digest
 
 if __name__=="__main__":
     import os
