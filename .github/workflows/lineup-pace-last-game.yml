@@ -37,6 +37,14 @@ jobs:
           Path('last-pace-raw.json').write_text(json.dumps(raw,ensure_ascii=False))
           Path('last-pace-verified.json').write_text(json.dumps(verified,ensure_ascii=False))
           Path('last-pace-diagnostic.json').write_text(json.dumps(d,ensure_ascii=False))
+          from lineup_zero_tov_reference import audit as audit_zero_tov
+          from possession_adapter import audit as audit_possessions
+          expected=audit_possessions(raw["PlayByPlays"],{s:g[s]["box"]["PTS"] for s in ("home","away")})["possessions"]
+          ref=audit_zero_tov(raw,verified[0],expected)
+          assert ref["publishable"] is False and ref["zero_clock_endings"]==1
+          assert sum(r["zero_clock_tov_endings"] for rows in ref["lineups"].values() for r in rows)==1
+          Path('last-pace-tov-reference.json').write_text(json.dumps(ref,ensure_ascii=False))
+          print(json.dumps(dict(game_id=ref["game_id"],scope=ref["scope"],zero_clock_endings=1,publishable=False),ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
         with:
