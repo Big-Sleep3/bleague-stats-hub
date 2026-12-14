@@ -14,6 +14,12 @@ def possessions(events):
     for e in events:
         k=e["kind"]
         s=e.get("side")
+        if k=="deadball_technical_miss":
+            # A missed technical FT without a change in the other team's
+            # inbound entitlement is not a possession and is not a rebound.
+            if side is not None or s not in ("home","away") or e.get("technical_ft") is not True:
+                raise ValueError("Invalid deadball technical miss")
+            continue
         if k=="start":
             if side is not None or s not in ("home","away"):raise ValueError("Invalid start")
             side=s
