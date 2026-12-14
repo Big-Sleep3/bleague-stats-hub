@@ -1,0 +1,48 @@
+name: PACE zero-clock evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-pace-zero-clock.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_lineup_sample_aggregate.py' -v
+      - name: Collect rejected exact-clock PACE cases
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from pathlib import Path
+          from tts_probe import fetch_v2
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          ids=set(["506640","506639","506628","506618","506606","506602","506593","506590","506568","506526","506524","506521","506502","506472","506399"])
+          games=json.loads(Path('data/defense-games.json').read_text())['games'].values()
+          result=[]
+          for g in games:
+              if str(g['game_id']) not in ids:continue
+              raw=fetch_v2(g['game_id']);verified=[]
+              with redirect_stdout(StringIO()):
+                  rotation_audit(g,verified,raw=raw)
+                  d=possession_audit(g,raw=raw,verified_games=verified)['lineup_diagnostic']
+              evidence=d.get('pace_zero_clock_diagnostic')
+              assert evidence is not None,(g['game_id'],d.get('pace_reference_error'),d.get('pace_zero_clock_error'))
+              result.append(evidence)
+              print(json.dumps(dict(game_id=g['game_id'],clubs=evidence['clubs'],total=evidence['total'],sides={s:{k:v for k,v in x.items() if k!='unallocated_endings'} for s,x in evidence['sides'].items()}),ensure_ascii=False))
+          assert len(result)==len(ids)
+          Path('pace-zero-clock-evidence.json').write_text(json.dumps(result,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pace-zero-clock-evidence
+          path: pace-zero-clock-evidence.json
