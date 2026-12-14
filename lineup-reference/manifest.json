@@ -1,7 +1,7 @@
 {
   "reference_only": true,
   "source_run": "49355030689",
-  "generated_at": "2026-12-14T18:53:18.304397+00:00",
+  "generated_at": "2026-12-14T18:59:06.379575+00:00",
   "games": 279,
   "official_game_digest": "b64a6542492e79d7fe67acc43b1fcaf39aed7215d9df35df06fa5067b699a9cb",
   "clubs": {
@@ -11,7 +11,8 @@
       "rotation_games": 22,
       "pace_games": 1,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "仙台": {
       "file": "club-02.html",
@@ -19,7 +20,8 @@
       "rotation_games": 21,
       "pace_games": 3,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "秋田": {
       "file": "club-03.html",
@@ -27,7 +29,8 @@
       "rotation_games": 22,
       "pace_games": 0,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "茨城": {
       "file": "club-04.html",
@@ -35,7 +38,8 @@
       "rotation_games": 22,
       "pace_games": 0,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "宇都宮": {
       "file": "club-05.html",
@@ -43,7 +47,8 @@
       "rotation_games": 20,
       "pace_games": 1,
       "pace_ft_games": 3,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "群馬": {
       "file": "club-06.html",
@@ -51,7 +56,8 @@
       "rotation_games": 21,
       "pace_games": 0,
       "pace_ft_games": 2,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "A千葉": {
       "file": "club-07.html",
@@ -59,7 +65,8 @@
       "rotation_games": 23,
       "pace_games": 0,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "千葉J": {
       "file": "club-08.html",
@@ -67,7 +74,8 @@
       "rotation_games": 24,
       "pace_games": 1,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "A東京": {
       "file": "club-09.html",
@@ -75,7 +83,8 @@
       "rotation_games": 24,
       "pace_games": 0,
       "pace_ft_games": 3,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "東京SR": {
       "file": "club-10.html",
@@ -83,7 +92,8 @@
       "rotation_games": 22,
       "pace_games": 4,
       "pace_ft_games": 4,
-      "pace_tov_games": 1
+      "pace_tov_games": 1,
+      "pace_near_games": 0
     },
     "川崎": {
       "file": "club-11.html",
@@ -91,7 +101,8 @@
       "rotation_games": 22,
       "pace_games": 0,
       "pace_ft_games": 2,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "横浜BC": {
       "file": "club-12.html",
@@ -99,7 +110,8 @@
       "rotation_games": 23,
       "pace_games": 0,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "富山": {
       "file": "club-13.html",
@@ -107,7 +119,8 @@
       "rotation_games": 21,
       "pace_games": 0,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "信州": {
       "file": "club-14.html",
@@ -115,7 +128,8 @@
       "rotation_games": 22,
       "pace_games": 1,
       "pace_ft_games": 2,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "三遠": {
       "file": "club-15.html",
@@ -123,7 +137,8 @@
       "rotation_games": 18,
       "pace_games": 0,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "三河": {
       "file": "club-16.html",
@@ -131,7 +146,8 @@
       "rotation_games": 19,
       "pace_games": 1,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "名古屋D": {
       "file": "club-17.html",
@@ -139,7 +155,8 @@
       "rotation_games": 19,
       "pace_games": 1,
       "pace_ft_games": 3,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "滋賀": {
       "file": "club-18.html",
@@ -147,7 +164,8 @@
       "rotation_games": 20,
       "pace_games": 0,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "京都": {
       "file": "club-19.html",
@@ -155,7 +173,8 @@
       "rotation_games": 21,
       "pace_games": 0,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     },
     "大阪": {
       "file": "club-20.html",
@@ -163,7 +182,8 @@
       "rotation_games": 21,
       "pace_games": 0,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "神戸": {
       "file": "club-21.html",
@@ -171,7 +191,8 @@
       "rotation_games": 22,
       "pace_games": 1,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "島根": {
       "file": "club-22.html",
@@ -179,7 +200,8 @@
       "rotation_games": 21,
       "pace_games": 2,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "広島": {
       "file": "club-23.html",
@@ -187,7 +209,8 @@
       "rotation_games": 22,
       "pace_games": 0,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 11
     },
     "佐賀": {
       "file": "club-24.html",
@@ -195,7 +218,8 @@
       "rotation_games": 21,
       "pace_games": 1,
       "pace_ft_games": 1,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 1
     },
     "長崎": {
       "file": "club-25.html",
@@ -203,7 +227,8 @@
       "rotation_games": 23,
       "pace_games": 4,
       "pace_ft_games": 0,
-      "pace_tov_games": 1
+      "pace_tov_games": 1,
+      "pace_near_games": 0
     },
     "琉球": {
       "file": "club-26.html",
@@ -211,7 +236,8 @@
       "rotation_games": 20,
       "pace_games": 1,
       "pace_ft_games": 0,
-      "pace_tov_games": 0
+      "pace_tov_games": 0,
+      "pace_near_games": 0
     }
   }
 }
