@@ -977,6 +977,14 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                 lineup_diagnostic["stable_export"]={"publishable":False,"scope":sample["scope"],
                     "clubs":{s:g[s+"_abbr"] for s in ("home","away")},
                     "lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+            # Separate full-exposure PACE, only for strictly reconciled games.
+            # A failure here must not invalidate the stable-sample RTG export.
+            if all(gates.values()):
+                try:
+                    from lineup_pace_reference import pace_reference
+                    lineup_diagnostic["pace_reference"]=pace_reference(events,snap,match,candidate["possessions"])
+                except (ValueError,KeyError,TypeError) as exc:
+                    lineup_diagnostic["pace_reference_error"]=str(exc)
             # Separate reference only: clock discrepancies are retained, not corrected.
             # Both scoring adapters must match the unmodified clock reconstruction.
             if clock_reference is not None:
