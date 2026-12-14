@@ -1077,6 +1077,11 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                 if all(ug.values()):
                     lineup_diagnostic["unbalanced_export"]={"publishable":False,"scope":UNBALANCED_SCOPE,
                         "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+                    from lineup_pace_near_clock import unbalanced_pace
+                    try:
+                        lineup_diagnostic["pace_low_reference"]=unbalanced_pace(events,snap,ref,candidate["possessions"],ug)
+                    except (ValueError,KeyError,TypeError) as low_err:
+                        lineup_diagnostic["pace_low_error"]=str(low_err)
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
