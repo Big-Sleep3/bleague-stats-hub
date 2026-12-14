@@ -57,6 +57,13 @@ try{
    assert.ok((await page.locator('#paceTable thead').textContent()).includes('ZERO-SEC FT'));
    await page.locator('#paceScope').selectOption('strict');
   }
+  if(d.pace_tov){
+   await page.locator('#paceScope').selectOption('tov');
+   const tov=d.pace_tov.filter(r=>r.size===5&&matches(r));
+   assert.equal(await page.locator('#paceTable tbody tr').count(),tov.length,club+' TOV pace conditions');
+   assert.ok((await page.locator('#paceTable thead').textContent()).includes('ZERO-SEC TOV'));
+   await page.locator('#paceScope').selectOption('strict');
+  }
   await page.locator('#excludePlayer').selectOption(on);
   assert.equal(await page.locator('#table tbody tr').count(),0);
   await page.locator('#clearConditions').click();
