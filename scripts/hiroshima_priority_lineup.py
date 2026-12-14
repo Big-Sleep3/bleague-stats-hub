@@ -13,6 +13,62 @@ from lineup_validate import audit as rotation_audit
 from possession_probe import audit as possession_audit
 from lineup_sample_aggregate import aggregate
 
+
+def write_scout_bundle(out, reference, stats, viewer):
+    """Generate offline Hiroshima-only diagnostic exports; never publish."""
+    import re
+    club="広島"
+    scope="near_clock_observed_stable_possessions_reference_only"
+    if reference.get("publishable") is not False or reference.get("scope") != scope:
+        raise ValueError("Unexpected reference scope")
+    if club not in reference["clubs"]:
+        return
+    selected=dict(reference,clubs={club:reference["clubs"][club]},games=reference["clubs"][club]["games"])
+    for key in ("lineups","groups","onoff"):
+        selected[key]=[r for r in reference[key] if r["club"]==club]
+    ids={p for r in selected["lineups"] for p in r["players"]}
+    players=[p for p in stats["players"] if
+             (m:=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url",""))) and m[1] in ids]
+    names=dict(season=stats["season"],league=stats["league"],players=players)
+    payload=json.dumps(dict(data=selected,names=names),ensure_ascii=False).replace("<","\\u003c")
+    marker='<script>\n"use strict";'
+    end="\nrender();\n</script>"
+    if viewer.count(marker)!=1 or viewer.count(end)!=1:
+        raise ValueError("Unexpected viewer template")
+    viewer=viewer.replace(marker,'<script type="application/json" id="scout-data">'+payload+'</script>\n'+marker)
+    viewer=viewer.replace(end,'''
+const scout=JSON.parse($("scout-data").textContent);
+data=validate(scout.data);names=parseNames(scout.names);
+$("club").add(new Option("広島","広島"));$("club").value="広島";
+$("min").value="20";
+render();
+</script>''')
+    (out/"hiroshima-scout-offline.html").write_text(viewer,encoding="utf-8")
+    name_map={}
+    for p in players:
+        pid=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p["url"])[1]
+        name_map.setdefault(pid,set()).add(p["name"])
+    def label(pid):
+        v=name_map.get(pid,set())
+        return next(iter(v)) if len(v)==1 else pid
+    def safe(v):
+        return "'"+v if isinstance(v,str) and v.startswith(("=","+","-","@","\t","\r")) else v
+    fields=("off_poss","def_poss","pts","opp_pts","off_rtg","def_rtg","net_rtg")
+    metric_keys=("fg_pct","three_pct","ft_pct","efg_pct","three_rate","ft_rate","oreb_pct","tov_per_poss")
+    metric_headers=[side+"_"+k for side in ("offense","defense") for k in metric_keys]
+    def metrics(row):
+        return [row[k] for k in fields]+[row["sample_metrics"][side][k] for side in ("offense","defense") for k in metric_keys]
+    with (out/"hiroshima-reference-lineups-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["scope","size","players","player_ids","GP","game_ids",*fields,*metric_headers])
+        for row in sorted(selected["lineups"]+selected["groups"],key=lambda r:(-len(r["players"]),-r["off_poss"]-r["def_poss"],r["players"])):
+            w.writerow([scope,len(row["players"]),safe(" / ".join(map(label,row["players"])))," / ".join(row["players"]),len(row["games"])," / ".join(row["games"]),*metrics(row)])
+    with (out/"hiroshima-reference-onoff-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["scope","player","player_id","GP","game_ids","net_rtg_diff",*[state+"_"+k for state in ("on","off") for k in (*fields,*metric_headers)]])
+        for row in selected["onoff"]:
+            w.writerow([scope,safe(label(row["player"])),row["player"],len(row["games"])," / ".join(row["games"]),row["net_rtg_diff"],*metrics(row["on"]),*metrics(row["off"])])
+
 def main():
     out=Path("hiroshima-priority")
     out.mkdir(exist_ok=True)
@@ -84,6 +140,7 @@ def main():
         writer.writerow(["scope","size","player_ids","GP","PBP_clock_seconds","PTS","OPP_PTS","plus_minus"])
         for (tier,n,players),r in sorted(rows.items(),key=lambda x:(x[0][0],x[0][1],-x[1]["seconds"],x[0][2])):
             writer.writerow([tier,n," / ".join(players),len(r["games"]),r["seconds"],r["pts"],r["opp_pts"],r["pts"]-r["opp_pts"]])
+    write_scout_bundle(out,reference,json.loads((ROOT/"data/stats.json").read_text()),(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
