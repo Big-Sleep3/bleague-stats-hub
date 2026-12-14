@@ -77,3 +77,21 @@ def audit(raw,verified,expected):
         output[side]=[dict(players=list(k),**v,pace_per40=rate(v["seconds"],v["off_poss"],v["def_poss"])) for k,v in b.items() if v["seconds"] or v["off_poss"] or v["def_poss"]]
         if sum(v["seconds"] for v in output[side])!=sum(lengths) or sum(v["off_poss"] for v in output[side])!=expected[side] or sum(v["def_poss"] for v in output[side])!=expected["away" if side=="home" else "home"]:raise ValueError("Conservation mismatch")
     return dict(scope=SCOPE,publishable=False,game_id=str(verified["game_id"]),clubs=verified["clubs"],lineups=output,zero_clock_endings=1)
+
+def aggregate_tov_buckets(games):
+    from itertools import combinations
+    seen=set(); buckets={}
+    for g in games:
+        gid=str(g["game_id"])
+        if g.get("scope")!=SCOPE or g.get("publishable") is not False or gid in seen:
+            raise ValueError("Invalid TOV-bucket provenance")
+        seen.add(gid)
+        for side in ("home","away"):
+            for row in g["lineups"][side]:
+                for n in (2,3,4,5):
+                    for key in combinations(row["players"],n):
+                        b=buckets.setdefault((g["clubs"][side],key),dict(games=set(),seconds=0,off_poss=0,def_poss=0,zero_clock_tov_endings=0))
+                        b["games"].add(gid)
+                        for k in ("seconds","off_poss","def_poss","zero_clock_tov_endings"):b[k]+=row[k]
+    rows=[dict(b,club=club,players=list(key),size=len(key),games=sorted(b["games"]),pace_per40=rate(b["seconds"],b["off_poss"],b["def_poss"])) for (club,key),b in sorted(buckets.items())]
+    return dict(scope=SCOPE,publishable=False,games=sorted(seen),rows=rows)
