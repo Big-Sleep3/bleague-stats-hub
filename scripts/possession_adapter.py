@@ -36,7 +36,12 @@ def _standalone_technical_context(rows, i, fouling_side, active):
         if code(x)==22 and side(x)==fouling_side and award(x)==0:continue
         before=x
         break
-    if not before or code(before) not in expected_rebounds or side(before)!=recipient:
+    # 506620 Q3: made FG by the fouling team, technical FT to the
+    # inbounding opponent, then that opponent resumes with a shot.
+    rebound_context=bool(before and code(before) in expected_rebounds and side(before)==recipient)
+    made_context=bool(before and active is None and code(before) in (1,3,4)
+                      and side(before)==fouling_side)
+    if not (rebound_context or made_context):
         return False
     following=(x for x in rows[i+1:] if code(x) not in admin)
     attempt=next(following,None)
@@ -141,6 +146,24 @@ def normalize(rows):
             emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0,retains_ball=retained)
             if c==7 and not remaining and not retained:active=None
             continue
+        # 506587 Q3: offensive flagrant foul is recorded before the
+        # associated turnover, followed by two retained FTs to the opponent.
+        # Do not interrupt/consume the pending FT award with that turnover.
+        if remaining and retained and not technical and c==13 and s and s!=ft_side and i>0:
+            prev=rows[i-1]
+            if (int(prev["ActionCD1"])==93
+                    and "フレグラントファウル" in str(prev.get("PlayText",""))
+                    and re.search(r"フリースローオンファウル2",str(prev.get("PlayText","")))
+                    and remaining==2
+                    and prev.get("Period") is not None and prev.get("RestTime") is not None
+                    and prev.get("Period")==r.get("Period") and prev.get("RestTime")==r.get("RestTime")
+                    and int(prev.get("HomeAway") or 0)==int(r.get("HomeAway") or 0)
+                    and prev.get("PlayerID1") and str(prev["PlayerID1"])==str(r.get("PlayerID1"))
+                    and active in (None,s)):
+                if active is None:emit("start",s)
+                emit("turnover",s)
+                active=None
+                continue
         if (remaining or technical) and c in (1,2,3,4,5,6,9,10,18,19,13,17,83):
             raise ValueError("Interrupted FT sequence")
         if c in (1,2,3,4,5,6,13,17):
