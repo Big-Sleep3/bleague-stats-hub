@@ -159,6 +159,42 @@ def turnover_evidence(raw, game):
             events=events)
     return result
 
+
+def write_partial_period_scout(out, records, stats):
+    """Per-game clean-period samples only. Never pool with full-game tiers."""
+    import re
+    from lineup_clean_periods import group_rows,onoff_rows,SCOPE
+    names={}
+    for p in stats["players"]:
+        m=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url",""))
+        if m and p.get("name"):names.setdefault(m[1],set()).add(p["name"])
+    def name(pid):
+        values=names.get(str(pid),set())
+        return next(iter(values)) if len(values)==1 else str(pid)
+    def safe(v):return "'"+v if v.startswith(("=","+","-","@","\t","\r")) else v
+    fields=("off_poss","def_poss","pts","opp_pts","off_rtg","def_rtg","net_rtg")
+    metrics=("fg_pct","three_pct","ft_pct","efg_pct","three_rate","ft_rate","oreb_pct","tov_per_poss")
+    metric_headers=[s+"_"+k for s in ("offense","defense") for k in metrics]
+    def vals(row):return [row[k] for k in fields]+[row["sample_metrics"][s][k] for s in ("offense","defense") for k in metrics]
+    common=["scope","game_id","opponent","accepted_periods","excluded_periods","included_poss","observed_poss"]
+    with (out/"hiroshima-clean-period-reference-lineups-named.csv").open("w",encoding="utf-8-sig",newline="") as lf, \
+         (out/"hiroshima-clean-period-reference-onoff-named.csv").open("w",encoding="utf-8-sig",newline="") as of:
+        lw,ow=csv.writer(lf),csv.writer(of)
+        lw.writerow([*common,"size","players","player_ids",*fields,*metric_headers])
+        ow.writerow([*common,"player","player_id",*[state+"_"+k for state in ("on","off") for k in (*fields,*metric_headers)]])
+        for g in records:
+            if not g.get("accepted"):continue
+            side=next(s for s in ("home","away") if g["clubs"][s]=="広島")
+            other="away" if side=="home" else "home"
+            prefix=[SCOPE,g["game_id"],g["clubs"][other],
+                    " / ".join(str(q["period"]) for q in g["accepted"]),
+                    " / ".join(str(q["period"]) for q in g["excluded"]),g["included"],g["total"]]
+            for row in group_rows(g["lineups"][side]):
+                lw.writerow([*prefix,len(row["players"]),safe(" / ".join(map(name,row["players"]))),
+                             " / ".join(row["players"]),*vals(row)])
+            for row in onoff_rows(g["lineups"][side]):
+                ow.writerow([*prefix,safe(name(row["player"])),row["player"],*vals(row["on"]),*vals(row["off"])])
+
 def main():
     out=Path("hiroshima-priority")
     out.mkdir(exist_ok=True)
@@ -175,6 +211,7 @@ def main():
     status=[]
     failures=[]
     turnover_reports=[]
+    partial_periods=[]
     for g in games:
         gid=str(g["game_id"])
         state=dict(game_id=gid,date=g.get("date"),opponent=g["away_abbr"] if g["home_abbr"]==club else g["home_abbr"])
@@ -225,6 +262,16 @@ def main():
                 for field,check in checks.items() if check.get("matches") is False or check.get("raw_box_matches") is False]
             if any(x.endswith(":TOV") for x in state["box_mismatch_fields"]):
                 turnover_reports.append(turnover_evidence(raw,g))
+                from lineup_clean_periods import clean_period_reference
+                cref=next((v for v in clock+unbalanced_clock if str(v["game_id"])==gid),None)
+                try:
+                    partial=clean_period_reference(g,raw,cref)
+                    partial_periods.append(partial)
+                    state["clean_periods_accepted"]=[q["period"] for q in partial["accepted"]]
+                    state["clean_periods_excluded"]=[q["period"] for q in partial["excluded"]]
+                except Exception as exc:
+                    state["clean_period_error"]=str(exc)
+                    partial_periods.append(dict(game_id=gid,publishable=False,error=str(exc)))
             if record["lineup_diagnostic"].get("error"):state["diagnostic_error"]=record["lineup_diagnostic"]["error"]
             if not state["possession_candidate"]:
                 state["possession_error"]=record["candidate"]["error"].split(":")[0]
@@ -269,6 +316,8 @@ def main():
     write_scout_bundle(out,unbalanced_reference,stats,viewer,unbalanced=True)
     write_scout_bundle(out,repaired_reference,stats,viewer,repaired=True)
     write_clock_scout(out,clock,stats)
+    write_partial_period_scout(out,partial_periods,stats)
+    (out/"clean-period-reference.json").write_text(json.dumps(dict(publishable=False,games=partial_periods),ensure_ascii=False,indent=2))
     assert not ({str(g["game_id"]) for g in clock}&{str(g["game_id"]) for g in unbalanced_clock})
     write_clock_scout(out,unbalanced_clock,stats,filename="hiroshima-unbalanced-box-clock-only-named.csv")
     (out/"unbalanced-box-clock-only.json").write_text(json.dumps(dict(publishable=False,scope="unbalanced_official_box_clock_reference_only",games=unbalanced_clock),ensure_ascii=False))
@@ -288,6 +337,9 @@ def main():
         unbalanced_box_clock_only_games=len(unbalanced_clock),
         unbalanced_box_rating_reference_games=len(unbalanced_reference["games"]),
         repaired_rating_reference_games=len(repaired_reference["games"]),
+        clean_period_reference_games=sum(bool(g.get("accepted")) for g in partial_periods),
+        clean_period_reference_periods=sum(len(g.get("accepted",[])) for g in partial_periods),
+        clean_period_reference_included_possessions=sum(g.get("included",0) for g in partial_periods),
         unbalanced_box_rating_hiroshima_five_player_rows=sum(r["club"]==club for r in unbalanced_reference["lineups"]),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
         near_clock_rating_games=len(reference["games"]),
