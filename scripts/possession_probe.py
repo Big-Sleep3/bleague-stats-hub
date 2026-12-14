@@ -639,6 +639,7 @@ def audit(g):
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
     lineup_diagnostic={"publishable":False,"chronology_repairs":repairs}
+    box_pass=all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in checks.values() for v in side.values())
     # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
     try:
         from possession_snapshots import snapshots
@@ -690,6 +691,18 @@ def audit(g):
             side_sample=side_stability_diagnostic(candidate_rows,events,snap)
             if any(v['observed'].get('included',0)<sample['included'] for v in side_sample['sides'].values()):raise ValueError('Side sample smaller than shared sample')
             lineup_diagnostic['side_stability_sample']=side_sample
+            # Diagnostic-only export: require strict rotation and independent scoring reconciliation.
+            gates = {"box_counts":box_pass,
+                     "exact_rotation":bool(match and match.get("exact_box_match") and match.get("exact_period_match")),
+                     "raw_scoring_match":lineup_diagnostic.get("raw_scoring_attribution",{}).get("verified_lineup_match") is True,
+                     "normalized_scoring_match":lineup_diagnostic.get("scoring_event_attribution",{}).get("verified_lineup_match") is True,
+                     "no_chronology_repairs":not repairs,
+                     "club_ids":all(g.get(s+"_abbr") for s in ("home","away"))}
+            lineup_diagnostic["stable_export_gates"]=gates
+            if all(gates.values()):
+                lineup_diagnostic["stable_export"]={"publishable":False,"scope":sample["scope"],
+                    "clubs":{s:g[s+"_abbr"] for s in ("home","away")},
+                    "lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
@@ -724,7 +737,7 @@ if __name__=="__main__":
                         bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"],"ft_sequences":d["ft_sequences"]})
                 elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
                 else:failures["BOX mismatch or missing"]+=1
-                report={"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]}
+                report={"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"],"ft_award_inventory":d["ft_award_inventory"]}
                 if args.game_id and "error" in c:
                     report["ft_sequences"]=d["ft_sequences"]
                 print(json.dumps(report,ensure_ascii=False))

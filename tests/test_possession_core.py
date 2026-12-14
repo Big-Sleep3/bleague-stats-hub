@@ -118,3 +118,28 @@ class PossessionTests(unittest.TestCase):
         self.assertEqual(totals["away"][(tuple(a),"off")],1)
         self.assertEqual(totals["home"][(tuple(changed),"def")],1)
         self.assertEqual(sum(totals["home"].values()),1)
+
+    def test_official_rebound_technical_resumption(self):
+        from scripts.possession_adapter import audit, normalize
+        def row(c,s,clock,text=""):
+            return dict(ActionCD1=c,HomeAway=s,Period=3,RestTime=clock,PlayText=text)
+        tech="テクニカルファウル（カテゴリ1） フリースローオンファウル1"
+        # 506653 Q3: DREB, player technical made, same team turnover.
+        d=[row(6,1,"3:42"),row(9,2,"3:39"),row(91,1,"3:36",tech),
+           row(7,2,"3:36"),row(13,2,"3:29"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":0,"away":1})["possessions"],{"home":1,"away":1})
+        self.assertEqual(sum(bool(e.get("technical_ft")) for e in normalize(d)),1)
+        # 506647 Q2: coach technical, then ordinary three-shot award.
+        d=[row(6,2,"2:21"),row(9,1,"2:19"),row(20,2,"2:17",tech),
+           row(7,1,"2:17"),row(22,2,"2:10","フリースローオンファウル3"),
+           row(7,1,"2:10"),row(7,1,"2:10"),row(7,1,"2:10"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":4,"away":0})["possessions"],{"home":1,"away":1})
+        # 506647 Q3: team OREB, zero-FT personal foul, bench tech, offensive foul.
+        d=[row(2,2,"5:38"),row(19,2,"5:35"),row(22,1,"5:35","フリースローオンファウル0"),
+           row(21,1,"5:35",tech),row(7,2,"5:35"),
+           row(23,2,"5:34","フリースローオンファウル0"),row(13,2,"5:34"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":0,"away":1})["possessions"],{"home":0,"away":1})
+        with self.assertRaises(ValueError):
+            normalize(d[:5]+[row(3,1,"5:34"),row(83,0,"0:00")])
+        with self.assertRaises(ValueError):
+            normalize(d[:4]+[row(7,1,"5:35")]+d[5:])

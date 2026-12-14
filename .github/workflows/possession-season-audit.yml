@@ -52,6 +52,9 @@ jobs:
           games=[r for r in records[:-1] if 'candidate' in r]
           assert len({str(r['game_id']) for r in games})==len(games)
           counts=Counter()
+          ft_failures=Counter()
+          aggregated={}
+          gated_games=[]
           for g in games:
               d=g.get('lineup_diagnostic',{})
               raw=d.get('raw_scoring_attribution',{})
@@ -61,6 +64,29 @@ jobs:
               counts['chronology_repairs']+=len(d.get('chronology_repairs',[]))
               comparison=raw.get('verified_lineup_comparison')
               counts['raw_scoring_comparison_available']+=int(comparison is not None)
+              if 'technical FT' in g.get('candidate',{}).get('error',''):
+                  ft_failures.update(g.get('ft_award_inventory',{}))
+              shift=d.get('raw_vs_ending_points')
+              if shift:
+                  counts['raw_ending_comparison_games']+=1
+                  counts['raw_ending_net_difference_games']+=int(not shift['match'])
+                  counts['raw_ending_gross_difference_games']+=int(any(v['displaced_scoring_events'] for v in shift['sides'].values()))
+                  for v in shift['sides'].values():
+                      counts['gross_redistributed_points']+=sum(v['gross_redistributed_points'].values())
+                      counts['net_redistributed_points']+=sum(v['net_redistributed_points'].values())
+                      counts['displaced_scoring_events']+=v['displaced_scoring_events']
+              export=d.get('stable_export')
+              if export:
+                  assert all(d['stable_export_gates'].values()) and export['publishable'] is False
+                  gated_games.append(str(g['game_id']))
+                  for s, rows in export['lineups'].items():
+                      club=export['clubs'][s]
+                      for r in rows:
+                          key=(club,tuple(sorted(r['players'])))
+                          bucket=aggregated.setdefault(key,dict(off_poss=0,def_poss=0,pts=0,opp_pts=0,games=set()))
+                          for k in ('off_poss','def_poss','pts','opp_pts'):
+                              bucket[k]+=r[k]
+                          bucket['games'].add(str(g['game_id']))
               sample=d.get('stable_rating_sample')
               if not sample or 'error' in d:
                   continue
@@ -73,7 +99,20 @@ jobs:
                   counts['side_total_poss']+=2*side['total']
                   counts['side_included_poss']+=sum(v['observed'].get('included',0) for v in side['sides'].values())
                   counts['gap_sensitive_included_poss']+=sum(v['gap_sensitive'].get('included',0) for v in side['sides'].values())
-          report={**summary,'diagnostic_game_records':len(games),'coverage_counts':dict(counts),'publishable':False}
+          rows=[]
+          for (club,players),r in sorted(aggregated.items()):
+              o=100*r['pts']/r['off_poss'] if r['off_poss'] else None
+              de=100*r['opp_pts']/r['def_poss'] if r['def_poss'] else None
+              rows.append(dict(r,club=club,players=list(players),games=sorted(r['games']),
+                  off_rtg=o,def_rtg=de,net_rtg=o-de if o is not None and de is not None else None))
+          counts['gated_sample_games']=len(gated_games)
+          counts['gated_sample_clubs']=len({r['club'] for r in rows})
+          counts['gated_sample_lineups']=len(rows)
+          Path('stable-rating-candidates.json').write_text(json.dumps(
+              dict(publishable=False,scope='observed_stable_possessions_only',games=gated_games,lineups=rows),
+              ensure_ascii=False)+'\n')
+          report={**summary,'diagnostic_game_records':len(games),'coverage_counts':dict(counts),
+                  'technical_failure_game_award_inventory':dict(ft_failures),'publishable':False}
           Path('possession-audit-summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps(report,ensure_ascii=False))
           PY
@@ -84,3 +123,4 @@ jobs:
             possession-audit.log
             possession-failure-samples.json
             possession-audit-summary.json
+            stable-rating-candidates.json

@@ -6,39 +6,55 @@ if __package__:
 else:
     from possession_core import possessions
 import re
-def _standalone_technical_context(rows, i, fouling_side):
-    """Verified 506658 pattern: DREB, non-shooting foul, technical FT, same offense.
+def _standalone_technical_context(rows, i, fouling_side, active):
+    """Only accept observed same-team rebound, technical FT and resumption.
 
-    Only accept an explicit same-period rebound and a same-clock zero-FT
-    personal foul, then one technical attempt followed by a shot/turnover
-    by the rebound team. No independent possession is added for the FT.
-    Other resumption/ownership situations remain unsupported.
+    Official examples: 506658 Q3 (miss), 506653 Q3 (player tech made),
+    506647 Q2 (coach tech then shooting foul), Q3 (bench/coach tech
+    after OREB, including offensive foul/turnover resumption).
+    Points are included in the diagnostic possession, never a new one.
     """
     r=rows[i]
     period,clock=r.get("Period"),r.get("RestTime")
-    if period is None or clock is None:
+    if period is None or clock is None or "テクニカルファウル" not in str(r.get("PlayText","")):
         return False
     def code(x): return int(x["ActionCD1"])
     def side(x): return int(x.get("HomeAway") or 0)
     def same_period(x): return x.get("Period")==period
+    def award(x):
+        m=re.search(r"フリースローオンファウル([0-3])",str(x.get("PlayText","")))
+        return int(m.group(1)) if m else None
     recipient=3-fouling_side
-    live={1,2,3,4,5,6,7,8,9,10,13,17,18,19,83}
-    fouls={20,21,22,23,24,25,91,93,94}
-    before=next((x for x in reversed(rows[:i]) if code(x) in live),None)
-    foul=next((x for x in reversed(rows[:i]) if code(x) in fouls),None)
-    if not (before and same_period(before) and code(before) in (9,18) and side(before)==recipient
-            and foul and same_period(foul) and foul.get("RestTime")==clock
-            and code(foul)==22 and side(foul)==fouling_side
-            and re.search(r"フリースローオンファウル0",str(foul.get("PlayText","")))):
+    team="home" if recipient==1 else "away"
+    expected_rebounds=(9,18) if active is None else (10,19) if active==team else ()
+    admin={11,12,14,15,16,84,85,86,87,88}
+    before=None
+    for x in reversed(rows[:i]):
+        if not same_period(x):return False
+        if code(x) in admin:continue
+        # Allow a documented zero-FT foul against the rebound team.
+        if code(x)==22 and side(x)==fouling_side and award(x)==0:continue
+        before=x
+        break
+    if not before or code(before) not in expected_rebounds or side(before)!=recipient:
         return False
-    admin={12,15,84,85,86,87}
     following=(x for x in rows[i+1:] if code(x) not in admin)
     attempt=next(following,None)
     resume=next(following,None)
-    return bool(attempt and same_period(attempt) and attempt.get("RestTime")==clock
-                and code(attempt)==8 and side(attempt)==recipient
-                and resume and same_period(resume) and code(resume) in (1,2,3,4,5,6,13,17)
-                and side(resume)==recipient)
+    if not (attempt and same_period(attempt) and attempt.get("RestTime")==clock
+            and code(attempt) in (7,8) and side(attempt)==recipient
+            and resume and same_period(resume)):
+        return False
+    if code(resume) in (1,2,3,4,5,6,13,17):
+        return side(resume)==recipient
+    if code(resume)==22 and side(resume)==fouling_side and award(resume) in (1,2,3):
+        # Subsequent attempts remain subject to ordinary FT sequence checks.
+        return True
+    if code(resume)==23 and side(resume)==recipient and award(resume)==0:
+        turnover=next(following,None)
+        return bool(turnover and same_period(turnover) and code(turnover) in (13,17)
+                    and side(turnover)==recipient and turnover.get("RestTime")==resume.get("RestTime"))
+    return False
 
 def normalize(rows):
     events=[]
@@ -65,7 +81,7 @@ def normalize(rows):
             if remaining:
                 if retained:raise ValueError("Unsupported technical FT context")
                 if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
-            elif not (c==91 and active is None and _standalone_technical_context(rows,i,1 if s=="home" else 2)):
+            elif not _standalone_technical_context(rows,i,1 if s=="home" else 2,active):
                 raise ValueError("Unsupported technical FT context")
             technical=1
             continue
