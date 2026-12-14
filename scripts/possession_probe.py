@@ -3,6 +3,79 @@ import json
 import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
+def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
+    """Score each basket/FT at its own on-court snapshot, not at possession end."""
+    sides = ("home", "away")
+    points = {side: {} for side in sides}
+    for e in events:
+        kind = e["kind"]
+        if kind not in ("made", "ft_made"):
+            continue
+        owner = e["side"]
+        if owner not in sides:
+            raise ValueError("Unknown scoring side")
+        value = e.get("points", 2) if kind == "made" else 1
+        if value not in ((2, 3) if kind == "made" else (1,)):
+            raise ValueError("Invalid scoring event")
+        snap = snapshots[e["id"]]
+        if set(snap) != set(sides):
+            raise ValueError("Missing scoring lineup")
+        keys = {s: tuple(sorted(snap[s])) for s in sides}
+        if any(len(k) != 5 for k in keys.values()) or len(set(keys["home"] + keys["away"])) != 10:
+            raise ValueError("Invalid scoring lineup")
+        for side in sides:
+            bucket = points[side].setdefault(keys[side], {"pts": 0, "opp_pts": 0})
+            bucket["pts" if side == owner else "opp_pts"] += value
+    result = {"publishable": False, "score_conservation_match": True, "verified_lineup_comparison": None}
+    for side in sides:
+        other = "away" if side == "home" else "home"
+        for field, owner in (("pts", side), ("opp_pts", other)):
+            if sum(r[field] for r in points[side].values()) != official_points[owner]:
+                raise ValueError("Scoring-event point conservation failed")
+    if actual is not None:
+        comparison = {}
+        for side in sides:
+            expected = {}
+            for row in actual[side]:
+                key = tuple(sorted(row["players"]))
+                if key in expected:
+                    raise ValueError("Duplicate verified lineup")
+                expected[key] = row
+            differences = []
+            for key in sorted(set(expected) | set(points[side])):
+                a = expected.get(key, {})
+                b = points[side].get(key, {})
+                delta = {k: b.get(k, 0) - a.get(k, 0) for k in ("pts", "opp_pts")}
+                if any(delta.values()):
+                    differences.append({"players": list(key), "delta": delta})
+            comparison[side] = {"affected_lineups": len(differences), "differences": differences}
+        result["verified_lineup_comparison"] = comparison
+        result["verified_lineup_match"] = all(not r["differences"] for r in comparison.values())
+    return result
+
+def _check_scoring_event_diagnostic():
+    # Made basket followed by a substitution and an and-one FT.
+    h1, h2, a = list(range(5)), [0, 1, 2, 3, 10], list(range(5, 10))
+    events = [{"id": 0, "kind": "made", "side": "home", "points": 2},
+              {"id": 1, "kind": "ft_made", "side": "home"}]
+    snapshots = {0: {"home": h1, "away": a}, 1: {"home": h2, "away": a}}
+    actual = {"home": [{"players": h1, "pts": 2, "opp_pts": 0},
+                       {"players": h2, "pts": 1, "opp_pts": 0}],
+              "away": [{"players": a, "pts": 0, "opp_pts": 3}]}
+    result = scoring_event_diagnostic(events, snapshots, {"home": 3, "away": 0}, actual)
+    if not result["verified_lineup_match"] or result["publishable"]:
+        raise AssertionError("Scoring-event attribution regression")
+    actual["home"][0]["pts"] = 1
+    actual["home"][1]["pts"] = 2
+    if scoring_event_diagnostic(events, snapshots, {"home": 3, "away": 0}, actual)["verified_lineup_match"]:
+        raise AssertionError("Scoring-event difference not detected")
+    try:
+        scoring_event_diagnostic(events, snapshots, {"home": 2, "away": 0})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Scoring-event score mismatch not detected")
+
 def audit(g):
     raw=fetch_v2(g["game_id"])
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -68,17 +141,20 @@ def audit(g):
             lineup_diagnostic['conservation_match']=True
             verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
             match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
+            actual=None
             if match:
                 from possession_lineups import attribution_diagnostics
                 actual={side:[dict(r,players=[str(p) for p in r['players']]) for r in match['lineups'][side]] for side in ('home','away')}
                 lineup_diagnostic['attribution']=attribution_diagnostics(events,snap,actual)
             else:lineup_diagnostic['attribution']=None
+            lineup_diagnostic['scoring_event_attribution']=scoring_event_diagnostic(events,snap,{s:g[s]['box']['PTS'] for s in ('home','away')},actual)
             stable={side:sum(v.values()) for side,v in totals.items()}
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
+    _check_scoring_event_diagnostic()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
