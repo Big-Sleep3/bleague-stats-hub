@@ -42,9 +42,13 @@ def run(games,out):
             if diag.get("pace_reference"):pace.append(diag["pace_reference"])
             s["pace_reference"]=bool(diag.get("pace_reference"))
             if diag.get("pace_reference_error"):s["pace_reference_error"]=diag["pace_reference_error"]
-            if not any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")) and (near or low):
+            if not any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")):
                 try:
-                    p=clean_period_reference(g,raw,(near+low)[0])
+                    if near or low:
+                        p=clean_period_reference(g,raw,(near+low)[0])
+                    else:
+                        from lineup_prefix_reference import leading_period_reference
+                        p=leading_period_reference(g,raw)
                     if p.get("accepted"):partial.append(p)
                     s["partial_periods"]=[q["period"] for q in p["accepted"]]
                     s["excluded_periods"]=[q["period"] for q in p["excluded"]]
