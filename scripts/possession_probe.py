@@ -289,6 +289,61 @@ def _check_scoring_event_diagnostic():
     else:
         raise AssertionError("Scoring-event score mismatch not detected")
 
+SAMPLE_EVENT_FIELDS = ("fgm","fga","three_pm","three_pa","ftm","fta","oreb","dreb","tov")
+
+
+def sample_event_counts(rows, events):
+    """Count observed box events only within the selected possession span.
+
+    Shot type comes from the raw action code, never from made/miss guesswork.
+    A defensive rebound belongs to the rebounding side at the possession end.
+    These are partial-sample counts, not full lineup box scores.
+    """
+    mapping = {1:("made",("fgm","fga","three_pm","three_pa")),
+               2:("miss",("fga","three_pa")),
+               3:("made",("fgm","fga")),4:("made",("fgm","fga")),
+               5:("miss",("fga",)),6:("miss",("fga",)),
+               7:("ft_made",("ftm","fta")),8:("ft_miss",("fta",)),
+               9:("dreb",("dreb",)),18:("dreb",("dreb",)),
+               10:("oreb",("oreb",)),19:("oreb",("oreb",)),
+               13:("turnover",("tov",)),17:("turnover",("tov",))}
+    totals={s:Counter() for s in ("home","away")}
+    seen=set()
+    for e in events:
+        if e["kind"] in ("start","period_end"):
+            continue
+        i=e["source_index"]
+        if not 0<=i<len(rows) or i in seen:
+            raise ValueError("Missing or repeated sample stat source")
+        seen.add(i)
+        code=integer(rows[i].get("ActionCD1"))
+        if code not in mapping or mapping[code][0]!=e["kind"] or e["side"] not in totals:
+            raise ValueError("Raw sample stat event mismatch")
+        if rows[i].get("HomeAway") is not None and team_side(rows[i])!=e["side"]:
+            raise ValueError("Raw sample stat side mismatch")
+        totals[e["side"]].update(mapping[code][1])
+    return totals
+
+
+def sample_event_metrics(row):
+    """Ratios of included events only; undefined denominators remain null."""
+    def ratio(n,d):
+        return n/d if d else None
+    def calculate(prefix,other,poss):
+        x=lambda k:row[prefix+k]
+        return {"fg_pct":ratio(x("fgm"),x("fga")),
+                "three_pct":ratio(x("three_pm"),x("three_pa")),
+                "ft_pct":ratio(x("ftm"),x("fta")),
+                "efg_pct":ratio(x("fgm")+.5*x("three_pm"),x("fga")),
+                "three_rate":ratio(x("three_pa"),x("fga")),
+                "ft_rate":ratio(x("fta"),x("fga")),
+                "tov_per_poss":ratio(x("tov"),row[poss]),
+                "oreb_pct":ratio(x("oreb"),x("oreb")+row[other+"dreb"])}
+    return {"offense":calculate("","opp_","off_poss"),
+            "defense":calculate("opp_","","def_poss"),
+            "pace":None,"pace_reason":"no_verified_sample_exposure_seconds"}
+
+
 def stable_rating_sample(rows, events, snap):
     """Matched numerator/denominator sample; not full-game lineup ratings.
 
@@ -305,6 +360,7 @@ def stable_rating_sample(rows, events, snap):
     included_points = Counter()
     excluded_points = Counter()
     included_by_owner = Counter()
+    included_event_totals = {s:Counter() for s in sides}
     active = None
     count = 0
     for e in events:
@@ -335,11 +391,19 @@ def stable_rating_sample(rows, events, snap):
             count += 1
             included_by_owner[p["side"]] += 1
             included_points[p["side"]] += p["points"]
+            event_counts=sample_event_counts(rows,active)
+            for s in sides:
+                included_event_totals[s].update(event_counts[s])
             for s in sides:
                 players = tuple(sorted(snap[e["id"]][s]))
                 if len(players) != 5 or len(set(players)) != 5:
                     raise ValueError("Invalid sample lineup")
-                row = stats[s].setdefault(players, dict(off_poss=0,def_poss=0,pts=0,opp_pts=0))
+                row = stats[s].setdefault(players, dict(off_poss=0,def_poss=0,pts=0,opp_pts=0,
+                    **{prefix+k:0 for prefix in ("","opp_") for k in SAMPLE_EVENT_FIELDS}))
+                other="away" if s=="home" else "home"
+                for k in SAMPLE_EVENT_FIELDS:
+                    row[k]+=event_counts[s][k]
+                    row["opp_"+k]+=event_counts[other][k]
                 offense = s == p["side"]
                 row["off_poss" if offense else "def_poss"] += 1
                 row["pts" if offense else "opp_pts"] += p["points"]
@@ -354,6 +418,14 @@ def stable_rating_sample(rows, events, snap):
                                 ("off_poss", included_by_owner[s]), ("def_poss", included_by_owner[other])):
             if sum(row[field] for row in stats[s].values()) != expected:
                 raise ValueError("Sample lineup conservation failed")
+        for field in SAMPLE_EVENT_FIELDS:
+            if (sum(r[field] for r in stats[s].values())!=included_event_totals[s][field]
+                    or sum(r["opp_"+field] for r in stats[s].values())!=included_event_totals[other][field]):
+                raise ValueError("Sample stat conservation failed")
+        for r in stats[s].values():
+            for prefix,point_field in (("","pts"),("opp_","opp_pts")):
+                if 2*r[prefix+"fgm"]+r[prefix+"three_pm"]+r[prefix+"ftm"]!=r[point_field]:
+                    raise ValueError("Sample shot scoring conservation failed")
     output = {}
     for s in sides:
         output[s] = []
@@ -361,12 +433,14 @@ def stable_rating_sample(rows, events, snap):
             o = 100 * row["pts"] / row["off_poss"] if row["off_poss"] else None
             d = 100 * row["opp_pts"] / row["def_poss"] if row["def_poss"] else None
             output[s].append(dict(row, players=list(players), off_rtg=o, def_rtg=d,
-                                  net_rtg=o-d if o is not None and d is not None else None))
+                                  net_rtg=o-d if o is not None and d is not None else None,
+                                  sample_metrics=sample_event_metrics(row)))
     return {"publishable": False, "scope": "observed_stable_possessions_only",
             "total": len(ps), "included": count, "excluded": dict(excluded),
             "included_points": {s: included_points[s] for s in sides},
             "excluded_points": {s: excluded_points[s] for s in sides},
-            "coverage": count / len(ps) if ps else None, "lineups": output}
+            "coverage": count / len(ps) if ps else None, "lineups": output,
+            "included_event_totals":{s:{k:included_event_totals[s][k] for k in SAMPLE_EVENT_FIELDS} for s in sides}}
 
 def _check_stable_rating_sample():
     # A normal basket, a possession with a hidden/reversed substitution,
@@ -393,7 +467,28 @@ def _check_stable_rating_sample():
            (7,1,""),(8,1,""),(7,1,""),(83,0,"")]]
     assert sum(bool(e.get("technical_ft")) for e in normalize(ft)) == 1
     assert audit(ft,{"home":2,"away":0})["possessions"] == {"home":1,"away":0}
-    print("Stable rating sample and code-91 regression tests passed")
+    # Test a three-point miss, offensive rebound, make, opponent turnover,
+    # and defensive rebound with both sides' mirrored counts.
+    raw=[dict(ActionCD1=c,HomeAway=s) for c,s in
+         [(2,1),(10,1),(1,1),(13,2),(5,1),(9,2),(83,0)]]
+    norm=normalize(raw)
+    ss={e["id"]:{"home":list(range(5)),"away":list(range(5,10))} for e in norm}
+    measured=stable_rating_sample(raw,norm,ss)
+    h=measured["lineups"]["home"][0]
+    a=measured["lineups"]["away"][0]
+    assert (h["fga"],h["fgm"],h["three_pa"],h["three_pm"],h["oreb"],h["opp_tov"],h["opp_dreb"])==(3,1,2,1,1,1,1)
+    assert a["dreb"]==1 and a["opp_oreb"]==1 and a["tov"]==1
+    assert h["sample_metrics"]["offense"]["efg_pct"]==.5
+    assert h["sample_metrics"]["offense"]["oreb_pct"]==.5
+    assert h["sample_metrics"]["defense"]["tov_per_poss"]==1
+    assert h["sample_metrics"]["offense"]["ft_pct"] is None and h["sample_metrics"]["pace"] is None
+    try:
+        sample_event_counts([dict(ActionCD1=7,HomeAway=1)],[dict(source_index=0,kind="made",side="home")])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Mismatched sample event accepted")
+    print("Stable rating sample, event metrics and code-91 regression tests passed")
 
 def side_stability_diagnostic(rows, events, snap):
     """Compare side-specific observed stability with a conservative gap sensitivity.
