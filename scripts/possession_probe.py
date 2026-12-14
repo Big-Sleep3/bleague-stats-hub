@@ -289,7 +289,7 @@ def _check_scoring_event_diagnostic():
     else:
         raise AssertionError("Scoring-event score mismatch not detected")
 
-SAMPLE_EVENT_FIELDS = ("fgm","fga","three_pm","three_pa","ftm","fta","oreb","dreb","tov")
+from lineup_sample_aggregate import SAMPLE_EVENT_FIELDS, sample_event_metrics
 
 
 def sample_event_counts(rows, events):
@@ -324,24 +324,6 @@ def sample_event_counts(rows, events):
         totals[e["side"]].update(mapping[code][1])
     return totals
 
-
-def sample_event_metrics(row):
-    """Ratios of included events only; undefined denominators remain null."""
-    def ratio(n,d):
-        return n/d if d else None
-    def calculate(prefix,other,poss):
-        x=lambda k:row[prefix+k]
-        return {"fg_pct":ratio(x("fgm"),x("fga")),
-                "three_pct":ratio(x("three_pm"),x("three_pa")),
-                "ft_pct":ratio(x("ftm"),x("fta")),
-                "efg_pct":ratio(x("fgm")+.5*x("three_pm"),x("fga")),
-                "three_rate":ratio(x("three_pa"),x("fga")),
-                "ft_rate":ratio(x("fta"),x("fga")),
-                "tov_per_poss":ratio(x("tov"),row[poss]),
-                "oreb_pct":ratio(x("oreb"),x("oreb")+row[other+"dreb"])}
-    return {"offense":calculate("","opp_","off_poss"),
-            "defense":calculate("opp_","","def_poss"),
-            "pace":None,"pace_reason":"no_verified_sample_exposure_seconds"}
 
 
 def stable_rating_sample(rows, events, snap):

@@ -8,6 +8,8 @@ on:
       - 'tests/test_rotation_core.py'
       - 'scripts/lineup_probe.py'
       - 'scripts/possession_probe.py'
+      - 'scripts/lineup_sample_aggregate.py'
+      - 'tests/test_lineup_sample_aggregate.py'
       - 'scripts/possession_core.py'
       - 'scripts/possession_adapter.py'
       - 'scripts/possession_lineups.py'
@@ -29,6 +31,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_lineup_core.py -v
       - run: python -m unittest discover -s tests -p test_rotation_core.py -v
       - run: python -m unittest discover -s tests -p test_possession_core.py -v
+      - run: python -m unittest discover -s tests -p test_lineup_sample_aggregate.py -v
   official-feed-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,5 +43,12 @@ jobs:
       - run: python scripts/lineup_probe.py
       - run: python scripts/lineup_validate.py
 
-      - run: python scripts/possession_probe.py --game-id 506640 --game-id 506639
+      - run: |
+          set -o pipefail
+          python scripts/possession_probe.py --game-id 506640 --game-id 506639 | tee "$RUNNER_TEMP/lineup-targeted.log"
+          python scripts/lineup_sample_aggregate.py "$RUNNER_TEMP/lineup-targeted.log" "$RUNNER_TEMP/lineup-sample-diagnostic.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: targeted-lineup-sample-diagnostic
+          path: ${{ runner.temp }}/lineup-sample-diagnostic.json
       - run: python scripts/possession_probe.py

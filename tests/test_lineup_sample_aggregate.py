@@ -1,0 +1,50 @@
+import unittest
+from copy import deepcopy
+from scripts.lineup_sample_aggregate import aggregate, COUNT_FIELDS, REQUIRED_GATES, SCOPE
+
+
+def fixture(gid, fga=2, fgm=1):
+    h=dict.fromkeys(COUNT_FIELDS,0)
+    h.update(off_poss=fga,def_poss=1,pts=2*fgm,fgm=fgm,fga=fga)
+    a=dict.fromkeys(COUNT_FIELDS,0)
+    a.update(off_poss=1,def_poss=fga,opp_pts=2*fgm,opp_fgm=fgm,opp_fga=fga)
+    return {"game_id":gid,"candidate":{},"lineup_diagnostic":{
+        "stable_export_gates":dict.fromkeys(REQUIRED_GATES,True),
+        "stable_export":{"publishable":False,"scope":SCOPE,"included":fga+1,"total":fga+2,
+        "clubs":{"home":"信州","away":"広島"},"lineups":{
+            "home":[dict(h,players=list("abcde"))],"away":[dict(a,players=list("fghij"))]}}}}
+
+
+class AggregateTests(unittest.TestCase):
+    def test_weighted_counts_and_null(self):
+        d=aggregate([fixture("1",2,1),fixture("2",8,1)])
+        h=next(r for r in d["lineups"] if r["club"]=="信州")
+        self.assertEqual(h["off_poss"],10)
+        self.assertEqual(h["off_rtg"],40)
+        self.assertAlmostEqual(h["sample_metrics"]["offense"]["fg_pct"],.2)
+        self.assertIsNone(h["sample_metrics"]["offense"]["ft_pct"])
+        self.assertIsNone(h["sample_metrics"]["pace"])
+        self.assertEqual(h["games"],["1","2"])
+        self.assertFalse(d["publishable"])
+        self.assertEqual(d["clubs"]["信州"]["included"],12)
+
+    def test_reject_missing_counts_gate_duplicate_and_mirror(self):
+        original=fixture("1")
+        bad=deepcopy(original)
+        del bad["lineup_diagnostic"]["stable_export"]["lineups"]["home"][0]["fga"]
+        with self.assertRaises(ValueError): aggregate([bad])
+        bad=deepcopy(original)
+        del bad["lineup_diagnostic"]["stable_export_gates"]["exact_rotation"]
+        with self.assertRaises(ValueError): aggregate([bad])
+        with self.assertRaises(ValueError): aggregate([original,original])
+        bad=deepcopy(original)
+        bad["lineup_diagnostic"]["stable_export"]["lineups"]["away"][0]["opp_fga"]=3
+        with self.assertRaises(ValueError): aggregate([bad])
+
+    def test_reject_public_or_unverified_scope(self):
+        bad=fixture("1")
+        bad["lineup_diagnostic"]["stable_export"]["publishable"]=True
+        with self.assertRaises(ValueError): aggregate([bad])
+        d=aggregate([{"game_id":"2","candidate":{"error":"unresolved"}}])
+        self.assertEqual(d["games"],[])
+        self.assertEqual(d["rejected"],{"no_eligible_export":1})
