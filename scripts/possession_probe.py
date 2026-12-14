@@ -283,6 +283,113 @@ def _check_stable_rating_sample():
     assert audit(ft,{"home":2,"away":0})["possessions"] == {"home":1,"away":0}
     print("Stable rating sample and code-91 regression tests passed")
 
+def side_stability_diagnostic(rows, events, snap):
+    """Compare side-specific observed stability with a conservative gap sensitivity.
+
+    A change by the opponent alone need not exclude this team's own five-player
+    sample. The gap since the previous end is NOT a proven possession start:
+    substitutions there are reported separately, not claimed as live-ball changes.
+    Technical-FT possessions are excluded on both sides. Diagnostic only.
+    """
+    from possession_core import possessions
+    sides = ("home", "away")
+    ends = {p["end"]: p for p in possessions(events)}
+    result = {s: {"observed": Counter(), "gap_sensitive": Counter()} for s in sides}
+    stats = {s: {} for s in sides}
+    points = {s: Counter() for s in sides}
+    active = None
+    previous_end = None
+    for e in events:
+        if e["kind"] == "start":
+            if active is not None:
+                raise ValueError("Overlapping possession in stability diagnostic")
+            active = []
+        if active is None:
+            if e["kind"] == "period_end":
+                previous_end = None
+            continue
+        active.append(e)
+        if e["id"] not in ends:
+            continue
+        p = ends[e["id"]]
+        first = active[0]["source_index"]
+        last = e["source_index"]
+        if not (0 <= first <= last < len(rows)):
+            raise ValueError("Invalid possession source span")
+        technical = any(x.get("technical_ft") for x in active)
+        own_subs = set()
+        for raw in rows[first:last+1]:
+            if integer(raw.get("ActionCD1")) in (86, 87):
+                side = team_side(raw)
+                if side not in sides:
+                    raise ValueError("Unknown substitution side")
+                own_subs.add(side)
+        gap_subs = set()
+        gap_known = (previous_end is not None and previous_end < first
+                     and rows[previous_end].get("Period") is not None
+                     and rows[previous_end].get("Period") == rows[first].get("Period"))
+        if gap_known:
+            for raw in rows[previous_end+1:first]:
+                if integer(raw.get("ActionCD1")) in (86, 87):
+                    side = team_side(raw)
+                    if side not in sides:
+                        raise ValueError("Unknown gap substitution side")
+                    gap_subs.add(side)
+        for s in sides:
+            direction = "off" if s == p["side"] else "def"
+            field = "pts" if direction == "off" else "opp_pts"
+            points[s]["total_" + field] += p["points"]
+            keys = {tuple(sorted(snap[x["id"]][s])) for x in active}
+            if any(len(key) != 5 or len(set(key)) != 5 for key in keys):
+                raise ValueError("Invalid side stability lineup")
+            reason = ("technical_ft" if technical else "own_substitution" if s in own_subs
+                      else "snapshot_change" if len(keys) != 1 else None)
+            if reason:
+                result[s]["observed"][reason] += 1
+                result[s]["gap_sensitive"][reason] += 1
+                points[s]["excluded_" + field] += p["points"]
+                continue
+            result[s]["observed"]["included"] += 1
+            points[s]["included_" + field] += p["points"]
+            row = stats[s].setdefault(next(iter(keys)), dict(off_poss=0,def_poss=0,pts=0,opp_pts=0))
+            row[direction + "_poss"] += 1
+            row[field] += p["points"]
+            gap_reason = ("unknown_gap" if not gap_known else
+                          "gap_substitution" if s in gap_subs else "included")
+            result[s]["gap_sensitive"][gap_reason] += 1
+        previous_end = None if e["kind"] == "period_end" else last
+        active = None
+    if active is not None:
+        raise ValueError("Unfinished stability diagnostic")
+    for s in sides:
+        if any(sum(counts.values()) != len(ends) for counts in result[s].values()):
+            raise ValueError("Side possession conservation failed")
+        if sum(r["off_poss"]+r["def_poss"] for r in stats[s].values()) != result[s]["observed"]["included"]:
+            raise ValueError("Side sample lineup count mismatch")
+        for field in ("pts", "opp_pts"):
+            if (sum(r[field] for r in stats[s].values()) != points[s]["included_" + field]
+                    or points[s]["included_" + field]+points[s]["excluded_" + field] != points[s]["total_" + field]):
+                raise ValueError("Side sample point conservation failed")
+    return {"publishable": False, "total": len(ends),
+            "sides": {s: {**{k:dict(v) for k,v in result[s].items()},
+                          "points":dict(points[s]), "lineup_count":len(stats[s])} for s in sides}}
+
+def _check_side_stability_diagnostic():
+    rows = [dict(ActionCD1=c,HomeAway=s,Period=1) for c,s in
+            [(3,1),(87,2),(86,2),(5,2),(87,1),(86,1),(3,2),(3,1)]]
+    specs = [(0,"start","home"),(0,"made","home"),(3,"start","away"),
+             (3,"miss","away"),(6,"made","away"),(7,"start","home"),(7,"made","home")]
+    ev = [dict(id=i,source_index=j,kind=k,side=s) for i,(j,k,s) in enumerate(specs)]
+    h,a=list(range(5)),list(range(5,10))
+    snaps={e["id"]:{"home":h,"away":a} for e in ev}
+    d=side_stability_diagnostic(rows,ev,snaps)
+    assert d["sides"]["home"]["observed"] == {"included":2,"own_substitution":1}
+    assert d["sides"]["away"]["observed"] == {"included":3}
+    assert d["sides"]["away"]["gap_sensitive"] == {"unknown_gap":1,"gap_substitution":1,"included":1}
+    assert d["sides"]["home"]["points"]["excluded_opp_pts"] == 2
+    assert not d["publishable"]
+    print("Side-specific stability and gap sensitivity regression tests passed")
+
 def audit(g):
     raw=fetch_v2(g["game_id"])
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -375,6 +482,9 @@ def audit(g):
             if sample['included']>min(stable.values()):raise ValueError('Stable sample exceeds snapshot coverage')
             lineup_diagnostic['stable_rating_sample']={k:v for k,v in sample.items() if k!='lineups'}
             lineup_diagnostic['stable_rating_sample']['lineup_counts']={s:len(v) for s,v in sample['lineups'].items()}
+            side_sample=side_stability_diagnostic(rows,events,snap)
+            if any(v['observed'].get('included',0)<sample['included'] for v in side_sample['sides'].values()):raise ValueError('Side sample smaller than shared sample')
+            lineup_diagnostic['side_stability_sample']=side_sample
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
@@ -382,6 +492,7 @@ if __name__=="__main__":
     _check_ft_sequences()
     _check_raw_scoring_events()
     _check_stable_rating_sample()
+    _check_side_stability_diagnostic()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
