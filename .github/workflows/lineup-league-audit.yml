@@ -1,0 +1,39 @@
+name: League lineup evidence audit
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: 'Optional club abbreviation; blank audits the entire season'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lineup-league-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: lineup-league-evidence
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile scripts/lineup_league_audit.py scripts/lineup_clean_periods.py
+      - run: python -m unittest discover -s tests -p test_lineup_sample_aggregate.py -v
+      - name: Audit and preserve separate evidence tiers
+        env:
+          CLUB: ${{ inputs.club }}
+        run: |
+          args=()
+          if [ -n "$CLUB" ]; then args+=(--club "$CLUB"); fi
+          python scripts/lineup_league_audit.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineup-league-evidence
+          path: lineup-league-audit/
