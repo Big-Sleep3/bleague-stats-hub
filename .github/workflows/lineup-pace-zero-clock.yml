@@ -28,7 +28,7 @@ jobs:
           from possession_probe import audit as possession_audit
           ids=set(["506640","506639","506628","506618","506606","506602","506593","506590","506568","506526","506524","506521","506502","506472","506399"])
           games=json.loads(Path('data/defense-games.json').read_text())['games'].values()
-          result=[]
+          result=[]; buckets=[]
           for g in games:
               if str(g['game_id']) not in ids:continue
               raw=fetch_v2(g['game_id']);verified=[]
@@ -38,11 +38,26 @@ jobs:
               evidence=d.get('pace_zero_clock_diagnostic')
               assert evidence is not None,(g['game_id'],d.get('pace_reference_error'),d.get('pace_zero_clock_error'))
               result.append(evidence)
+              bucket=d.get('pace_ft_bucket_reference')
+              if str(g['game_id'])=='506472':
+                  assert bucket is None and d.get('pace_ft_bucket_error')
+              else:
+                  assert bucket is not None,(g['game_id'],d.get('pace_ft_bucket_error'))
+                  buckets.append(bucket)
               print(json.dumps(dict(game_id=g['game_id'],clubs=evidence['clubs'],total=evidence['total'],sides={s:{k:v for k,v in x.items() if k!='unallocated_endings'} for s,x in evidence['sides'].items()}),ensure_ascii=False))
           assert len(result)==len(ids)
           Path('pace-zero-clock-evidence.json').write_text(json.dumps(result,ensure_ascii=False))
+          from lineup_pace_zero_clock import aggregate_ft_buckets
+          assert len(buckets)==14
+          agg=aggregate_ft_buckets(buckets)
+          assert sum(r['zero_clock_ft_endings'] for r in agg['rows'] if r['size']==5)==18
+          assert all((r['pace_per40'] is None)==(r['seconds']==0) for r in agg['rows'])
+          Path('pace-ft-bucket-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          print(json.dumps(dict(ft_bucket_games=len(agg['games']),clubs=len({r['club'] for r in agg['rows']}),rows=len(agg['rows']),zero_clock_endings=18,publishable=False)))
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: pace-zero-clock-evidence
-          path: pace-zero-clock-evidence.json
+          path: |
+            pace-zero-clock-evidence.json
+            pace-ft-bucket-reference.json
