@@ -1,0 +1,95 @@
+"""League-wide read-only audit. Each game fetched once, scopes never pooled."""
+import argparse
+import json
+from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tts_probe import ROOT,fetch_v2
+from lineup_validate import audit as rotation_audit
+from possession_probe import audit as possession_audit
+from lineup_clean_periods import clean_period_reference
+from lineup_sample_aggregate import aggregate
+
+def run(games,out):
+    out.mkdir(parents=True,exist_ok=True)
+    records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]
+    for g in games:
+        gid=str(g["game_id"])
+        s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
+        fresh=[]; near=[]; low=[]
+        try:
+            raw=fetch_v2(gid)
+            try:
+                with redirect_stdout(StringIO()):
+                    rotation_audit(g,fresh,raw=raw,clock_diagnostics=near,unbalanced_clock_diagnostics=low)
+            except Exception as e:s["rotation_error"]=str(e)
+            strict.extend(fresh);clock.extend(near);unbalanced.extend(low)
+            s.update(exact_rotation=bool(fresh),clock_reference=bool(near),unbalanced_clock_reference=bool(low))
+            d=possession_audit(g,raw=raw,verified_games=fresh,
+                clock_reference=near[0] if near and not near[0]["exact_period_match"] else None,
+                unbalanced_clock_reference=low[0] if low else None)
+            diag=d["lineup_diagnostic"]
+            records.append(dict(game_id=gid,candidate=d["possession_candidate"],lineup_diagnostic=diag))
+            s["possession_candidate"]="error" not in d["possession_candidate"]
+            if not s["possession_candidate"]:s["possession_error"]=d["possession_candidate"]["error"].split(":")[0]
+            s["box_mismatches"]=[f"{side}:{k}" for side,checks in d["checks"].items() for k,v in checks.items()
+                                 if v.get("matches") is False or v.get("raw_box_matches") is False]
+            for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export"):
+                s[k]=bool(diag.get(k))
+            if diag.get("error"):s["diagnostic_error"]=diag["error"]
+            if not any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")) and (near or low):
+                try:
+                    p=clean_period_reference(g,raw,(near+low)[0])
+                    if p.get("accepted"):partial.append(p)
+                    s["partial_periods"]=[q["period"] for q in p["accepted"]]
+                    s["excluded_periods"]=[q["period"] for q in p["excluded"]]
+                except Exception as e:s["partial_error"]=str(e)
+        except Exception as e:s["audit_error"]=str(e)
+        statuses.append(s)
+        print(json.dumps(s,ensure_ascii=False),flush=True)
+    scopes=[("strict",{}),("near-clock",{"reference":True}),("unbalanced-box",{"unbalanced":True}),("repaired",{"repaired":True})]
+    seen=set(); report={}
+    for label,opts in scopes:
+        data=aggregate(records,**opts)
+        ids=set(data["games"])
+        if seen&ids:raise ValueError("Duplicate game across reference scopes")
+        seen.update(ids)
+        (out/(label+"-ratings.json")).write_text(json.dumps(data,ensure_ascii=False))
+        report[label]=dict(games=len(ids),clubs=len(data["clubs"]),lineups=len(data["lineups"]),
+                          included=sum(c["included"] for c in data["clubs"].values())//2)
+    partial_ids={g["game_id"] for g in partial}
+    if partial_ids&seen or len(partial_ids)!=len(partial):raise ValueError("Overlapping partial games")
+    club_coverage={}
+    for s in statuses:
+        for c in s["clubs"].values():
+            b=club_coverage.setdefault(c,Counter())
+            b["attempted"]+=1
+            b["exact_rotation"]+=bool(s.get("exact_rotation"))
+            b["rotation_reference"]+=bool(s.get("clock_reference") or s.get("unbalanced_clock_reference"))
+            b["possession_candidate"]+=bool(s.get("possession_candidate"))
+            for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export"):
+                b[k]+=bool(s.get(k))
+            b["partial_reference"]+=bool(s.get("partial_periods"))
+    for name,data in (("clock-reference",clock),("unbalanced-clock-reference",unbalanced),
+                      ("strict-rotation",strict),("partial-reference",partial),("game-status",statuses)):
+        (out/(name+".json")).write_text(json.dumps(dict(publishable=False,games=data),ensure_ascii=False))
+    summary=dict(publishable=False,attempted=len(games),clubs=len(club_coverage),scopes=report,
+                 partial_games=len(partial),partial_periods=sum(len(g["accepted"]) for g in partial),
+                 partial_included=sum(g["included"] for g in partial),
+                 covered_games=len(seen|partial_ids),club_coverage=club_coverage)
+    (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
+    print(json.dumps(summary,ensure_ascii=False),flush=True)
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--club");p.add_argument("--game-id",action="append",default=[])
+    p.add_argument("--output",type=Path,default=Path("lineup-league-audit"))
+    a=p.parse_args()
+    games=list(json.loads((ROOT/"data/defense-games.json").read_text())["games"].values())
+    games=[g for g in games if (not a.club or a.club in (g["home_abbr"],g["away_abbr"])) and
+           (not a.game_id or str(g["game_id"]) in a.game_id)]
+    if not games or (a.game_id and set(a.game_id)!={str(g["game_id"]) for g in games}):raise ValueError("No matching games")
+    games.sort(key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
+    if len({str(g["game_id"]) for g in games})!=len(games):raise ValueError("Duplicate game")
+    run(games,a.output)
