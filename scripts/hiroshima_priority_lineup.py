@@ -109,7 +109,7 @@ def failure_context(raw, game, diagnostic):
     return result
 
 
-def write_clock_scout(out, clock, stats):
+def write_clock_scout(out, clock, stats, *, filename="hiroshima-clock-game-lineups-named.csv"):
     """Named per-game rotation rows, separate from the POSS rating sample."""
     import re
     names={}
@@ -122,13 +122,13 @@ def write_clock_scout(out, clock, stats):
         return next(iter(values)) if len(values)==1 else str(pid)
     def safe(v):
         return "'"+v if v.startswith(("=","+","-","@","\t","\r")) else v
-    with (out/"hiroshima-clock-game-lineups-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    with (out/filename).open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
         w.writerow(["scope","game_id","opponent","players","player_ids","PBP_clock_seconds","PTS","OPP_PTS","plus_minus"])
         for g in clock:
             side=next(s for s in ("home","away") if g["clubs"][s]=="広島")
             other="away" if side=="home" else "home"
-            scope="exact" if g["exact_box_match"] and g["exact_period_match"] else "near_clock_reference_only"
+            scope=g.get("scope") or ("exact" if g["exact_box_match"] and g["exact_period_match"] else "near_clock_reference_only")
             for row in sorted(g["lineups"][side],key=lambda r:(-r["seconds"],r["players"])):
                 w.writerow([scope,g["game_id"],g["clubs"][other],safe(" / ".join(map(name,row["players"]))),
                             " / ".join(map(str,row["players"])),row["seconds"],row["pts"],row["opp_pts"],row["pts"]-row["opp_pts"]])
@@ -144,6 +144,7 @@ def main():
     existing=json.loads((ROOT/"data/rotation-verified.json").read_text())["games"]
     strict={str(g["game_id"]):g for g in existing}
     clock=[]
+    unbalanced_clock=[]
     records=[]
     status=[]
     failures=[]
@@ -161,7 +162,7 @@ def main():
         before=len(clock)
         try:
             with redirect_stdout(buf):
-                rotation_audit(g,new,raw=raw,clock_diagnostics=clock)
+                rotation_audit(g,new,raw=raw,clock_diagnostics=clock,unbalanced_clock_diagnostics=unbalanced_clock)
         except Exception as e:
             state["rotation_error"]=str(e)
         if new:
@@ -176,6 +177,7 @@ def main():
             state[report_key]=next((r[report_key] for r in rotation_reports if report_key in r),None)
         state["exact_rotation"]=gid in strict
         state["near_clock_candidate"]=len(clock)>before
+        state["unbalanced_clock_candidate"]=any(str(v["game_id"])==gid for v in unbalanced_clock)
         try:
             d=possession_audit(g,raw=raw,verified_games=list(strict.values()),
                 clock_reference=clock[-1] if len(clock)>before and not clock[-1]["exact_period_match"] else None)
@@ -224,6 +226,9 @@ def main():
     stats=json.loads((ROOT/"data/stats.json").read_text())
     write_scout_bundle(out,reference,stats,(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
     write_clock_scout(out,clock,stats)
+    assert not ({str(g["game_id"]) for g in clock}&{str(g["game_id"]) for g in unbalanced_clock})
+    write_clock_scout(out,unbalanced_clock,stats,filename="hiroshima-unbalanced-box-clock-only-named.csv")
+    (out/"unbalanced-box-clock-only.json").write_text(json.dumps(dict(publishable=False,scope="unbalanced_official_box_clock_reference_only",games=unbalanced_clock),ensure_ascii=False))
     (out/"possession-failure-context.json").write_text(json.dumps(dict(publishable=False,games=failures),ensure_ascii=False,indent=2))
     with (out/"hiroshima-audit-gates.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
@@ -236,6 +241,7 @@ def main():
                 sum(q["official_team_delta"]!=0 for q in quarters) if quarters else None])
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
+        unbalanced_box_clock_only_games=len(unbalanced_clock),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
         near_clock_rating_games=len(reference["games"]),
         near_clock_hiroshima_five_player_rows=sum(r["club"]==club for r in reference["lineups"]),
