@@ -12,10 +12,11 @@ from lineup_clean_periods import clean_period_reference
 from lineup_sample_aggregate import aggregate
 from lineup_pace_reference import aggregate_pace
 from lineup_pace_zero_clock import aggregate_ft_buckets
+from lineup_zero_tov_reference import aggregate_tov_buckets
 
 def run(games,out):
     out.mkdir(parents=True,exist_ok=True)
-    records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]
+    records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]
     for g in games:
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
@@ -44,6 +45,8 @@ def run(games,out):
             s["pace_reference"]=bool(diag.get("pace_reference"))
             if diag.get("pace_ft_bucket_reference"):pace_ft.append(diag["pace_ft_bucket_reference"])
             s["pace_ft_reference"]=bool(diag.get("pace_ft_bucket_reference"))
+            if diag.get("pace_tov_bucket_reference"):pace_tov.append(diag["pace_tov_bucket_reference"])
+            s["pace_tov_reference"]=bool(diag.get("pace_tov_bucket_reference"))
             if diag.get("pace_reference_error"):s["pace_reference_error"]=diag["pace_reference_error"]
             if not any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")):
                 try:
@@ -84,6 +87,7 @@ def run(games,out):
             b["partial_reference"]+=bool(s.get("partial_periods"))
             b["pace_reference"]+=bool(s.get("pace_reference"))
             b["pace_ft_reference"]+=bool(s.get("pace_ft_reference"))
+            b["pace_tov_reference"]+=bool(s.get("pace_tov_reference"))
     for name,data in (("clock-reference",clock),("unbalanced-clock-reference",unbalanced),
                       ("strict-rotation",strict),("partial-reference",partial),("game-status",statuses)):
         (out/(name+".json")).write_text(json.dumps(dict(publishable=False,games=data),ensure_ascii=False))
@@ -92,7 +96,10 @@ def run(games,out):
     ft_data=aggregate_ft_buckets(pace_ft)
     if set(ft_data["games"])&set(pace_data["games"]):raise ValueError("Overlapping PACE scopes")
     (out/"pace-ft-bucket-reference.json").write_text(json.dumps(ft_data,ensure_ascii=False))
-    summary=dict(publishable=False,pace_ft_reference_games=len(ft_data["games"]),pace_reference_games=len(pace_data["games"]),pace_reference_clubs=len({r["club"] for r in pace_data["rows"]}),pace_reference_rows=len(pace_data["rows"]),attempted=len(games),clubs=len(club_coverage),scopes=report,
+    tov_data=aggregate_tov_buckets(pace_tov)
+    if set(tov_data["games"])&(set(ft_data["games"])|set(pace_data["games"])):raise ValueError("Overlapping TOV PACE scope")
+    (out/"pace-tov-bucket-reference.json").write_text(json.dumps(tov_data,ensure_ascii=False))
+    summary=dict(publishable=False,pace_tov_reference_games=len(tov_data["games"]),pace_ft_reference_games=len(ft_data["games"]),pace_reference_games=len(pace_data["games"]),pace_reference_clubs=len({r["club"] for r in pace_data["rows"]}),pace_reference_rows=len(pace_data["rows"]),attempted=len(games),clubs=len(club_coverage),scopes=report,
                  partial_games=len(partial),partial_periods=sum(len(g["accepted"]) for g in partial),
                  partial_included=sum(g["included"] for g in partial),
                  covered_games=len(seen|partial_ids),club_coverage=club_coverage)
