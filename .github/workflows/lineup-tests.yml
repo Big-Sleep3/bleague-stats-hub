@@ -67,7 +67,7 @@ jobs:
 
   browser-diagnostic:
     needs: official-feed-probe
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4

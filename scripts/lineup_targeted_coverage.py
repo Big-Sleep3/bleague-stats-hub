@@ -23,6 +23,7 @@ def main():
     visited={str(g["game_id"]) for g in old}
     verified=[]
     errors=[]
+    clock_classes=Counter()
     while remaining:
         eligible=[g for g in games if str(g["game_id"]) not in visited and any(c in remaining and attempts[c]<args.per_club for c in clubs(g))]
         if not eligible:break
@@ -31,13 +32,37 @@ def main():
         visited.add(gid)
         for c in clubs(g)&remaining:attempts[c]+=1
         before=len(verified)
+        # Capture the existing audit evidence without changing the strict gate.
+        from contextlib import redirect_stdout
+        from io import StringIO
+        buf=StringIO()
+        failure=None
         try:
-            audit(g,verified)
+            with redirect_stdout(buf):
+                audit(g,verified)
             if len(verified)>before:remaining-=clubs(g)
-            else:errors.append({"game_id":gid,"error":"period BOX mismatch"})
+            else:failure="period BOX mismatch"
         except Exception as e:
-            errors.append({"game_id":gid,"error":str(e)})
-    report={"publishable":False,"existing_clubs":sorted(covered),"initial_missing":sorted(missing),"remaining":sorted(remaining),"attempts":dict(attempts),"games":verified,"errors":errors}
+            failure=str(e)
+        raw=buf.getvalue()
+        print(raw,end="")
+        diag=next((json.loads(line)["box_clock_diagnostics"] for line in raw.splitlines()
+                   if line.startswith("{") and '"box_clock_diagnostics"' in line),None)
+        category="no_clock_evidence"
+        if diag:
+            periods=[q for side in diag.values() for q in side.values()]
+            if any(q["official_team_delta"] for q in periods):
+                category="official_team_seconds_inconsistent"
+            elif any(q["max_player_delta"]>1 for q in periods):
+                category="player_delta_over_one_second"
+            elif any(q["max_player_delta"] for q in periods):
+                category="one_second_player_delta"
+            else:
+                category="exact_clock"
+        clock_classes[category]+=1
+        if failure is not None:
+            errors.append({"game_id":gid,"error":failure,"clock_category":category})
+    report={"publishable":False,"existing_clubs":sorted(covered),"initial_missing":sorted(missing),"remaining":sorted(remaining),"attempts":dict(attempts),"clock_classes":dict(clock_classes),"games":verified,"errors":errors}
     Path(args.output).write_text(json.dumps(report,ensure_ascii=False)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k not in ("games","errors")},ensure_ascii=False))
     print("new exact games:",len(verified))
