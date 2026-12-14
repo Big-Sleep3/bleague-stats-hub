@@ -35,6 +35,17 @@ jobs:
           args=()
           if [ -n "$CLUB" ]; then args+=(--club "$CLUB"); fi
           python scripts/lineup_league_audit.py "${args[@]}"
+      - name: Generate offline club scout pages
+        run: python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
+      - name: Check generated JavaScript
+        run: |
+          python - <<'PY'
+          import re,subprocess
+          from pathlib import Path
+          for p in Path('lineup-league-audit/scout').glob('club-*.html'):
+              js=re.search(r'<script>(.*?)</script>',p.read_text(),re.S).group(1)
+              subprocess.run(['node','--check'],input=js,text=True,check=True)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: lineup-league-evidence
