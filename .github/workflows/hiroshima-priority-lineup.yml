@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/hiroshima-priority-lineup.yml'
       - 'scripts/lineup_adapter.py'
+      - 'scripts/possession_adapter.py'
+      - 'scripts/possession_core.py'
       - 'scripts/hiroshima_priority_lineup.py'
 permissions:
   contents: read
@@ -22,6 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m py_compile scripts/lineup_validate.py scripts/possession_probe.py scripts/hiroshima_priority_lineup.py
+      - run: python -m unittest discover -s tests -p test_possession_core.py -v
       - run: python scripts/hiroshima_priority_lineup.py
       - uses: actions/upload-artifact@v4
         with:
