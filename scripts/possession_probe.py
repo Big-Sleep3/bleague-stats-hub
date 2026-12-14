@@ -3,6 +3,41 @@ import json
 import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
+from possession_ft_diagnostic import ft_sequences, self_test as _check_ft_sequences
+
+def raw_scoring_events(rows):
+    """Keep scoring evidence independent of any possession reconstruction."""
+    points = {1: 3, 3: 2, 4: 2, 7: 1}
+    events = []
+    for i, row in enumerate(rows):
+        code = integer(row.get("ActionCD1"))
+        if code not in points:
+            continue
+        side = team_side(row)
+        if side not in ("home", "away"):
+            raise ValueError("Missing raw scoring side")
+        events.append({"id": len(events), "source_index": i, "side": side,
+                       "kind": "ft_made" if code == 7 else "made",
+                       "points": points[code], "source_no": row.get("No")})
+    return events
+
+def _check_raw_scoring_events():
+    rows = [{"ActionCD1": 8, "HomeAway": 1},
+            {"ActionCD1": 7, "HomeAway": 1, "No": 10},
+            {"ActionCD1": 999, "HomeAway": 2},
+            {"ActionCD1": 1, "HomeAway": 2, "No": 20}]
+    ev = raw_scoring_events(rows)
+    assert [e["source_index"] for e in ev] == [1, 3]
+    assert [e["points"] for e in ev] == [1, 3]
+    assert [e["side"] for e in ev] == ["home", "away"]
+    try:
+        raw_scoring_events([{"ActionCD1": 7}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Missing scoring side accepted")
+    print("Raw scoring event tests passed")
+
 def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
     """Score each basket/FT at its own on-court snapshot, not at possession end."""
     sides = ("home", "away")
@@ -127,6 +162,19 @@ def audit(g):
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
     lineup_diagnostic={"publishable":False}
+    # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
+    try:
+        from possession_snapshots import snapshots
+        raw_events=raw_scoring_events(rows)
+        raw_snap=snapshots(rows,raw_events)
+        verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
+        match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
+        actual=None
+        if match:
+            actual={side:[dict(r,players=[str(p) for p in r['players']]) for r in match['lineups'][side]] for side in ('home','away')}
+        lineup_diagnostic['raw_scoring_attribution']=scoring_event_diagnostic(raw_events,raw_snap,{s:g[s]['box']['PTS'] for s in ('home','away')},actual)
+    except Exception as e:
+        lineup_diagnostic['raw_scoring_error']=str(e)
     if "error" not in candidate:
         try:
             from possession_adapter import normalize
@@ -152,9 +200,11 @@ def audit(g):
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
         except Exception as e:lineup_diagnostic["error"]=str(e)
-    return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     _check_scoring_event_diagnostic()
+    _check_ft_sequences()
+    _check_raw_scoring_events()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
@@ -177,10 +227,13 @@ if __name__=="__main__":
                     failures[reason]+=1
                     bucket=samples.setdefault(reason,[])
                     if len(bucket)<3:
-                        bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"]})
+                        bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"],"ft_sequences":d["ft_sequences"]})
                 elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
                 else:failures["BOX mismatch or missing"]+=1
-                print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]},ensure_ascii=False))
+                report={"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]}
+                if args.game_id and "error" in c:
+                    report["ft_sequences"]=d["ft_sequences"]
+                print(json.dumps(report,ensure_ascii=False))
             except Exception as e:failures[type(e).__name__]+=1
         (ROOT/"possession-failure-samples.json").write_text(json.dumps(samples,ensure_ascii=False))
         print(json.dumps({"attempted":len(ordered),"candidate_passed":passed,"failures":dict(failures),"publishable":False}))
