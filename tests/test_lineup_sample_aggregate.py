@@ -124,3 +124,46 @@ class AggregateTests(unittest.TestCase):
         d["repaired_export_gates"]["documented_repair_conservation"]=False
         with self.assertRaises(ValueError):aggregate([record],repaired=True)
         with self.assertRaises(ValueError):aggregate([record],repaired=True,reference=True)
+
+    def test_clean_period_reference_excludes_missing_turnover(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+        try:
+            from lineup_clean_periods import clean_period_reference,group_rows,onoff_rows,FIELDS
+            sides={"home":["11","12","13","14","15"],"away":["21","22","23","24","25"]}
+            raw={"PlayByPlays":[],"HomeBoxscores":[],"AwayBoxscores":[]}
+            rows=raw["PlayByPlays"]
+            def row(p,c,side=None,pid=None,clock="0:00"):
+                return dict(Period=p,ActionCD1=c,HomeAway={"home":1,"away":2}.get(side),
+                            PlayerID1=pid,No=len(rows)*1000+1000,RestTime=clock,PlayText="")
+            for side in sides:
+                for pid in sides[side]:rows.append(row(1,86,side,pid,"10:00"))
+            for p in (1,2):
+                rows.append(row(p,3,"home","11","9:00"))
+                rows.append(row(p,3,"away","21","8:00"))
+                rows.append(row(p,83))
+                for side in sides:
+                    box=raw[side.title()+"Boxscores"]
+                    totals=dict.fromkeys(FIELDS,0)
+                    totals.update(PT2M=1,PT2A=1,Point=2,TO=int(side=="home" and p==2))
+                    box.append(dict(totals,Category=3,PeriodCategory=p))
+                    for pid in sides[side]:
+                        box.append(dict(Category=1,PeriodCategory=p,PlayerID=pid,TO=int(pid=="11" and p==2)))
+                    box.append(dict(Category=2,PeriodCategory=p,PlayerID="",TO=0))
+            game=dict(game_id="1",home_abbr="広島",away_abbr="相手",
+                      home={"box":{"PTS":4}},away={"box":{"PTS":4}})
+            ref=dict(game_id="1",publishable=False,clock_basis="unmodified_official_pbp_integer_clock",
+                     clubs={"home":"広島","away":"相手"},lineups={s:[dict(players=ids,pts=4,opp_pts=4)] for s,ids in sides.items()})
+            d=clean_period_reference(game,raw,ref)
+            self.assertEqual([q["period"] for q in d["accepted"]],[1])
+            self.assertEqual(d["excluded"][0]["period"],2)
+            self.assertEqual(d["included"],2)
+            self.assertEqual(d["lineups"]["home"][0]["pts"],2)
+            self.assertEqual(len(group_rows(d["lineups"]["home"])),26)
+            self.assertEqual(len(onoff_rows(d["lineups"]["home"])),5)
+            bad=deepcopy(ref)
+            bad["lineups"]["home"][0]["pts"]=3
+            with self.assertRaises(ValueError):clean_period_reference(game,raw,bad)
+        finally:
+            sys.path.pop(0)
