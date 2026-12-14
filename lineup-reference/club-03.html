@@ -150,6 +150,11 @@ function selectTier(){
  $("tierLabel").textContent=en?"Evidence scope":"参考データ区分";
  render();
 }
+function activeConditions(){
+ if($("mode").value==="onoff")return [[],[]];
+ return [[...new Set([$("includePlayer").value,...extraOn].filter(Boolean))],[...new Set([$("excludePlayer").value,...extraOff].filter(Boolean))]];
+}
+function conditionNames(ids){return ids.map(playerName).join(" / ")}
 let rotationRows=[];
 function rotationRender(){
  $("rotationTitle").textContent=en?"GAME ROTATION · FIVE PLAYER LINEUPS":"試合別ローテーション・5人組";
@@ -162,12 +167,15 @@ function rotationRender(){
  const headers=["LINEUP","PBP MIN","PTS","OPP PTS","+/-"];
  const head=table.createTHead().insertRow(),body=table.createTBody();
  for(const h of headers){const th=document.createElement("th");th.textContent=h;head.append(th)}
- rotationRows=[["SCOPE","GAME ID",...headers]];
- for(const r of [...g.rows].sort((a,b)=>b.seconds-a.seconds)){
+ const [on,off]=activeConditions(),selected=filterConditions(g.rows.map(r=>({...r,players:r.players.map(String)})),on,off);
+ rotationRows=[["SCOPE","GAME ID","ON REQUIRED","OFF REQUIRED",...headers]];
+ for(const r of selected.sort((a,b)=>b.seconds-a.seconds)){
   const cells=[r.players.map(x=>playerName(String(x))).join(" / "),fmt(r.seconds/60),r.pts,r.opp_pts,r.pts-r.opp_pts];
   const tr=body.insertRow();for(const v of cells)tr.insertCell().textContent=v;
-  rotationRows.push([g.scope,g.id,...cells]);
+  rotationRows.push([g.scope,g.id,conditionNames(on),conditionNames(off),...cells]);
  }
+ $("rotationCsv").disabled=rotationRows.length<2;
+ if(on.length||off.length)$("rotationScope").textContent+=" · ON: "+(conditionNames(on)||"—")+" · OFF: "+(conditionNames(off)||"—")+" · "+fmt(selected.reduce((n,r)=>n+r.seconds,0)/60)+" MIN";
 }
 for(const g of hub.rotations)$("rotationGame").add(new Option(g.date+" "+g.opponent,g.id));
 $("rotationGame").onchange=rotationRender;
@@ -179,16 +187,28 @@ $("rotationCsv").onclick=()=>{
 let paceRows=[];
 function paceRender(){
  const rows=hub.pace||[],size=Number($("paceSize").value),min=Math.max(0,Number($("paceMin").value)||0);
+ const [on,off]=activeConditions(),conditioned=on.length||off.length;
+ let selected=rows.filter(r=>r.size===size);
+ if(conditioned){
+  const groups=new Map();
+  for(const r of filterConditions(rows.filter(r=>r.size===5),on,off))for(const players of combinationsForCondition(r.players,size)){
+   const key=JSON.stringify(players);
+   if(!groups.has(key))groups.set(key,{players,size,seconds:0,off_poss:0,def_poss:0,games:new Set()});
+   const t=groups.get(key);for(const k of ["seconds","off_poss","def_poss"])t[k]+=r[k];for(const g of r.games)t.games.add(g);
+  }
+  selected=[...groups.values()].map(r=>({...r,games:[...r.games].sort(),pace_per40:r.seconds?1200*(r.off_poss+r.def_poss)/r.seconds:null}));
+ }
  $("paceNote").textContent=en?"Exact clock only; possession-end attribution, separate from stable-sample RTG. No estimate for missing games.":"厳密出場時間照合済みの試合のみ。POSS終了時帰属。安定POSSのRTGとは別指標。未採用試合の推計なし。";
  const t=$("paceTable");t.replaceChildren();
  const headers=["LINEUP","GP","MIN","OFF POSS","DEF POSS","PACE /40"];
  const head=t.createTHead().insertRow(),body=t.createTBody();
  for(const h of headers){const th=document.createElement("th");th.textContent=h;head.append(th)}
- paceRows=[["SCOPE","GAME IDS",...headers]];
- for(const r of rows.filter(r=>r.size===size&&r.seconds>=min*60).sort((a,b)=>b.seconds-a.seconds)){
+ if(conditioned)$("paceNote").textContent+=" · ON: "+(conditionNames(on)||"—")+" · OFF: "+(conditionNames(off)||"—");
+ paceRows=[["SCOPE","GAME IDS","ON REQUIRED","OFF REQUIRED",...headers]];
+ for(const r of selected.filter(r=>r.seconds>=min*60).sort((a,b)=>b.seconds-a.seconds)){
   const cells=[r.players.map(playerName).join(" / "),r.games.length,fmt(r.seconds/60),r.off_poss,r.def_poss,fmt(r.pace_per40)];
   const tr=body.insertRow();for(const v of cells)tr.insertCell().textContent=v;
-  paceRows.push(["possession_end_attributed_per40_exact_clock_reference",r.games.join(" / "),...cells]);
+  paceRows.push(["possession_end_attributed_per40_exact_clock_reference",r.games.join(" / "),conditionNames(on),conditionNames(off),...cells]);
  }
  $("paceCsv").disabled=paceRows.length<2;
 }
@@ -201,4 +221,7 @@ $("paceCsv").onclick=()=>{
 $("tier").onchange=selectTier;
 $("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender();paceRender()};
 tierOptions();selectTier();rotationRender();paceRender();
+$("playerConditions").addEventListener("change",()=>{rotationRender();paceRender()});
+$("clearConditions").addEventListener("click",()=>{rotationRender();paceRender()});
+$("mode").addEventListener("input",()=>{rotationRender();paceRender()});
 </script></body></html>
