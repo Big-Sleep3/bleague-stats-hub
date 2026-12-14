@@ -741,6 +741,35 @@ def _check_delayed_rebound_repair():
     assert repair_interleaved_periods(regulation+ot)[1]==[]
     print("Delayed rebound, period interleaving and standalone technical FT regression tests passed")
 
+
+def failure_trace(exc, candidate_rows):
+    """Capture the failing *attempted* chronology, including after a repair."""
+    fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3",
+            "PlayerID1","PlayText","Score")
+    result={}
+    trace=exc.__traceback__
+    index=None
+    while trace is not None:
+        frame=trace.tb_frame
+        local=frame.f_locals
+        if frame.f_code.co_name=="normalize" and type(local.get("i")) is int:
+            index=local["i"]
+            result["state"]={k:local.get(k) for k in
+                ("active","remaining","ft_side","retained","technical","technical_side")}
+            result["recent_normalized_events"]=local.get("events",[])[-12:]
+        elif frame.f_code.co_name=="possessions":
+            event=local.get("e",{})
+            if type(event.get("source_index")) is int:
+                index=event["source_index"]
+                result["state"]={k:local.get(k) for k in ("side","pending","points")}
+                result["normalized_event"]=event
+        trace=trace.tb_next
+    if index is not None and 0<=index<len(candidate_rows):
+        result["source_index"]=index
+        result["window"]=[dict(source_index=j,**{k:candidate_rows[j].get(k) for k in fields})
+                          for j in range(max(0,index-18),min(len(candidate_rows),index+19))]
+    return result
+
 def audit(g, *, raw=None, verified_games=None, clock_reference=None):
     if raw is None:raw=fetch_v2(g["game_id"])
     verified=verified_games if verified_games is not None else json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
@@ -789,6 +818,7 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
             v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
     candidate_rows=rows
     repairs=[]
+    failed_trace=None
     try:
         from possession_adapter import audit as audit_possessions
         try:
@@ -805,7 +835,9 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
             candidate=audit_possessions(candidate_rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
+        failed_trace=failure_trace(e,candidate_rows)
     lineup_diagnostic={"publishable":False,"chronology_repairs":repairs}
+    if failed_trace is not None:lineup_diagnostic["failure_trace"]=failed_trace
     box_pass=all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in checks.values() for v in side.values())
     # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
     try:
