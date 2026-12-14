@@ -794,6 +794,26 @@ def _check_delayed_rebound_repair():
     print("Delayed rebound, period interleaving, buzzer DREB and technical FT regression tests passed")
 
 
+
+def documented_repair_conservation(rows, repaired_rows, repairs):
+    """Permit only documented rebound moves and period grouping, no edits.
+    All non-rebound events must preserve within-period identity/order.
+    """
+    allowed={"linked_late_oreb_before_same_clock_putback",
+             "interleaved_regulation_and_overtime_periods",
+             "linked_buzzer_dreb_before_opponent_heave"}
+    if not repairs or any(r.get("reason") not in allowed for r in repairs):
+        return False
+    if Counter(map(id,rows))!=Counter(map(id,repaired_rows)):
+        return False
+    periods={r.get("Period") for r in rows}
+    if None in periods:return False
+    for p in periods:
+        a=[id(r) for r in rows if r.get("Period")==p and integer(r.get("ActionCD1")) not in (9,10,18,19)]
+        b=[id(r) for r in repaired_rows if r.get("Period")==p and integer(r.get("ActionCD1")) not in (9,10,18,19)]
+        if a!=b:return False
+    return True
+
 def failure_trace(exc, candidate_rows):
     """Capture the failing *attempted* chronology, including after a repair."""
     fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3",
@@ -980,6 +1000,26 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                     "raw_clock_scoring_match":raw_match.get("verified_lineup_match") is True,
                     "normalized_clock_scoring_match":norm_match.get("verified_lineup_match") is True,
                     "no_chronology_repairs":not repairs,"club_ids":gates["club_ids"]}
+                if repairs:
+                    from lineup_sample_aggregate import REPAIRED_SCOPE
+                    # Independent score attribution: only group raw rows by period.
+                    # Never use the repaired rebound order to establish score lineups.
+                    independent_rows=sorted(rows,key=lambda row:integer(row.get("Period")))
+                    independent_events=raw_scoring_events(independent_rows)
+                    try:
+                        independent_snap=snapshots(independent_rows,independent_events)
+                        im=scoring_event_diagnostic(independent_events,independent_snap,scores,reference_rows)
+                    except ValueError:
+                        im={}
+                    repair_gates={"box_counts":box_pass,"near_clock_rotation":near,
+                        "independent_period_scoring_match":im.get("verified_lineup_match") is True,
+                        "normalized_clock_scoring_match":norm_match.get("verified_lineup_match") is True,
+                        "documented_repair_conservation":documented_repair_conservation(rows,candidate_rows,repairs),
+                        "club_ids":gates["club_ids"]}
+                    lineup_diagnostic["repaired_export_gates"]=repair_gates
+                    if all(repair_gates.values()):
+                        lineup_diagnostic["repaired_export"]={"publishable":False,"scope":REPAIRED_SCOPE,
+                            "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
                 lineup_diagnostic["near_clock_export_gates"]=rg
                 if all(rg.values()) and not gates["exact_rotation"]:
                     lineup_diagnostic["near_clock_export"]={"publishable":False,"scope":REFERENCE_SCOPE,
