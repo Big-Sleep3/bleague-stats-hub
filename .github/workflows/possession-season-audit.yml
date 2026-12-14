@@ -1,5 +1,9 @@
 name: Possession season audit
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/possession-season-audit.yml'
   workflow_dispatch:
     inputs:
       game_ids:
@@ -8,6 +12,9 @@ on:
         type: string
 permissions:
   contents: read
+concurrency:
+  group: possession-season-audit
+  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -28,10 +35,48 @@ jobs:
           done
           if [ "${#args[@]}" -eq 0 ]; then args=(--all); fi
           python scripts/possession_probe.py "${args[@]}" > possession-audit.log
-      - run: tail -n 1 possession-audit.log
+      - name: Summarize full-season diagnostic coverage
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          records=[]
+          for line in Path('possession-audit.log').read_text().splitlines():
+              if line.startswith('{'):
+                  records.append(json.loads(line))
+          summary=records[-1]
+          assert 'attempted' in summary and 'candidate_passed' in summary
+          assert summary['attempted']>0
+          assert summary['candidate_passed']+sum(summary['failures'].values())==summary['attempted']
+          games=[r for r in records[:-1] if 'candidate' in r]
+          assert len({str(r['game_id']) for r in games})==len(games)
+          counts=Counter()
+          for g in games:
+              d=g.get('lineup_diagnostic',{})
+              raw=d.get('raw_scoring_attribution',{})
+              counts['raw_scoring_conserved']+=int(raw.get('score_conservation_match') is True)
+              counts['raw_scoring_verified_lineup_match']+=int(raw.get('verified_lineup_match') is True)
+              sample=d.get('stable_rating_sample')
+              if not sample or 'error' in d:
+                  continue
+              counts['stable_sample_games']+=1
+              counts['stable_total_poss']+=sample['total']
+              counts['stable_included_poss']+=sample['included']
+              side=d.get('side_stability_sample',{})
+              if side:
+                  counts['side_sample_games']+=1
+                  counts['side_total_poss']+=2*side['total']
+                  counts['side_included_poss']+=sum(v['observed'].get('included',0) for v in side['sides'].values())
+                  counts['gap_sensitive_included_poss']+=sum(v['gap_sensitive'].get('included',0) for v in side['sides'].values())
+          report={**summary,'diagnostic_game_records':len(games),'coverage_counts':dict(counts),'publishable':False}
+          Path('possession-audit-summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(report,ensure_ascii=False))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: possession-season-audit
           path: |
             possession-audit.log
             possession-failure-samples.json
+            possession-audit-summary.json
