@@ -60,8 +60,15 @@ def audit(g):
             from possession_snapshots import snapshots
             from possession_lineups import stable_possession_totals
             events=normalize(rows)
-            totals,excluded=stable_possession_totals(events,snapshots(rows,events))
-            lineup_diagnostic.update(excluded=excluded,stable={side:sum(v.values()) for side,v in totals.items()})
+            snap=snapshots(rows,events)
+            totals,excluded=stable_possession_totals(events,snap)
+            from possession_lineups import reconcile,substitution_diagnostics
+            reconcile(events,snap,{s:g[s]['box']['PTS'] for s in ('home','away')})
+            lineup_diagnostic['changes']=substitution_diagnostics(events,snap)['counts']
+            lineup_diagnostic['conservation_match']=True
+            stable={side:sum(v.values()) for side,v in totals.items()}
+            if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
+            lineup_diagnostic.update(excluded=excluded,stable=stable)
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
