@@ -1,0 +1,67 @@
+name: Hiroshima unbalanced BOX PACE pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-unbalanced-pace-hiroshima.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineup-league-evidence
+          path: /tmp/lineup-baseline
+          run-id: '49355030689'
+          github-token: ${{ github.token }}
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from tts_probe import fetch_v2
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          from possession_adapter import normalize
+          from possession_snapshots import snapshots
+          from lineup_pace_near_clock import unbalanced_pace,aggregate_unbalanced_pace
+          ids=set(json.loads(Path('/tmp/lineup-baseline/unbalanced-box-ratings.json').read_text())['games'])
+          games=[g for g in json.loads(Path('data/defense-games.json').read_text())['games'].values() if '広島' in (g['home_abbr'],g['away_abbr']) and str(g['game_id']) in ids]
+          assert len(games)==6
+          out=[];status=[]
+          for g in games:
+              s=dict(game_id=str(g['game_id']),accepted=False)
+              try:
+                  raw=fetch_v2(g['game_id']);exact=[];low=[]
+                  with redirect_stdout(StringIO()):
+                      try:rotation_audit(g,exact,raw=raw,unbalanced_clock_diagnostics=low)
+                      except ValueError:pass
+                      if not low:raise ValueError('No unbalanced clock evidence')
+                      d=possession_audit(g,raw=raw,verified_games=exact,unbalanced_clock_reference=low[0])
+                  diag=d['lineup_diagnostic']
+                  if not diag.get('unbalanced_export'):raise ValueError('Unbalanced scoring gates failed')
+                  events=normalize(raw['PlayByPlays']);snap=snapshots(raw['PlayByPlays'],events)
+                  ref=unbalanced_pace(events,snap,low[0],d['possession_candidate']['possessions'],diag['unbalanced_export_gates'])
+                  out.append(ref);s['accepted']=True
+              except Exception as e:s['reason']=str(e).split(':')[0]
+              status.append(s);print(json.dumps(s,ensure_ascii=False))
+          agg=aggregate_unbalanced_pace(out)
+          Path('hiroshima-unbalanced-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          Path('hiroshima-unbalanced-pace-status.json').write_text(json.dumps(status,ensure_ascii=False))
+          print(json.dumps(dict(attempted=len(games),accepted=len(out),clubs=len({r['club'] for r in agg['rows']}),rows=len(agg['rows']),publishable=False)))
+          assert out
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hiroshima-unbalanced-pace-evidence
+          path: hiroshima-unbalanced-pace-*.json
