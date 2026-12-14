@@ -78,7 +78,8 @@ def failure_context(raw, game, diagnostic):
             "ActionCD3","PlayerID1","PlayText","Score")
     result=dict(game_id=str(game["game_id"]),publishable=False,
                 original_error=diagnostic["possession_candidate"]["error"],
-                ft_sequences=diagnostic["ft_sequences"],box_checks=diagnostic["checks"])
+                ft_sequences=diagnostic["ft_sequences"],box_checks=diagnostic["checks"],
+                attempted_trace=diagnostic["lineup_diagnostic"].get("failure_trace"))
     try:
         raw_audit(rows,{s:game[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as exc:
@@ -165,6 +166,14 @@ def main():
             state["rotation_error"]=str(e)
         if new:
             strict[gid]=new[0]
+        # Keep all observed official quarter time discrepancies.
+        rotation_reports=[]
+        for line in buf.getvalue().splitlines():
+            if not line.startswith("{"):continue
+            try:rotation_reports.append(json.loads(line))
+            except ValueError:continue
+        for report_key in ("box_clock_diagnostics","period_seconds_delta","rotation_boundary_candidates"):
+            state[report_key]=next((r[report_key] for r in rotation_reports if report_key in r),None)
         state["exact_rotation"]=gid in strict
         state["near_clock_candidate"]=len(clock)>before
         try:
@@ -176,6 +185,10 @@ def main():
             state["stable_export"]=bool(record["lineup_diagnostic"].get("stable_export"))
             state["near_clock_rating_export"]=bool(record["lineup_diagnostic"].get("near_clock_export"))
             state["near_clock_rating_gates"]=record["lineup_diagnostic"].get("near_clock_export_gates",{})
+            state["box_checks"]=d["checks"]
+            state["chronology_repair_reasons"]=[r["reason"] for r in record["lineup_diagnostic"].get("chronology_repairs",[])]
+            state["box_mismatch_fields"]=[f"{side}:{field}" for side,checks in d["checks"].items()
+                for field,check in checks.items() if check.get("matches") is False or check.get("raw_box_matches") is False]
             if record["lineup_diagnostic"].get("error"):state["diagnostic_error"]=record["lineup_diagnostic"]["error"]
             if not state["possession_candidate"]:
                 state["possession_error"]=record["candidate"]["error"].split(":")[0]
@@ -185,7 +198,7 @@ def main():
         except Exception as e:
             state["possession_error"]=str(e)
         status.append(state)
-        print(json.dumps(state,ensure_ascii=False),flush=True)
+        print(json.dumps({k:v for k,v in state.items() if k not in ("box_clock_diagnostics","period_seconds_delta","rotation_boundary_candidates","box_checks")},ensure_ascii=False),flush=True)
     pooled=aggregate(records)
     (out/"strict-stable-rating-candidates.json").write_text(json.dumps(pooled,ensure_ascii=False))
     reference=aggregate(records,reference=True)
@@ -212,6 +225,15 @@ def main():
     write_scout_bundle(out,reference,stats,(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
     write_clock_scout(out,clock,stats)
     (out/"possession-failure-context.json").write_text(json.dumps(dict(publishable=False,games=failures),ensure_ascii=False,indent=2))
+    with (out/"hiroshima-audit-gates.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["game_id","date","opponent","exact_rotation","near_clock_candidate","possession_candidate","reference_rtg","box_mismatches","repair_reasons","max_period_player_delta_seconds","unbalanced_official_periods"])
+        for s in status:
+            quarters=[q for side in (s.get("box_clock_diagnostics") or {}).values() for q in side.values()]
+            w.writerow([s["game_id"],s["date"],s["opponent"],s.get("exact_rotation"),s.get("near_clock_candidate"),
+                s.get("possession_candidate"),s.get("near_clock_rating_export")," / ".join(s.get("box_mismatch_fields",[])),
+                " / ".join(s.get("chronology_repair_reasons",[])),max((q["max_player_delta"] for q in quarters),default=None),
+                sum(q["official_team_delta"]!=0 for q in quarters) if quarters else None])
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
