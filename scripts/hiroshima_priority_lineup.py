@@ -14,11 +14,12 @@ from possession_probe import audit as possession_audit
 from lineup_sample_aggregate import aggregate
 
 
-def write_scout_bundle(out, reference, stats, viewer):
+def write_scout_bundle(out, reference, stats, viewer, *, unbalanced=False):
     """Generate offline Hiroshima-only diagnostic exports; never publish."""
     import re
     club="広島"
-    scope="near_clock_observed_stable_possessions_reference_only"
+    from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE
+    scope=UNBALANCED_SCOPE if unbalanced else REFERENCE_SCOPE
     if reference.get("publishable") is not False or reference.get("scope") != scope:
         raise ValueError("Unexpected reference scope")
     if club not in reference["clubs"]:
@@ -43,7 +44,8 @@ $("club").add(new Option("広島","広島"));$("club").value="広島";
 $("min").value="20";
 render();
 </script>''')
-    (out/"hiroshima-scout-offline.html").write_text(viewer,encoding="utf-8")
+    if not unbalanced:
+        (out/"hiroshima-scout-offline.html").write_text(viewer,encoding="utf-8")
     name_map={}
     for p in players:
         pid=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p["url"])[1]
@@ -58,12 +60,13 @@ render();
     metric_headers=[side+"_"+k for side in ("offense","defense") for k in metric_keys]
     def metrics(row):
         return [row[k] for k in fields]+[row["sample_metrics"][side][k] for side in ("offense","defense") for k in metric_keys]
-    with (out/"hiroshima-reference-lineups-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    prefix="hiroshima-unbalanced-box-reference" if unbalanced else "hiroshima-reference"
+    with (out/(prefix+"-lineups-named.csv")).open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
         w.writerow(["scope","size","players","player_ids","GP","game_ids",*fields,*metric_headers])
         for row in sorted(selected["lineups"]+selected["groups"],key=lambda r:(-len(r["players"]),-r["off_poss"]-r["def_poss"],r["players"])):
             w.writerow([scope,len(row["players"]),safe(" / ".join(map(label,row["players"])))," / ".join(row["players"]),len(row["games"])," / ".join(row["games"]),*metrics(row)])
-    with (out/"hiroshima-reference-onoff-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    with (out/(prefix+"-onoff-named.csv")).open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
         w.writerow(["scope","player","player_id","GP","game_ids","net_rtg_diff",*[state+"_"+k for state in ("on","off") for k in (*fields,*metric_headers)]])
         for row in selected["onoff"]:
@@ -180,13 +183,16 @@ def main():
         state["unbalanced_clock_candidate"]=any(str(v["game_id"])==gid for v in unbalanced_clock)
         try:
             d=possession_audit(g,raw=raw,verified_games=list(strict.values()),
-                clock_reference=clock[-1] if len(clock)>before and not clock[-1]["exact_period_match"] else None)
+                clock_reference=clock[-1] if len(clock)>before and not clock[-1]["exact_period_match"] else None,
+                unbalanced_clock_reference=next((v for v in unbalanced_clock if str(v["game_id"])==gid),None))
             record={"game_id":gid,"candidate":d["possession_candidate"],"lineup_diagnostic":d["lineup_diagnostic"]}
             records.append(record)
             state["possession_candidate"]="error" not in record["candidate"]
             state["stable_export"]=bool(record["lineup_diagnostic"].get("stable_export"))
             state["near_clock_rating_export"]=bool(record["lineup_diagnostic"].get("near_clock_export"))
             state["near_clock_rating_gates"]=record["lineup_diagnostic"].get("near_clock_export_gates",{})
+            state["unbalanced_rating_export"]=bool(record["lineup_diagnostic"].get("unbalanced_export"))
+            state["unbalanced_rating_gates"]=record["lineup_diagnostic"].get("unbalanced_export_gates",{})
             state["box_checks"]=d["checks"]
             state["chronology_repair_reasons"]=[r["reason"] for r in record["lineup_diagnostic"].get("chronology_repairs",[])]
             state["box_mismatch_fields"]=[f"{side}:{field}" for side,checks in d["checks"].items()
@@ -204,7 +210,10 @@ def main():
     pooled=aggregate(records)
     (out/"strict-stable-rating-candidates.json").write_text(json.dumps(pooled,ensure_ascii=False))
     reference=aggregate(records,reference=True)
+    unbalanced_reference=aggregate(records,unbalanced=True)
     assert not set(reference["games"])&set(pooled["games"])
+    assert not set(unbalanced_reference["games"])&(set(reference["games"])|set(pooled["games"]))
+    (out/"unbalanced-box-stable-rating-reference.json").write_text(json.dumps(unbalanced_reference,ensure_ascii=False))
     (out/"near-clock-stable-rating-reference.json").write_text(json.dumps(reference,ensure_ascii=False))
     (out/"clock-diagnostic-games.json").write_text(json.dumps(dict(publishable=False,games=clock),ensure_ascii=False))
     # Separate exact and near-clock buckets. GP counts distinct games.
@@ -224,7 +233,9 @@ def main():
         for (tier,n,players),r in sorted(rows.items(),key=lambda x:(x[0][0],x[0][1],-x[1]["seconds"],x[0][2])):
             writer.writerow([tier,n," / ".join(players),len(r["games"]),r["seconds"],r["pts"],r["opp_pts"],r["pts"]-r["opp_pts"]])
     stats=json.loads((ROOT/"data/stats.json").read_text())
-    write_scout_bundle(out,reference,stats,(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
+    viewer=(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text()
+    write_scout_bundle(out,reference,stats,viewer)
+    write_scout_bundle(out,unbalanced_reference,stats,viewer,unbalanced=True)
     write_clock_scout(out,clock,stats)
     assert not ({str(g["game_id"]) for g in clock}&{str(g["game_id"]) for g in unbalanced_clock})
     write_clock_scout(out,unbalanced_clock,stats,filename="hiroshima-unbalanced-box-clock-only-named.csv")
@@ -242,6 +253,8 @@ def main():
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         unbalanced_box_clock_only_games=len(unbalanced_clock),
+        unbalanced_box_rating_reference_games=len(unbalanced_reference["games"]),
+        unbalanced_box_rating_hiroshima_five_player_rows=sum(r["club"]==club for r in unbalanced_reference["lineups"]),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
         near_clock_rating_games=len(reference["games"]),
         near_clock_hiroshima_five_player_rows=sum(r["club"]==club for r in reference["lineups"]),
