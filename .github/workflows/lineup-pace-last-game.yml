@@ -1,0 +1,44 @@
+name: Diagnose final strict PACE game
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-pace-last-game.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from tts_probe import fetch_v2
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          from possession_adapter import normalize
+          from possession_snapshots import snapshots
+          from possession_core import possessions
+          g=next(g for g in json.loads(Path('data/defense-games.json').read_text())['games'].values() if str(g['game_id'])=='506472')
+          raw=fetch_v2(g['game_id']);verified=[]
+          with redirect_stdout(StringIO()):
+              rotation_audit(g,verified,raw=raw)
+              d=possession_audit(g,raw=raw,verified_games=verified)['lineup_diagnostic']
+          evidence=d['pace_zero_clock_diagnostic']
+          print(json.dumps(evidence,ensure_ascii=False))
+          Path('last-pace-raw.json').write_text(json.dumps(raw,ensure_ascii=False))
+          Path('last-pace-verified.json').write_text(json.dumps(verified,ensure_ascii=False))
+          Path('last-pace-diagnostic.json').write_text(json.dumps(d,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: last-pace-game-evidence
+          path: last-pace-*.json
