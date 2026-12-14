@@ -32,6 +32,14 @@ try{
    assert.equal(actual,expected.size,club+' '+mode);
   }
   await page.locator('#mode').selectOption('5');
+  await page.locator('#extraTitle').click();
+  const on2=first.players[1];
+  const off2=rows.flatMap(r=>r.players).find(id=>!first.players.includes(id)&&id!==off);
+  await page.locator('#extraOn input[value="'+on2+'"]').check();
+  if(off2)await page.locator('#extraOff input[value="'+off2+'"]').check();
+  const multi=eligible.filter(r=>r.players.includes(on2)&&(!off2||!r.players.includes(off2)));
+  assert.equal(await page.locator('#table tbody tr').count(),multi.length,club+' multi');
+  assert.ok((await page.locator('#conditionSummary').textContent()).includes(multi.reduce((n,r)=>n+r.off_poss+r.def_poss,0)+' POSS'),club+' multi POSS');
   await page.locator('#excludePlayer').selectOption(on);
   assert.equal(await page.locator('#table tbody tr').count(),0);
   await page.locator('#clearConditions').click();
