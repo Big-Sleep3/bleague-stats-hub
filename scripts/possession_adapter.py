@@ -6,6 +6,40 @@ if __package__:
 else:
     from possession_core import possessions
 import re
+def _standalone_technical_context(rows, i, fouling_side):
+    """Verified 506658 pattern: DREB, non-shooting foul, technical FT, same offense.
+
+    Only accept an explicit same-period rebound and a same-clock zero-FT
+    personal foul, then one technical attempt followed by a shot/turnover
+    by the rebound team. No independent possession is added for the FT.
+    Other resumption/ownership situations remain unsupported.
+    """
+    r=rows[i]
+    period,clock=r.get("Period"),r.get("RestTime")
+    if period is None or clock is None:
+        return False
+    def code(x): return int(x["ActionCD1"])
+    def side(x): return int(x.get("HomeAway") or 0)
+    def same_period(x): return x.get("Period")==period
+    recipient=3-fouling_side
+    live={1,2,3,4,5,6,7,8,9,10,13,17,18,19,83}
+    fouls={20,21,22,23,24,25,91,93,94}
+    before=next((x for x in reversed(rows[:i]) if code(x) in live),None)
+    foul=next((x for x in reversed(rows[:i]) if code(x) in fouls),None)
+    if not (before and same_period(before) and code(before) in (9,18) and side(before)==recipient
+            and foul and same_period(foul) and foul.get("RestTime")==clock
+            and code(foul)==22 and side(foul)==fouling_side
+            and re.search(r"フリースローオンファウル0",str(foul.get("PlayText","")))):
+        return False
+    admin={12,15,84,85,86,87}
+    following=(x for x in rows[i+1:] if code(x) not in admin)
+    attempt=next(following,None)
+    resume=next(following,None)
+    return bool(attempt and same_period(attempt) and attempt.get("RestTime")==clock
+                and code(attempt)==8 and side(attempt)==recipient
+                and resume and same_period(resume) and code(resume) in (1,2,3,4,5,6,13,17)
+                and side(resume)==recipient)
+
 def normalize(rows):
     events=[]
     active=None
@@ -25,10 +59,14 @@ def normalize(rows):
             if c==91 and "テクニカルファウル" not in str(r.get("PlayText","")):
                 raise ValueError("Unverified code 91 context")
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
-            if not m or m.group(1)!="1" or technical or not remaining or retained or s not in ("home","away"):
+            if not m or m.group(1)!="1" or technical or s not in ("home","away"):
                 raise ValueError("Unsupported technical FT context")
             technical_side="away" if s=="home" else "home"
-            if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
+            if remaining:
+                if retained:raise ValueError("Unsupported technical FT context")
+                if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
+            elif not (c==91 and active is None and _standalone_technical_context(rows,i,1 if s=="home" else 2)):
+                raise ValueError("Unsupported technical FT context")
             technical=1
             continue
         if c in (22,23,24,25,93,94):
@@ -59,7 +97,7 @@ def normalize(rows):
             emit("ft_made" if c==7 else "ft_miss",s,last=remaining==0,retains_ball=retained)
             if c==7 and not remaining and not retained:active=None
             continue
-        if remaining and c in (1,2,3,4,5,6,9,10,18,19,13,17,83):
+        if (remaining or technical) and c in (1,2,3,4,5,6,9,10,18,19,13,17,83):
             raise ValueError("Interrupted FT sequence")
         if c in (1,2,3,4,5,6,13,17):
             if not s:raise ValueError("Missing offense")
