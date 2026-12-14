@@ -3,6 +3,65 @@ import json
 import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
+FOUL_CODES = {20, 21, 22, 23, 24, 25, 93, 94}
+FT_CODES = {7, 8}
+
+
+def ft_sequences(rows):
+    """Group by period/clock in feed order, retaining player and event identity."""
+    groups = {}
+    for index, row in enumerate(rows):
+        code = int(row['ActionCD1'])
+        if code not in FOUL_CODES | FT_CODES | {1, 2, 3, 4, 5, 6, 9, 10, 13, 15, 16, 17, 18, 19, 83, 84, 85, 86, 87, 88}:
+            continue
+        key = (row.get('Period'), row.get('RestTime'))  # preserve original feed clock
+        entry = {k: row.get(k) for k in ('No', 'ActionCD1', 'ActionCD2', 'ActionCD3', 'HomeAway', 'PlayerID1', 'PlayText', 'Score')}
+        entry['source_index'] = index
+        groups.setdefault(key, []).append(entry)
+    result = []
+    for (period, clock), events in groups.items():
+        awards, attempts = Counter(), Counter()
+        unknown = []
+        for event in events:
+            code = int(event['ActionCD1'])
+            side = str(event['HomeAway'])
+            if code in FOUL_CODES:
+                m = re.search(r'フリースローオンファウル([0-3])', str(event['PlayText']))
+                if not m or side not in ('1', '2'):
+                    unknown.append(event['No'])
+                elif int(m.group(1)):
+                    awards['2' if side == '1' else '1'] += int(m.group(1))
+            elif code in FT_CODES:
+                attempts[side] += 1
+        if not awards and not attempts and not unknown:
+            continue
+        if awards == attempts and not unknown and not any(int(e['ActionCD1']) in (20, 21, 93, 94) for e in events):
+            continue
+        result.append({'period': period, 'clock': clock, 'awards': dict(awards),
+                       'attempts': dict(attempts), 'unknown_fouls': unknown,
+                       'events': events, 'publishable': False})
+    return result
+
+
+def _check_ft_sequences():
+    def row(code, side, player, text='', clock='0:23', period=2):
+        return dict(ActionCD1=code, HomeAway=side, PlayerID1=player,
+                    PlayText=text, Period=period, RestTime=clock)
+    ordinary = [row(22, 2, 'f', 'フリースローオンファウル2'),
+                row(7, 1, 's'), row(8, 1, 's')]
+    assert ft_sequences(ordinary) == []
+    combined = ordinary[:1] + [row(21, 2, None, 'フリースローオンファウル1'),
+                               row(7, 1, 't'), row(87, 2, 'f')] + ordinary[1:]
+    result = ft_sequences(combined)
+    assert len(result) == 1 and result[0]['awards'] == {'1': 3}
+    assert result[0]['attempts'] == {'1': 3}
+    assert result[0]['events'][2]['PlayerID1'] == 't'
+    assert not result[0]['publishable']
+    assert ft_sequences(ordinary + [row(7, 1, 's')])[0]['attempts'] == {'1': 3}
+    assert len(ft_sequences([row(7, 1, 's', period=1), row(7, 1, 's', period=2)])) == 2
+    print('FT sequence diagnostic self-tests passed')
+
+
 def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
     """Score each basket/FT at its own on-court snapshot, not at possession end."""
     sides = ("home", "away")
@@ -152,9 +211,10 @@ def audit(g):
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
         except Exception as e:lineup_diagnostic["error"]=str(e)
-    return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
+    return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     _check_scoring_event_diagnostic()
+    _check_ft_sequences()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
@@ -177,10 +237,13 @@ if __name__=="__main__":
                     failures[reason]+=1
                     bucket=samples.setdefault(reason,[])
                     if len(bucket)<3:
-                        bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"]})
+                        bucket.append({"game_id":g["game_id"],"error":c["error"],"special_sequences":d["special_sequences"],"ft_awards":d["ft_award_inventory"],"ft_sequences":d["ft_sequences"]})
                 elif all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in d["checks"].values() for v in side.values()):passed+=1
                 else:failures["BOX mismatch or missing"]+=1
-                print(json.dumps({"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]},ensure_ascii=False))
+                report={"game_id":g["game_id"],"candidate":c,"checks":d["checks"],"lineup_diagnostic":d["lineup_diagnostic"]}
+                if args.game_id and "error" in c:
+                    report["ft_sequences"]=d["ft_sequences"]
+                print(json.dumps(report,ensure_ascii=False))
             except Exception as e:failures[type(e).__name__]+=1
         (ROOT/"possession-failure-samples.json").write_text(json.dumps(samples,ensure_ascii=False))
         print(json.dumps({"attempted":len(ordered),"candidate_passed":passed,"failures":dict(failures),"publishable":False}))
