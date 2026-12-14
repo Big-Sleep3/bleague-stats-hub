@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/lineup-pace-last-game.yml']
+    paths: ['.github/workflows/lineup-pace-last-game.yml', 'scripts/lineup_zero_tov_reference.py']
 permissions:
   contents: read
 jobs:
