@@ -58,7 +58,7 @@ jobs:
           path: /tmp/lineup-low-pace
           run-id: '49367800684'
           github-token: ${{ github.token }}
-      - name: Rebuild existing audited sample with all validated PACE scopes
+      - name: Rebuild audited PACE scopes with independent RTG and PACE identifiers
         run: |
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
           DIGEST=$(python -c 'import sys,json,subprocess;sys.path.insert(0,"scripts");from lineup_reference_refresh_gate import inventory;print(inventory(json.loads(subprocess.check_output(["git","show","7cb1f6982fa46fbaf2bd6f71257d3a9e4cf442e5:data/defense-games.json"],text=True)))[1])')
