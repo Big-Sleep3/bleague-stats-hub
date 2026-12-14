@@ -1,0 +1,164 @@
+{
+  "reference_only": true,
+  "source_run": "49355327065",
+  "generated_at": "2026-12-14T18:06:13.895248+00:00",
+  "games": 279,
+  "clubs": {
+    "北海道": {
+      "file": "club-01.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 1
+    },
+    "仙台": {
+      "file": "club-02.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 3
+    },
+    "秋田": {
+      "file": "club-03.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 0
+    },
+    "茨城": {
+      "file": "club-04.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 0
+    },
+    "宇都宮": {
+      "file": "club-05.html",
+      "games": 21,
+      "rotation_games": 20,
+      "pace_games": 1
+    },
+    "群馬": {
+      "file": "club-06.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 0
+    },
+    "A千葉": {
+      "file": "club-07.html",
+      "games": 23,
+      "rotation_games": 23,
+      "pace_games": 0
+    },
+    "千葉J": {
+      "file": "club-08.html",
+      "games": 24,
+      "rotation_games": 24,
+      "pace_games": 1
+    },
+    "A東京": {
+      "file": "club-09.html",
+      "games": 24,
+      "rotation_games": 24,
+      "pace_games": 0
+    },
+    "東京SR": {
+      "file": "club-10.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 4
+    },
+    "川崎": {
+      "file": "club-11.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 0
+    },
+    "横浜BC": {
+      "file": "club-12.html",
+      "games": 23,
+      "rotation_games": 23,
+      "pace_games": 0
+    },
+    "富山": {
+      "file": "club-13.html",
+      "games": 22,
+      "rotation_games": 21,
+      "pace_games": 0
+    },
+    "信州": {
+      "file": "club-14.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 1
+    },
+    "三遠": {
+      "file": "club-15.html",
+      "games": 18,
+      "rotation_games": 18,
+      "pace_games": 0
+    },
+    "三河": {
+      "file": "club-16.html",
+      "games": 19,
+      "rotation_games": 19,
+      "pace_games": 1
+    },
+    "名古屋D": {
+      "file": "club-17.html",
+      "games": 19,
+      "rotation_games": 19,
+      "pace_games": 1
+    },
+    "滋賀": {
+      "file": "club-18.html",
+      "games": 20,
+      "rotation_games": 20,
+      "pace_games": 0
+    },
+    "京都": {
+      "file": "club-19.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 0
+    },
+    "大阪": {
+      "file": "club-20.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 0
+    },
+    "神戸": {
+      "file": "club-21.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 1
+    },
+    "島根": {
+      "file": "club-22.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 2
+    },
+    "広島": {
+      "file": "club-23.html",
+      "games": 22,
+      "rotation_games": 22,
+      "pace_games": 0
+    },
+    "佐賀": {
+      "file": "club-24.html",
+      "games": 21,
+      "rotation_games": 21,
+      "pace_games": 1
+    },
+    "長崎": {
+      "file": "club-25.html",
+      "games": 23,
+      "rotation_games": 23,
+      "pace_games": 4
+    },
+    "琉球": {
+      "file": "club-26.html",
+      "games": 20,
+      "rotation_games": 20,
+      "pace_games": 1
+    }
+  }
+}
