@@ -78,6 +78,12 @@ try{
    assert.equal(await page.locator('#paceTable tbody tr').count(),low.length,club+' unbalanced clock pace conditions');
    await page.locator('#paceScope').selectOption('strict');
   }
+  if(d.pace_repaired){
+   await page.locator('#paceScope').selectOption('repaired');
+   const repaired=d.pace_repaired.filter(r=>r.size===5&&matches(r));
+   assert.equal(await page.locator('#paceTable tbody tr').count(),repaired.length,club+' repaired clock pace conditions');
+   await page.locator('#paceScope').selectOption('strict');
+  }
   await page.locator('#excludePlayer').selectOption(on);
   assert.equal(await page.locator('#table tbody tr').count(),0);
   await page.locator('#clearConditions').click();
