@@ -3,7 +3,7 @@ import json
 import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
-FOUL_CODES = {20, 21, 22, 23, 24, 25, 91, 93, 94}
+FOUL_CODES = {20, 21, 22, 23, 24, 25, 91, 92, 93, 94}
 FT_CODES = {7, 8}
 
 
@@ -35,7 +35,7 @@ def ft_sequences(rows):
                 attempts[side] += 1
         if not awards and not attempts and not unknown and not unclassified:
             continue
-        if awards == attempts and not unknown and not unclassified and not any(int(e['ActionCD1']) in (20, 21, 91, 93, 94) for e in events):
+        if awards == attempts and not unknown and not unclassified and not any(int(e['ActionCD1']) in (20, 21, 91, 92, 93, 94) for e in events):
             continue
         result.append({'period': period, 'clock': clock, 'awards': dict(awards),
                        'attempts': dict(attempts), 'unknown_fouls': unknown,
@@ -634,6 +634,37 @@ def repair_delayed_rebound(rows):
             break
     return result, changes
 
+
+def repair_linked_late_oreb(rows):
+    """506492 Q2: adjacent same-clock putback and linked late OREB.
+    Diagnostic only. Do not move any scoring/substitution row relative to
+    another; never modify clocks. Retain repair evidence and export gates.
+    """
+    result=list(rows)
+    changes=[]
+    def c(r):return integer(r.get("ActionCD1"))
+    def n(r):return integer(r.get("No"))
+    for i in range(1,len(result)-1):
+        miss,made,reb=result[i-1:i+2]
+        if (c(miss) not in (2,5,6) or c(made) not in (3,4) or c(reb)!=10
+                or n(miss) is None or n(reb)!=n(miss)+2 or n(made) is None
+                or n(made)<=n(reb)):
+            continue
+        if (miss.get("Period") is None or miss["Period"]!=made.get("Period")
+                or made["Period"]!=reb.get("Period")
+                or made.get("RestTime") is None or made["RestTime"]!=reb.get("RestTime")
+                or team_side(miss) is None or team_side(miss)!=team_side(made)
+                or team_side(made)!=team_side(reb)
+                or not reb.get("PlayerID1") or reb["PlayerID1"]!=made.get("PlayerID1")
+                or "セカンドチャンス" not in str(made.get("PlayText",""))):
+            continue
+        changes.append(dict(reason="linked_late_oreb_before_same_clock_putback",
+                            rebound_no=n(reb),shot_no=n(miss),made_no=n(made),
+                            period=reb["Period"],clock=reb["RestTime"],
+                            original_index=i+1,repaired_index=i))
+        result[i],result[i+1]=reb,made
+    return result,changes
+
 def _check_delayed_rebound_repair():
     def row(code,side,no,clock="0:07",player=None,desc=""):
         return dict(ActionCD1=code,HomeAway=side,No=no,Period=2,RestTime=clock,PlayerID1=player,PlayText=desc)
@@ -672,12 +703,12 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
     team_events=[{k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","PlayText","PlayerID1")} for r in rows if ("リバウンド" in str(r.get("PlayText","")) and integer(r.get("ActionCD1")) not in (9,10)) or integer(r.get("ActionCD1"))==94]
     special_sequences=[]
     for i,r in enumerate(rows):
-        if integer(r.get("ActionCD1")) not in (20,21,23,24,25,91,93,94):continue
+        if integer(r.get("ActionCD1")) not in (20,21,23,24,25,91,92,93,94):continue
         fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayText","Score")
         special_sequences.append({"foul_no":r.get("No"),"events":[{k:x.get(k) for k in fields} for x in rows[max(0,i-25):i+35]]})
     ft_awards=Counter()
     for r in rows:
-        if integer(r.get("ActionCD1")) in {20,21,22,23,24,25,91,93,94}:
+        if integer(r.get("ActionCD1")) in {20,21,22,23,24,25,91,92,93,94}:
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             ft_awards[(str(r.get("ActionCD1")),m.group(1) if m else "unknown")]+=1
     # Inventory full-game BOX schema before choosing rebound fields.
@@ -710,8 +741,11 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
         try:
             candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
         except ValueError as original_error:
-            if str(original_error)!="FT offense mismatch":raise
-            candidate_rows,repairs=repair_delayed_rebound(rows)
+            if str(original_error)=="FT offense mismatch":
+                candidate_rows,repairs=repair_delayed_rebound(rows)
+            elif str(original_error)=="Offense mismatch":
+                candidate_rows,repairs=repair_linked_late_oreb(rows)
+            else:raise
             if not repairs:raise
             candidate=audit_possessions(candidate_rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as e:
@@ -736,6 +770,7 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
             from possession_snapshots import snapshots
             from possession_lineups import stable_possession_totals
             events=normalize(candidate_rows)
+            lineup_diagnostic["deadball_technical_misses"]=sum(e["kind"]=="deadball_technical_miss" for e in events)
             snap=snapshots(candidate_rows,events)
             totals,excluded=stable_possession_totals(events,snap)
             from possession_lineups import reconcile,substitution_diagnostics
