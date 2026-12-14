@@ -17,6 +17,7 @@ def build(directory,stats,viewer):
     clock=load("clock-reference.json")["games"]
     low=load("unbalanced-clock-reference.json")["games"]
     pace=load("exact-clock-pace-reference.json") if (directory/"exact-clock-pace-reference.json").exists() else None
+    pace_ft=load("pace-ft-bucket-reference.json") if (directory/"pace-ft-bucket-reference.json").exists() else None
     out=directory/"scout";out.mkdir(exist_ok=True)
     links=[]
     for i,club in enumerate(ORDER,1):
@@ -26,7 +27,7 @@ def build(directory,stats,viewer):
         covered=sum(c.get(k,0) for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export","partial_reference"))
         file=f"club-{i:02d}.html"
         if covered:
-            write_hub(out,refs,partial,stats,viewer,clock,low,games,club=club,filename=file,strict=strict,pace=pace)
+            write_hub(out,refs,partial,stats,viewer,clock,low,games,club=club,filename=file,strict=strict,pace=pace,pace_ft=pace_ft)
         name=escape(club)
         label=f'<a href="{file}">{name}</a>' if covered else name
         links.append(f'<tr><td>{label}</td><td>{c["attempted"]}</td><td>{covered}</td><td>{c.get("rotation_reference",0)}</td><td>{c.get("stable_export",0)}</td><td>{c.get("pace_reference",0)}</td></tr>')
