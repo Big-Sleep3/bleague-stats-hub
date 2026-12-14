@@ -13,6 +13,8 @@ on:
       - 'scripts/hiroshima_priority_lineup.py'
       - 'scripts/lineup_clean_periods.py'
       - 'scripts/lineup_sample_aggregate.py'
+      - 'scripts/hiroshima_scout_hub.py'
+      - 'scripts/lineup_diagnostic_viewer.html'
 permissions:
   contents: read
 concurrency:
@@ -31,6 +33,11 @@ jobs:
       - run: python -m unittest discover -s tests -p test_possession_core.py -v
       - run: python -m unittest discover -s tests -p test_lineup_sample_aggregate.py -v
       - run: python scripts/hiroshima_priority_lineup.py
+      - run: python scripts/hiroshima_scout_hub.py hiroshima-priority data/stats.json scripts/lineup_diagnostic_viewer.html
+      - name: Check integrated scout JavaScript
+        run: |
+          python -c 'from pathlib import Path; import re; p=Path("hiroshima-priority/hiroshima-scout-hub.html").read_text(); Path("/tmp/hiroshima-hub.js").write_text(re.search(r"<script>(.*?)</script>",p,re.S).group(1))'
+          node --check /tmp/hiroshima-hub.js
       - uses: actions/upload-artifact@v4
         with:
           name: hiroshima-priority-lineup
