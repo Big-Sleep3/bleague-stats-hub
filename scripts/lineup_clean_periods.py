@@ -76,12 +76,21 @@ def clean_period_reference(game, raw, clock_reference):
         last=len(periods)-1-periods[::-1].index(p)
         q=rows[first:last+1]
         try:
-            if sum(integer(r.get("ActionCD1"))==83 for r in q)!=1 or integer(q[-1].get("ActionCD1"))!=83:
-                raise ValueError("Missing terminal period marker")
             scores,differences=box_period_checks(q,raw,p)
             if differences:
                 out["excluded"].append(dict(period=p,reason="period_box_mismatch",differences=differences))
                 continue
+            # A completed game's feed may append an explicit game-end marker
+            # after the final period-end. Never allow live events after it.
+            ends=[i for i,r in enumerate(q) if integer(r.get("ActionCD1"))==83]
+            if len(ends)!=1:
+                raise ValueError("Missing unique period-end marker")
+            tail=q[ends[0]+1:]
+            if tail and not (p==max(periods) and len(tail)==1
+                    and integer(tail[0].get("ActionCD1"))==81
+                    and team_side(tail[0]) is None
+                    and ("ゲームエンド" in str(tail[0].get("PlayText","")) or tail[0].get("GameEndRowFlg") is True)):
+                raise ValueError("Unexpected events after period-end: "+str([(r.get("ActionCD1"),r.get("PlayText")) for r in tail]))
             result=possession_audit(q,scores)
             events=normalize(q)
             for e in events:e["source_index"]+=first
