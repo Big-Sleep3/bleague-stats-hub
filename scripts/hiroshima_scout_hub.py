@@ -76,7 +76,7 @@ def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status
     replace('<section><label><span id="fileLabel">','<section id="manual" hidden><label><span id="fileLabel">')
     replace('<section><label><span id="clubLabel">','''<section><label><span id="tierLabel"></span> <select id="tier"></select></label><p id="overview"></p><p id="periodInfo"></p></section>
 <section><label><span id="clubLabel">''')
-    replace('</section></main>','''</section><section><h2 id="rotationTitle"></h2><label><span id="gameLabel"></span> <select id="rotationGame"></select></label><p id="rotationScope"></p><div class="scroll"><table id="rotationTable"></table></div><button id="rotationCsv">CSV</button></section></main>''')
+    replace('</section></main>','''</section><section><h2 id="rotationTitle"></h2><label><span id="gameLabel"></span> <select id="rotationGame"></select></label><p id="rotationScope"></p><div class="scroll"><table id="rotationTable"></table></div><button id="rotationCsv">CSV</button></section><section id="paceSection"><h2>PACE · EXACT CLOCK / END ATTRIBUTION</h2><p id="paceNote"></p><label>Size <select id="paceSize"><option>5</option><option>4</option><option>3</option><option>2</option></select></label><label>MIN ≥ <input type="number" id="paceMin" min="0" value="5"></label><div class="scroll"><table id="paceTable"></table></div><button id="paceCsv">CSV</button></section></main>''')
     replace('<script>\n"use strict";','<script type="application/json" id="hub-data">'+payload+'</script>\n<script>\n"use strict";')
     replace('"chronology_repaired_observed_stable_possessions_reference_only"].includes(d.scope)','"chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"].includes(d.scope)')
     replace(' const club=$("club").value,c=data.clubs[club];',' if(data.scope==="clean_period_only_incomplete_game_reference")$("warning").textContent=en?"PARTIAL GAME: only reconciled periods; excluded quarters are not represented. Never combine with full-game references.":"一部Q限定：照合済みQのみ。除外Qは集計に含まない。全試合ベース参考値と混ぜないでください。";\n const club=$("club").value,c=data.clubs[club];')
@@ -128,9 +128,31 @@ $("rotationCsv").onclick=()=>{
  const url=URL.createObjectURL(new Blob(["\uFEFF",rotationRows.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
  const a=document.createElement("a");a.href=url;a.download="lineup-rotation-"+$("rotationGame").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+let paceRows=[];
+function paceRender(){
+ const rows=hub.pace||[],size=Number($("paceSize").value),min=Math.max(0,Number($("paceMin").value)||0);
+ $("paceNote").textContent=en?"Exact clock only; possession-end attribution, separate from stable-sample RTG. No estimate for missing games.":"厳密出場時間照合済みの試合のみ。POSS終了時帰属。安定POSSのRTGとは別指標。未採用試合の推計なし。";
+ const t=$("paceTable");t.replaceChildren();
+ const headers=["LINEUP","GP","MIN","OFF POSS","DEF POSS","PACE /40"];
+ const head=t.createTHead().insertRow(),body=t.createTBody();
+ for(const h of headers){const th=document.createElement("th");th.textContent=h;head.append(th)}
+ paceRows=[["SCOPE","GAME IDS",...headers]];
+ for(const r of rows.filter(r=>r.size===size&&r.seconds>=min*60).sort((a,b)=>b.seconds-a.seconds)){
+  const cells=[r.players.map(playerName).join(" / "),r.games.length,fmt(r.seconds/60),r.off_poss,r.def_poss,fmt(r.pace_per40)];
+  const tr=body.insertRow();for(const v of cells)tr.insertCell().textContent=v;
+  paceRows.push(["possession_end_attributed_per40_exact_clock_reference",r.games.join(" / "),...cells]);
+ }
+ $("paceCsv").disabled=paceRows.length<2;
+}
+$("paceSize").onchange=paceRender;$("paceMin").oninput=paceRender;
+$("paceCsv").onclick=()=>{
+ const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const url=URL.createObjectURL(new Blob(["\uFEFF",paceRows.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="lineup-exact-clock-pace-reference.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 $("tier").onchange=selectTier;
-$("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender()};
-tierOptions();selectTier();rotationRender();
+$("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender();paceRender()};
+tierOptions();selectTier();rotationRender();paceRender();
 </script>''')
     (out/filename).write_text(viewer,encoding="utf-8")
 
