@@ -1,0 +1,57 @@
+"""Run a new league audit only for changed official game IDs or BOX records.
+
+The initial snapshot predates the digest. Do not re-fetch the same 279
+games just to establish it. The next changed game set establishes a digest.
+"""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+def official_games(root):
+    rows=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
+    ids={str(g["game_id"]) for g in rows}
+    if not rows or len(ids)!=len(rows):raise ValueError("Invalid official game inventory")
+    canonical=[{k:g[k] for k in ("game_id","date","home_abbr","away_abbr","home","away")} for g in rows]
+    canonical.sort(key=lambda g:str(g["game_id"]))
+    digest=hashlib.sha256(json.dumps(canonical,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+    return ids,digest
+
+def published_games(root):
+    directory=root/"lineup-reference"
+    manifest=json.loads((directory/"manifest.json").read_text())
+    if manifest.get("reference_only") is not True or len(manifest["clubs"])!=26:raise ValueError("Invalid reference manifest")
+    ids=set()
+    for club,v in manifest["clubs"].items():
+        file=v["file"]
+        if not re.fullmatch(r"club-\d{2}\.html",file):raise ValueError("Invalid reference path")
+        html=(directory/file).read_text()
+        data=json.loads(re.search(r'<script type="application/json" id="hub-data">(.*?)</script>',html,re.S).group(1))
+        if data["club"]!=club:raise ValueError("Mismatched club")
+        own=set()
+        for e in data["entries"]:
+            d=e["data"]
+            part=set(map(str,d["games"]))
+            if d["publishable"] is not False or own&part:raise ValueError("Invalid evidence")
+            own.update(part)
+        if len(own)!=v["games"]:raise ValueError("Mismatched club coverage")
+        ids.update(own)
+    if len(ids)!=manifest["games"]:raise ValueError("Mismatched league coverage")
+    return ids,manifest.get("official_game_digest")
+
+def needs_refresh(root):
+    official,digest=official_games(root)
+    published,previous=published_games(root)
+    if not published<=official:
+        raise ValueError("Official game inventory lost previously audited games; keep prior snapshot")
+    return official!=published or (previous is not None and previous!=digest),digest
+
+if __name__=="__main__":
+    import os
+    root=Path(__file__).resolve().parents[1]
+    refresh,digest=needs_refresh(root)
+    print(json.dumps(dict(refresh=refresh,official_game_digest=digest)))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+            print("refresh="+str(refresh).lower(),file=f)
+            print("digest="+digest,file=f)
