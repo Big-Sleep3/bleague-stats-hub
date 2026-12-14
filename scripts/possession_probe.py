@@ -3,7 +3,7 @@ import json
 import re
 from collections import Counter
 from tts_probe import ROOT,fetch_v2,integer,team_side,clock_seconds
-FOUL_CODES = {20, 21, 22, 23, 24, 25, 93, 94}
+FOUL_CODES = {20, 21, 22, 23, 24, 25, 91, 93, 94}
 FT_CODES = {7, 8}
 
 
@@ -35,7 +35,7 @@ def ft_sequences(rows):
                 attempts[side] += 1
         if not awards and not attempts and not unknown and not unclassified:
             continue
-        if awards == attempts and not unknown and not unclassified and not any(int(e['ActionCD1']) in (20, 21, 93, 94) for e in events):
+        if awards == attempts and not unknown and not unclassified and not any(int(e['ActionCD1']) in (20, 21, 91, 93, 94) for e in events):
             continue
         result.append({'period': period, 'clock': clock, 'awards': dict(awards),
                        'attempts': dict(attempts), 'unknown_fouls': unknown,
@@ -177,6 +177,112 @@ def _check_scoring_event_diagnostic():
     else:
         raise AssertionError("Scoring-event score mismatch not detected")
 
+def stable_rating_sample(rows, events, snap):
+    """Matched numerator/denominator sample; not full-game lineup ratings.
+
+    Exclude technical-FT possessions and every observed substitution between
+    the first normalized action and the end, including changes reversed
+    before the next action. Earlier unobserved possession starts are unknown.
+    """
+    from possession_core import possessions
+    ps = possessions(events)
+    ends = {p["end"]: p for p in ps}
+    sides = ("home", "away")
+    stats = {s: {} for s in sides}
+    excluded = Counter()
+    included_points = Counter()
+    excluded_points = Counter()
+    included_by_owner = Counter()
+    active = None
+    count = 0
+    for e in events:
+        if e["kind"] == "start":
+            if active is not None:
+                raise ValueError("Overlapping sample possession")
+            active = []
+        if active is None:
+            continue
+        active.append(e)
+        if e["id"] not in ends:
+            continue
+        p = ends[e["id"]]
+        first, last = active[0]["source_index"], e["source_index"]
+        if not (0 <= first <= last < len(rows)):
+            raise ValueError("Invalid raw event span")
+        reason = None
+        if any(x.get("technical_ft") for x in active):
+            reason = "technical_ft"
+        elif any(integer(row.get("ActionCD1")) in (86,87) for row in rows[first:last+1]):
+            reason = "raw_substitution"
+        elif any(len({tuple(sorted(snap[x["id"]][s])) for x in active}) != 1 for s in sides):
+            reason = "snapshot_change"
+        if reason:
+            excluded[reason] += 1
+            excluded_points[p["side"]] += p["points"]
+        else:
+            count += 1
+            included_by_owner[p["side"]] += 1
+            included_points[p["side"]] += p["points"]
+            for s in sides:
+                players = tuple(sorted(snap[e["id"]][s]))
+                if len(players) != 5 or len(set(players)) != 5:
+                    raise ValueError("Invalid sample lineup")
+                row = stats[s].setdefault(players, dict(off_poss=0,def_poss=0,pts=0,opp_pts=0))
+                offense = s == p["side"]
+                row["off_poss" if offense else "def_poss"] += 1
+                row["pts" if offense else "opp_pts"] += p["points"]
+        active = None
+    if active is not None or count + sum(excluded.values()) != len(ps):
+        raise ValueError("Sample possession conservation failed")
+    for s in sides:
+        other = "away" if s == "home" else "home"
+        if included_points[s] + excluded_points[s] != sum(p["points"] for p in ps if p["side"] == s):
+            raise ValueError("Sample point conservation failed")
+        for field, expected in (("pts", included_points[s]), ("opp_pts", included_points[other]),
+                                ("off_poss", included_by_owner[s]), ("def_poss", included_by_owner[other])):
+            if sum(row[field] for row in stats[s].values()) != expected:
+                raise ValueError("Sample lineup conservation failed")
+    output = {}
+    for s in sides:
+        output[s] = []
+        for players, row in sorted(stats[s].items()):
+            o = 100 * row["pts"] / row["off_poss"] if row["off_poss"] else None
+            d = 100 * row["opp_pts"] / row["def_poss"] if row["def_poss"] else None
+            output[s].append(dict(row, players=list(players), off_rtg=o, def_rtg=d,
+                                  net_rtg=o-d if o is not None and d is not None else None))
+    return {"publishable": False, "scope": "observed_stable_possessions_only",
+            "total": len(ps), "included": count, "excluded": dict(excluded),
+            "included_points": {s: included_points[s] for s in sides},
+            "excluded_points": {s: excluded_points[s] for s in sides},
+            "coverage": count / len(ps) if ps else None, "lineups": output}
+
+def _check_stable_rating_sample():
+    # A normal basket, a possession with a hidden/reversed substitution,
+    # and a technical FT followed by an ordinary made FT.
+    rows = [{"ActionCD1": c} for c in (3, 5, 87, 86, 3, 7, 7)]
+    specs = [(0,"start","home",{}),(0,"made","home",{}),
+             (1,"start","away",{}),(1,"miss","away",{}),
+             (4,"made","away",{}),
+             (5,"start","home",{}),(5,"ft_made","home",{"technical_ft":True,"retains_ball":True}),
+             (6,"ft_made","home",{"last":True})]
+    ev = [dict(id=i,source_index=j,kind=k,side=s,**extra) for i,(j,k,s,extra) in enumerate(specs)]
+    snaps = {e["id"]:{"home":list(range(5)),"away":list(range(5,10))} for e in ev}
+    result = stable_rating_sample(rows,ev,snaps)
+    assert result["included"] == 1 and result["total"] == 3
+    assert result["excluded"] == {"raw_substitution":1,"technical_ft":1}
+    assert result["included_points"] == {"home":2,"away":0}
+    assert result["excluded_points"] == {"home":2,"away":2}
+    assert result["lineups"]["home"][0]["off_rtg"] == 200
+    assert result["lineups"]["home"][0]["def_rtg"] is None and not result["publishable"]
+    # Regression for the documented code-91 sequence.
+    from possession_adapter import normalize, audit
+    ft = [dict(ActionCD1=c,HomeAway=s,PlayText=t) for c,s,t in
+          [(22,2,"フリースローオンファウル2"),(91,2,"テクニカルファウル（カテゴリ1） フリースローオンファウル1"),
+           (7,1,""),(8,1,""),(7,1,""),(83,0,"")]]
+    assert sum(bool(e.get("technical_ft")) for e in normalize(ft)) == 1
+    assert audit(ft,{"home":2,"away":0})["possessions"] == {"home":1,"away":0}
+    print("Stable rating sample and code-91 regression tests passed")
+
 def audit(g):
     raw=fetch_v2(g["game_id"])
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -191,12 +297,12 @@ def audit(g):
     team_events=[{k:r.get(k) for k in ("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","PlayText","PlayerID1")} for r in rows if ("リバウンド" in str(r.get("PlayText","")) and integer(r.get("ActionCD1")) not in (9,10)) or integer(r.get("ActionCD1"))==94]
     special_sequences=[]
     for i,r in enumerate(rows):
-        if integer(r.get("ActionCD1")) not in (20,21,23,24,25,93,94):continue
+        if integer(r.get("ActionCD1")) not in (20,21,23,24,25,91,93,94):continue
         fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayText","Score")
         special_sequences.append({"foul_no":r.get("No"),"events":[{k:x.get(k) for k in fields} for x in rows[max(0,i-25):i+35]]})
     ft_awards=Counter()
     for r in rows:
-        if integer(r.get("ActionCD1")) in {20,21,22,23,24,25,93,94}:
+        if integer(r.get("ActionCD1")) in {20,21,22,23,24,25,91,93,94}:
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             ft_awards[(str(r.get("ActionCD1")),m.group(1) if m else "unknown")]+=1
     # Inventory full-game BOX schema before choosing rebound fields.
@@ -265,12 +371,17 @@ def audit(g):
             stable={side:sum(v.values()) for side,v in totals.items()}
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
+            sample=stable_rating_sample(rows,events,snap)
+            if sample['included']>min(stable.values()):raise ValueError('Stable sample exceeds snapshot coverage')
+            lineup_diagnostic['stable_rating_sample']={k:v for k,v in sample.items() if k!='lineups'}
+            lineup_diagnostic['stable_rating_sample']['lineup_counts']={s:len(v) for s,v in sample['lineups'].items()}
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":
     _check_scoring_event_diagnostic()
     _check_ft_sequences()
     _check_raw_scoring_events()
+    _check_stable_rating_sample()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
