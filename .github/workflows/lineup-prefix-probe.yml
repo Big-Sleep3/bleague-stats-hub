@@ -1,0 +1,25 @@
+name: Leading quarter reference probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lineup-prefix-probe.yml'
+      - 'scripts/lineup_prefix_reference.py'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile scripts/lineup_prefix_reference.py
+      - run: python scripts/lineup_prefix_reference.py 506412
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toyama-utsunomiya-prefix-reference
+          path: prefix-reference.json
