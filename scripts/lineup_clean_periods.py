@@ -62,6 +62,17 @@ def clean_period_reference(game, raw, clock_reference):
         raise ValueError("Missing independent clock reference")
     rows=raw["PlayByPlays"]
     periods=[integer(r.get("Period")) for r in rows]
+    out["period_order_repairs"]=[]
+    if periods!=sorted(periods,key=lambda p:p if p is not None else -1):
+        # Only use the already documented, guarded regulation/OT grouping.
+        # Preserve source order within each period, all clocks and all rows.
+        from possession_probe import repair_interleaved_periods,documented_repair_conservation
+        reordered,repairs=repair_interleaved_periods(rows)
+        if not documented_repair_conservation(rows,reordered,repairs):
+            raise ValueError("Unresolved period interleaving")
+        out["period_order_repairs"]=repairs
+        rows=reordered
+        periods=[integer(r.get("Period")) for r in rows]
     if not periods or None in periods or periods!=sorted(periods) or set(periods)!=set(range(1,max(periods)+1)):
         raise ValueError("Non-contiguous raw periods")
     raw_events=raw_scoring_events(rows)
