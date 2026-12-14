@@ -985,6 +985,12 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                     lineup_diagnostic["pace_reference"]=pace_reference(events,snap,match,candidate["possessions"])
                 except (ValueError,KeyError,TypeError) as exc:
                     lineup_diagnostic["pace_reference_error"]=str(exc)
+                    if str(exc)=="Possession end assigned to zero or unavailable exposure":
+                        from lineup_pace_zero_clock import zero_clock_evidence
+                        try:
+                            lineup_diagnostic["pace_zero_clock_diagnostic"]=zero_clock_evidence(events,snap,match,candidate["possessions"])
+                        except (ValueError,KeyError,TypeError) as err:
+                            lineup_diagnostic["pace_zero_clock_error"]=str(err)
             # Separate reference only: clock discrepancies are retained, not corrected.
             # Both scoring adapters must match the unmodified clock reconstruction.
             if clock_reference is not None:
