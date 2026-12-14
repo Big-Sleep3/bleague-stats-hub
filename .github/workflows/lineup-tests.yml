@@ -40,4 +40,5 @@ jobs:
       - run: python scripts/lineup_probe.py
       - run: python scripts/lineup_validate.py
 
+      - run: python scripts/possession_probe.py --game-id 506640 --game-id 506639
       - run: python scripts/possession_probe.py
