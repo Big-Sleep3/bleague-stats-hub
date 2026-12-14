@@ -44,8 +44,8 @@ $("club").add(new Option("広島","広島"));$("club").value="広島";
 $("min").value="20";
 render();
 </script>''')
-    if not unbalanced:
-        (out/"hiroshima-scout-offline.html").write_text(viewer,encoding="utf-8")
+    filename="hiroshima-unbalanced-box-scout-offline.html" if unbalanced else "hiroshima-scout-offline.html"
+    (out/filename).write_text(viewer,encoding="utf-8")
     name_map={}
     for p in players:
         pid=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p["url"])[1]
