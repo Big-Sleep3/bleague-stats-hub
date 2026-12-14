@@ -162,6 +162,15 @@ class AggregateTests(unittest.TestCase):
             self.assertEqual(d["lineups"]["home"][0]["pts"],2)
             self.assertEqual(len(group_rows(d["lineups"]["home"])),26)
             self.assertEqual(len(onoff_rows(d["lineups"]["home"])),5)
+            # A valid final period can be followed by the explicit game-end
+            # marker, but a live play after a period end is never accepted.
+            clean=deepcopy(raw)
+            for box in (clean["HomeBoxscores"],clean["AwayBoxscores"]):
+                for r in box:r["TO"]=0
+            clean["PlayByPlays"].append(dict(row(2,81),GameEndRowFlg=True,PlayText="ゲームエンド"))
+            self.assertEqual([q["period"] for q in clean_period_reference(game,clean,ref)["accepted"]],[1,2])
+            clean["PlayByPlays"][-1].update(ActionCD1=85,GameEndRowFlg=False,PlayText="タイムストップ")
+            self.assertEqual([q["period"] for q in clean_period_reference(game,clean,ref)["accepted"]],[1])
             bad=deepcopy(ref)
             bad["lineups"]["home"][0]["pts"]=3
             with self.assertRaises(ValueError):clean_period_reference(game,raw,bad)
