@@ -35,9 +35,13 @@ def prepare(root,src,digest,run_id):
                 raise ValueError("Mixed or invalid reference scopes")
             if set(map(str,v["clubs"][club]["games"]))!=ids:raise ValueError("Scope inventory mismatch")
             seen.update(ids)
-        if seen!=expected[club] or any(r["club"]!=club for r in d["pace"]):raise ValueError("Incorrect club evidence")
+        if seen!=expected[club] or any(r["club"]!=club for r in d["pace"]+d.get("pace_ft",[])):raise ValueError("Incorrect club evidence")
+        pace_ids={str(g) for r in d["pace"] for g in r["games"]}
+        ft_ids={str(g) for r in d.get("pace_ft",[]) for g in r["games"]}
+        if pace_ids&ft_ids or not (pace_ids|ft_ids)<=expected[club]:raise ValueError("Incorrect PACE scope inventory")
+        if any((r["pace_per40"] is None)!=(r["seconds"]==0) for r in d.get("pace_ft",[])):raise ValueError("Invalid zero-exposure PACE")
         staged.append((dest/file,h))
-        manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=summary["club_coverage"][club].get("pace_reference",0))
+        manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=len(pace_ids),pace_ft_games=len(ft_ids))
     for file,h in staged:file.write_text(h)
     (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
     print("Validated reference beta snapshot:",len(official),"games,",len(staged),"clubs")
