@@ -80,8 +80,8 @@ def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status
             raise ValueError("Invalid or overlapping near-clock PACE")
     near_rows=[r for r in (pace_near or {}).get("rows",[]) if r["club"]==club]
     if pace_low is not None:
-        from lineup_pace_near_clock import UNBALANCED_SCOPE
-        if pace_low.get("scope")!=UNBALANCED_SCOPE or pace_low.get("publishable") is not False or set(pace_low["games"])&set().union(*[set((p or {}).get("games",[])) for p in (pace,pace_ft,pace_tov,pace_near)]):
+        from lineup_pace_near_clock import UNBALANCED_SCOPE as LOW_PACE_SCOPE
+        if pace_low.get("scope")!=LOW_PACE_SCOPE or pace_low.get("publishable") is not False or set(pace_low["games"])&set().union(*[set((p or {}).get("games",[])) for p in (pace,pace_ft,pace_tov,pace_near)]):
             raise ValueError("Invalid or overlapping unbalanced BOX PACE")
     low_rows=[r for r in (pace_low or {}).get("rows",[]) if r["club"]==club]
     payload=json.dumps(dict(club=club,entries=entries,rotations=rotations,pace=pace_rows,pace_ft=ft_rows,pace_tov=tov_rows,pace_near=near_rows,pace_low=low_rows,attempted=len(status),covered=len(seen),
