@@ -137,6 +137,28 @@ def write_clock_scout(out, clock, stats, *, filename="hiroshima-clock-game-lineu
                 w.writerow([scope,g["game_id"],g["clubs"][other],safe(" / ".join(map(name,row["players"]))),
                             " / ".join(map(str,row["players"])),row["seconds"],row["pts"],row["opp_pts"],row["pts"]-row["opp_pts"]])
 
+
+def turnover_evidence(raw, game):
+    """Inventory original BOX and PBP, never infer a missing turnover."""
+    from tts_probe import integer,team_side
+    rows=raw["PlayByPlays"]
+    fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2","ActionCD3","PlayerID1","PlayerNameJ1","PlayText","Score")
+    result=dict(game_id=str(game["game_id"]),publishable=False,sides={})
+    for s in ("home","away"):
+        box=raw.get(s.title()+"Boxscores",[])
+        keys=sorted({k for r in box for k in r if "turnover" in k.lower() or k.upper() in ("TO","TOV","TURN_OVER","TURNOVER","TURN_OVERS")})
+        box_rows=[{k:r.get(k) for k in ("Category","PeriodCategory","PlayerID","PlayerNameJ","PlayerNo",*keys)}
+                  for r in box]
+        events=[{k:r.get(k) for k in fields} for r in rows if team_side(r)==s and
+                (integer(r.get("ActionCD1")) in (13,17,23) or "ターンオーバー" in str(r.get("PlayText","")))]
+        official=game[s]["box"].get("TOV")
+        counts=Counter((str(r.get("Period")),str(r.get("PlayerID1") or "TEAM")) for r in events
+                       if integer(r.get("ActionCD1")) in (13,17))
+        result["sides"][s]=dict(official_game_tov=official,raw_box_fields=keys,raw_box_rows=box_rows,
+            pbp_turnover_count=sum(counts.values()),pbp_by_period_player=[dict(period=p,player_id=pid,count=n) for (p,pid),n in sorted(counts.items())],
+            events=events)
+    return result
+
 def main():
     out=Path("hiroshima-priority")
     out.mkdir(exist_ok=True)
@@ -152,6 +174,7 @@ def main():
     records=[]
     status=[]
     failures=[]
+    turnover_reports=[]
     for g in games:
         gid=str(g["game_id"])
         state=dict(game_id=gid,date=g.get("date"),opponent=g["away_abbr"] if g["home_abbr"]==club else g["home_abbr"])
@@ -200,6 +223,8 @@ def main():
             state["chronology_repair_reasons"]=[r["reason"] for r in record["lineup_diagnostic"].get("chronology_repairs",[])]
             state["box_mismatch_fields"]=[f"{side}:{field}" for side,checks in d["checks"].items()
                 for field,check in checks.items() if check.get("matches") is False or check.get("raw_box_matches") is False]
+            if any(x.endswith(":TOV") for x in state["box_mismatch_fields"]):
+                turnover_reports.append(turnover_evidence(raw,g))
             if record["lineup_diagnostic"].get("error"):state["diagnostic_error"]=record["lineup_diagnostic"]["error"]
             if not state["possession_candidate"]:
                 state["possession_error"]=record["candidate"]["error"].split(":")[0]
@@ -247,14 +272,15 @@ def main():
     assert not ({str(g["game_id"]) for g in clock}&{str(g["game_id"]) for g in unbalanced_clock})
     write_clock_scout(out,unbalanced_clock,stats,filename="hiroshima-unbalanced-box-clock-only-named.csv")
     (out/"unbalanced-box-clock-only.json").write_text(json.dumps(dict(publishable=False,scope="unbalanced_official_box_clock_reference_only",games=unbalanced_clock),ensure_ascii=False))
+    (out/"turnover-box-reconciliation.json").write_text(json.dumps(dict(publishable=False,games=turnover_reports),ensure_ascii=False,indent=2))
     (out/"possession-failure-context.json").write_text(json.dumps(dict(publishable=False,games=failures),ensure_ascii=False,indent=2))
     with (out/"hiroshima-audit-gates.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
-        w.writerow(["game_id","date","opponent","exact_rotation","near_clock_candidate","possession_candidate","reference_rtg","box_mismatches","repair_reasons","max_period_player_delta_seconds","unbalanced_official_periods"])
+        w.writerow(["game_id","date","opponent","exact_rotation","near_clock_candidate","possession_candidate","reference_rtg","unbalanced_reference_rtg","repaired_reference_rtg","box_mismatches","repair_reasons","max_period_player_delta_seconds","unbalanced_official_periods"])
         for s in status:
             quarters=[q for side in (s.get("box_clock_diagnostics") or {}).values() for q in side.values()]
             w.writerow([s["game_id"],s["date"],s["opponent"],s.get("exact_rotation"),s.get("near_clock_candidate"),
-                s.get("possession_candidate"),s.get("near_clock_rating_export")," / ".join(s.get("box_mismatch_fields",[])),
+                s.get("possession_candidate"),s.get("near_clock_rating_export"),s.get("unbalanced_rating_export"),s.get("repaired_rating_export")," / ".join(s.get("box_mismatch_fields",[])),
                 " / ".join(s.get("chronology_repair_reasons",[])),max((q["max_player_delta"] for q in quarters),default=None),
                 sum(q["official_team_delta"]!=0 for q in quarters) if quarters else None])
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
