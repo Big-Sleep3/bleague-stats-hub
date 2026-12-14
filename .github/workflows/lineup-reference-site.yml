@@ -1,0 +1,79 @@
+name: League reference beta snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Completed 26-club browser-tested snapshot run'
+        default: '49355327065'
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-reference-site.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lineup-reference-site
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineup-reference-279-games
+          path: /tmp/lineup-snapshot
+          run-id: ${{ inputs.run_id || '49355327065' }}
+          github-token: ${{ github.token }}
+      - name: Validate independent reference scopes and prepare isolated beta files
+        env:
+          AUDIT_RUN: ${{ inputs.run_id || '49355327065' }}
+        run: |
+          python - <<'PY'
+          import json,re,os
+          from pathlib import Path
+          from datetime import datetime,timezone
+          src=Path('/tmp/lineup-snapshot')
+          summary=json.loads((src/'summary.json').read_text())
+          assert summary['publishable'] is False and summary['clubs']==26
+          assert summary['covered_games']==summary['attempted']>=279
+          order='北海道 仙台 秋田 茨城 宇都宮 群馬 A千葉 千葉J A東京 東京SR 川崎 横浜BC 富山 信州 三遠 三河 名古屋D 滋賀 京都 大阪 神戸 島根 広島 佐賀 長崎 琉球'.split()
+          allowed={'observed_stable_possessions_only','near_clock_observed_stable_possessions_reference_only','unbalanced_box_observed_stable_possessions_reference_only','chronology_repaired_observed_stable_possessions_reference_only','clean_period_only_incomplete_game_reference'}
+          dest=Path('lineup-reference');dest.mkdir(exist_ok=True)
+          manifest=dict(reference_only=True,source_run=os.environ['AUDIT_RUN'],generated_at=datetime.now(timezone.utc).isoformat(),games=summary['attempted'],clubs={})
+          for i,club in enumerate(order,1):
+              f=f'club-{i:02d}.html'
+              h=(src/'scout'/f).read_text()
+              assert 'name="robots" content="noindex"' in h and "connect-src 'none'" in h
+              d=json.loads(re.search(r'<script type="application/json" id="hub-data">(.*?)</script>',h,re.S).group(1))
+              assert d['club']==club and d['covered']==d['attempted']==summary['club_coverage'][club]['attempted']
+              seen=set()
+              for e in d['entries']:
+                  v=e['data']; ids=set(map(str,v['games']))
+                  assert v['publishable'] is False and v['scope'] in allowed
+                  assert set(v['clubs'])=={club} and not seen&ids
+                  assert set(map(str,v['clubs'][club]['games']))==ids
+                  seen.update(ids)
+              assert len(seen)==d['covered']
+              assert all(r['club']==club for r in d['pace'])
+              (dest/f).write_text(h)
+              manifest['clubs'][club]=dict(file=f,games=d['covered'],rotation_games=len(d['rotations']),pace_games=summary['club_coverage'][club].get('pace_reference',0))
+          assert len(manifest['clubs'])==26
+          (dest/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+          print('Validated reference-only pages:',len(manifest['clubs']))
+          PY
+      - name: Commit beta snapshots only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- lineup-reference/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh isolated league reference beta snapshots'
+          git pull --rebase origin main
+          git push origin HEAD:main
