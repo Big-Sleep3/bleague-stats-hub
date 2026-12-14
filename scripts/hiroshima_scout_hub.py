@@ -1,0 +1,136 @@
+"""Build a self-contained scouting hub from independently gated references.
+Each selection is a separate data scope; no cross-tier pooling.
+"""
+import json
+import re
+from pathlib import Path
+from lineup_clean_periods import group_rows,onoff_rows,SCOPE
+from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE
+
+CLUB="広島"
+
+def partial_dataset(game):
+    gid=str(game["game_id"])
+    side=next(s for s in ("home","away") if game["clubs"][s]==CLUB)
+    rows=group_rows(game["lineups"][side])
+    lineups=[]; groups=[]
+    for row in rows:
+        r=dict(row,club=CLUB,games=[gid],size=len(row["players"]))
+        (lineups if r["size"]==5 else groups).append(r)
+    onoff=[]
+    for row in onoff_rows(game["lineups"][side]):
+        a,b=row["on"]["net_rtg"],row["off"]["net_rtg"]
+        onoff.append(dict(row,club=CLUB,games=[gid],net_rtg_diff=a-b if a is not None and b is not None else None))
+    return dict(schema_version=3,publishable=False,scope=SCOPE,games=[gid],
+        clubs={CLUB:dict(games=[gid],included=game["included"],total=game["total"])},
+        lineups=lineups,groups=groups,onoff=onoff,onoff_scope="player_present_in_included_sample_games")
+
+def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status):
+    entries=[]
+    seen=set()
+    for ref,ja,en,scope in zip(refs,("基本参考値","BOX時間不整合","PBP順序補正"),("Near-clock reference","Unbalanced BOX","Repaired chronology"),(REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE),strict=True):
+        if ref["publishable"] is not False or ref["scope"]!=scope:raise ValueError("Unexpected reference scope")
+        if CLUB not in ref["clubs"]:continue
+        club=ref["clubs"][CLUB]
+        ids=set(club["games"])
+        if seen&ids:raise ValueError("Overlapping scopes")
+        seen.update(ids)
+        d=dict(ref,clubs={CLUB:club},games=club["games"])
+        for key in ("lineups","groups","onoff"):d[key]=[r for r in ref[key] if r["club"]==CLUB]
+        entries.append(dict(ja=ja,en=en,data=d))
+    dates={str(g["game_id"]):g for g in status}
+    for g in partial:
+        if not g.get("accepted"):continue
+        gid=str(g["game_id"])
+        if gid in seen:raise ValueError("Overlapping partial scope")
+        seen.add(gid)
+        other=next(v for v in g["clubs"].values() if v!=CLUB)
+        accepted=" / ".join("Q"+str(q["period"]) for q in g["accepted"])
+        excluded=" / ".join("Q"+str(q["period"]) for q in g["excluded"])
+        entries.append(dict(ja=f'{dates[gid]["date"]} {other}（一部Q）',en=f'{dates[gid]["date"]} {other} (partial)',data=partial_dataset(g),
+                            accepted=accepted,excluded=excluded))
+    if not entries:raise ValueError("No eligible scouting datasets")
+    rotations=[]
+    for g in clock+unbalanced_clock:
+        gid=str(g["game_id"]); side=next(s for s in ("home","away") if g["clubs"][s]==CLUB)
+        rotations.append(dict(id=gid,date=dates[gid]["date"],opponent=dates[gid]["opponent"],
+            scope=g.get("scope") or "near_clock_reference_only",rows=g["lineups"][side]))
+    rotations.sort(key=lambda g:(g["date"],g["id"]),reverse=True)
+    if len({g["id"] for g in rotations})!=len(rotations):raise ValueError("Duplicate rotation game")
+    ids={p for e in entries for r in e["data"]["lineups"] for p in r["players"]}
+    ids.update(str(p) for g in rotations for r in g["rows"] for p in r["players"])
+    players=[p for p in stats["players"] if (m:=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url",""))) and m[1] in ids]
+    payload=json.dumps(dict(entries=entries,rotations=rotations,attempted=len(status),covered=len(seen),
+        names=dict(season=stats["season"],league=stats["league"],players=players)),ensure_ascii=False).replace("<","\\u003c")
+    def replace(a,b):
+        nonlocal viewer
+        if viewer.count(a)!=1:raise ValueError("Unexpected viewer anchor "+a[:60])
+        viewer=viewer.replace(a,b)
+    replace('<title>LINEUP · Diagnostic Viewer</title>','<title>HIROSHIMA · LINEUP SCOUT</title>')
+    replace('<h1>LINEUP ANALYTICS</h1>','<h1>HIROSHIMA · LINEUP SCOUT</h1>')
+    replace('<a id="back" href="../lineup-preview.html">ラインナップに戻る</a>','<span id="back" hidden></span>')
+    replace('<section><label><span id="fileLabel">','<section id="manual" hidden><label><span id="fileLabel">')
+    replace('<section><label><span id="clubLabel">','''<section><label><span id="tierLabel"></span> <select id="tier"></select></label><p id="overview"></p><p id="periodInfo"></p></section>
+<section><label><span id="clubLabel">''')
+    replace('</section></main>','''</section><section><h2 id="rotationTitle"></h2><label><span id="gameLabel"></span> <select id="rotationGame"></select></label><p id="rotationScope"></p><div class="scroll"><table id="rotationTable"></table></div><button id="rotationCsv">CSV</button></section></main>''')
+    replace('<script>\n"use strict";','<script type="application/json" id="hub-data">'+payload+'</script>\n<script>\n"use strict";')
+    replace('"chronology_repaired_observed_stable_possessions_reference_only"].includes(d.scope)','"chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"].includes(d.scope)')
+    replace(' const club=$("club").value,c=data.clubs[club];',' if(data.scope==="clean_period_only_incomplete_game_reference")$("warning").textContent=en?"PARTIAL GAME: only reconciled periods; excluded quarters are not represented. Never combine with full-game references.":"一部Q限定：照合済みQのみ。除外Qは集計に含まない。全試合ベース参考値と混ぜないでください。";\n const club=$("club").value,c=data.clubs[club];')
+    replace('tableRows=[headers,...rows];','tableRows=[["SCOPE","GAME IDS",...headers],...rows.map(r=>[data.scope,data.games.join(" / "),...r])];')
+    replace('?"lineup-repaired-reference.csv":"lineup-diagnostic.csv"','?"lineup-repaired-reference.csv":data?.scope==="clean_period_only_incomplete_game_reference"?"lineup-partial-"+data.games[0]+".csv":"lineup-diagnostic.csv"')
+    replace('\nrender();\n</script>',r'''
+const hub=JSON.parse($("hub-data").textContent);
+names=parseNames(hub.names);
+$("club").add(new Option("広島","広島"));$("club").value="広島";
+$("min").value="20";
+function tierOptions(){
+ const current=$("tier").value;
+ $("tier").replaceChildren();
+ hub.entries.forEach((e,i)=>$("tier").add(new Option((en?e.en:e.ja)+" · "+e.data.games.length+" GP",String(i))));
+ $("tier").value=current||"0";
+}
+function selectTier(){
+ const e=hub.entries[Number($("tier").value)];
+ data=validate(e.data);
+ $("periodInfo").textContent=e.accepted?(en?"Included: ":"採用: ")+e.accepted+" / "+(en?"Excluded: ":"除外: ")+e.excluded:"";
+ $("overview").textContent=(en?"Reference data available: ":"参考データ取得: ")+hub.covered+" / "+hub.attempted+(en?" games. Separate scopes; not a pooled season rating.":" 試合。区分別集計であり、シーズン一括RTGではありません。");
+ $("tierLabel").textContent=en?"Evidence scope":"参考データ区分";
+ render();
+}
+let rotationRows=[];
+function rotationRender(){
+ $("rotationTitle").textContent=en?"GAME ROTATION · FIVE PLAYER LINEUPS":"試合別ローテーション・5人組";
+ $("gameLabel").textContent=en?"Game":"試合";
+ const g=hub.rotations.find(x=>x.id===$("rotationGame").value);
+ const table=$("rotationTable");table.replaceChildren();rotationRows=[];
+ $("rotationCsv").disabled=!g;
+ if(!g)return;
+ $("rotationScope").textContent=(g.scope==="unbalanced_official_box_clock_reference_only"?(en?"Unbalanced BOX clock-only reference":"BOX時間不整合あり・時計参考値"):(en?"Near-clock reference":"各Q最大1秒差・時計参考値"))+" — "+(en?"Not verified exposure or PACE":"厳密な出場時間・PACEではありません");
+ const headers=["LINEUP","PBP MIN","PTS","OPP PTS","+/-"];
+ const head=table.createTHead().insertRow(),body=table.createTBody();
+ for(const h of headers){const th=document.createElement("th");th.textContent=h;head.append(th)}
+ rotationRows=[["SCOPE","GAME ID",...headers]];
+ for(const r of [...g.rows].sort((a,b)=>b.seconds-a.seconds)){
+  const cells=[r.players.map(x=>playerName(String(x))).join(" / "),fmt(r.seconds/60),r.pts,r.opp_pts,r.pts-r.opp_pts];
+  const tr=body.insertRow();for(const v of cells)tr.insertCell().textContent=v;
+  rotationRows.push([g.scope,g.id,...cells]);
+ }
+}
+for(const g of hub.rotations)$("rotationGame").add(new Option(g.date+" "+g.opponent,g.id));
+$("rotationGame").onchange=rotationRender;
+$("rotationCsv").onclick=()=>{
+ const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const url=URL.createObjectURL(new Blob(["\uFEFF",rotationRows.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="hiroshima-rotation-"+$("rotationGame").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$("tier").onchange=selectTier;
+$("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender()};
+tierOptions();selectTier();rotationRender();
+</script>''')
+    (out/"hiroshima-scout-hub.html").write_text(viewer,encoding="utf-8")
+
+if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument("directory",type=Path);p.add_argument("stats",type=Path);p.add_argument("viewer",type=Path);a=p.parse_args()
+    load=lambda n:json.loads((a.directory/n).read_text())
+    write_hub(a.directory,[load("near-clock-stable-rating-reference.json"),load("unbalanced-box-stable-rating-reference.json"),load("chronology-repaired-stable-rating-reference.json")],load("clean-period-reference.json")["games"],json.loads(a.stats.read_text()),a.viewer.read_text(),load("clock-diagnostic-games.json")["games"],load("unbalanced-box-clock-only.json")["games"],load("summary.json")["games"])
