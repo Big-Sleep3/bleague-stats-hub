@@ -1044,6 +1044,11 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                     if all(repair_gates.values()):
                         lineup_diagnostic["repaired_export"]={"publishable":False,"scope":REPAIRED_SCOPE,
                             "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+                        from lineup_pace_near_clock import repaired_pace
+                        try:
+                            lineup_diagnostic["pace_repaired_reference"]=repaired_pace(events,snap,ref,candidate["possessions"],repair_gates)
+                        except (ValueError,KeyError,TypeError) as repaired_err:
+                            lineup_diagnostic["pace_repaired_error"]=str(repaired_err)
                 lineup_diagnostic["near_clock_export_gates"]=rg
                 if all(rg.values()) and not gates["exact_rotation"]:
                     lineup_diagnostic["near_clock_export"]={"publishable":False,"scope":REFERENCE_SCOPE,
