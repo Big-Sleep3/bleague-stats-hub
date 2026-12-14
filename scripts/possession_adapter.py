@@ -88,6 +88,31 @@ def _period_start_technical_context(rows, i, fouling_side, active):
         and code(live) in (1,2,3,4,5,6,13,17) and side(live)==recipient)
 
 
+
+def _nonpossession_technical_miss(rows,i,fouling_side,active):
+    """506384 Q4: missed bench technical FT, opponent retains inbound.
+    Restrict to a missed attempt; made technicals require separate point
+    accounting and remain unsupported. Never invent a possession.
+    """
+    r=rows[i]
+    p,clock=r.get("Period"),r.get("RestTime")
+    if active is not None or p is None or clock is None or int(r["ActionCD1"])!=21:
+        return False
+    if "ベンチテクニカルファウル" not in str(r.get("PlayText","")):
+        return False
+    admin={11,12,14,15,16,84,85,86,87,88}
+    def code(x):return int(x["ActionCD1"])
+    def side(x):return int(x.get("HomeAway") or 0)
+    recipient=3-fouling_side
+    prev=next((x for x in reversed(rows[:i]) if code(x) not in admin),None)
+    seq=(x for x in rows[i+1:] if code(x) not in admin)
+    ft,resume=next(seq,None),next(seq,None)
+    return bool(prev and ft and resume
+                and all(x.get("Period")==p for x in (prev,ft,resume))
+                and code(prev) in (1,3,4) and side(prev)==recipient
+                and code(ft)==8 and side(ft)==recipient and ft.get("RestTime")==clock
+                and code(resume) in (1,2,3,4,5,6,13,17) and side(resume)==fouling_side)
+
 def normalize(rows):
     events=[]
     active=None
@@ -98,14 +123,15 @@ def normalize(rows):
     retained=False
     technical=0
     technical_side=None
+    nonpossession_technical=False
     for i,r in enumerate(rows):
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
         # Official PBP 506640, Q2 0:23: code 91 is a player technical,
         # awarded alongside two ordinary shooting FTs. Do not count a new POSS.
-        if c in (20,21,91):
-            if c==91 and "テクニカルファウル" not in str(r.get("PlayText","")):
-                raise ValueError("Unverified code 91 context")
+        if c in (20,21,91,92):
+            if c in (91,92) and "テクニカルファウル" not in str(r.get("PlayText","")):
+                raise ValueError("Unverified player technical context")
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))
             if not m or m.group(1)!="1" or technical or s not in ("home","away"):
                 raise ValueError("Unsupported technical FT context")
@@ -113,6 +139,8 @@ def normalize(rows):
             if remaining:
                 if retained:raise ValueError("Unsupported technical FT context")
                 if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
+            elif _nonpossession_technical_miss(rows,i,1 if s=="home" else 2,active):
+                nonpossession_technical=True
             elif not (_standalone_technical_context(rows,i,1 if s=="home" else 2,active)
                       or _period_start_technical_context(rows,i,1 if s=="home" else 2,active)):
                 raise ValueError("Unsupported technical FT context")
@@ -131,6 +159,12 @@ def normalize(rows):
             continue
         if c in (7,8) and technical:
             if s!=technical_side:raise ValueError('Technical FT shooter mismatch')
+            if nonpossession_technical:
+                if c!=8 or active is not None:raise ValueError("Invalid deadball technical miss")
+                emit("deadball_technical_miss",s,technical_ft=True)
+                nonpossession_technical=False
+                technical=0
+                continue
             if active is None:emit('start',s);active=s
             if active!=s:raise ValueError('Technical FT offense mismatch')
             emit('ft_made' if c==7 else 'ft_miss',s,last=False,retains_ball=True,technical_ft=True)
