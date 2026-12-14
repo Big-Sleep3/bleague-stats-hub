@@ -1,0 +1,21 @@
+name: Verify current public lineup reference pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-reference-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/check_lineup_player_conditions.mjs https://big-sleep3.github.io/bleague-stats-hub/
+      - run: node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
