@@ -390,6 +390,84 @@ def _check_side_stability_diagnostic():
     assert not d["publishable"]
     print("Side-specific stability and gap sensitivity regression tests passed")
 
+def repair_delayed_rebound(rows):
+    """Diagnostic-only chronology repair for explicit retained-foul pattern.
+
+    The original raw rows remain the scoring source of truth. Move only a
+    defensive rebound explicitly linked by event No to the preceding missed
+    FG, before the intervening retained-ball foul at the same clock.
+    No scoring, FT, or substitution row is reordered relative to another.
+    """
+    result = list(rows)
+    changes = []
+    def c(r): return integer(r.get("ActionCD1"))
+    def n(r): return integer(r.get("No"))
+    def same_clock(a,b):
+        return a.get("Period") is not None and a.get("Period")==b.get("Period") and a.get("RestTime") is not None and a.get("RestTime")==b.get("RestTime")
+    for idx in range(len(result)):
+        foul = result[idx]
+        if c(foul)!=94 or idx==0 or n(foul) is None:
+            continue
+        shot = result[idx-1]
+        if c(shot) not in (2,5,6) or n(shot) is None or shot.get("Period")!=foul.get("Period"):
+            continue
+        side = team_side(shot)
+        if side not in ("home","away") or team_side(foul)!=side:
+            continue
+        other = "away" if side=="home" else "home"
+        if not re.search(r"フリースローオンファウル2",str(foul.get("PlayText",""))):
+            continue
+        # Only intervening admin and exactly two made FT rows are permitted.
+        admin={12,15,84,85,86,87,88}
+        attempts=[]
+        for j in range(idx+1,min(len(result),idx+40)):
+            row=result[j]
+            if not same_clock(foul,row):
+                break
+            if c(row) in (7,8):
+                attempts.append(row)
+                continue
+            if c(row) in admin:
+                continue
+            if (c(row)==9 and n(row)==n(shot)+2 and n(row)<n(foul)
+                    and team_side(row)==other and len(attempts)==2
+                    and all(c(ft)==7 and team_side(ft)==other for ft in attempts)):
+                # Exclude cases where the rebound player changes between
+                # the original and proposed positions, preserving identity.
+                player=row.get("PlayerID1")
+                if not player or any(c(x) in (86,87) and str(x.get("PlayerID1"))==str(player)
+                                     for x in result[idx:j]):
+                    break
+                changes.append({"rebound_no":n(row),"foul_no":n(foul),"shot_no":n(shot),
+                                "period":row["Period"],"clock":row["RestTime"],"original_index":j,
+                                "repaired_index":idx,"reason":"linked_delayed_dreb_before_retained_foul"})
+                result.insert(idx,result.pop(j))
+            break
+    return result, changes
+
+def _check_delayed_rebound_repair():
+    def row(code,side,no,clock="0:07",player=None,desc=""):
+        return dict(ActionCD1=code,HomeAway=side,No=no,Period=2,RestTime=clock,PlayerID1=player,PlayText=desc)
+    original=[row(5,1,358000,"0:12"),row(94,1,358500,desc="フリースローオンファウル2"),
+              row(87,1,371000,player="a"),row(86,1,375000,player="b"),
+              row(7,2,379000),row(7,2,380000),row(84,0,381000),
+              row(9,2,358002,player="r"),row(2,2,397000,"0:00"),row(83,0,400000,"0:00")]
+    repaired,changes=repair_delayed_rebound(original)
+    assert len(changes)==1 and repaired[1]["No"]==358002 and original[7]["No"]==358002
+    assert [r["No"] for r in repaired if r["No"]!=358002]==[r["No"] for r in original if r["No"]!=358002]
+    from possession_adapter import audit,normalize
+    assert audit(repaired,{"home":0,"away":2})["possessions"]=={"home":1,"away":1}
+    for bad in (dict(original[7],No=358003),dict(original[7],HomeAway=1),dict(original[7],RestTime="0:06")):
+        variant=original[:7]+[bad]+original[8:]
+        assert repair_delayed_rebound(variant)[1]==[]
+    # Prior verified standalone technical sequence must not gain an extra possession.
+    tech=[row(6,1,1,"5:22"),row(9,2,3,"5:19"),row(22,1,4,"5:12",desc="フリースローオンファウル0"),
+          row(91,1,5,"5:12",desc="テクニカルファウル（カテゴリ1） フリースローオンファウル1"),
+          row(8,2,6,"5:12"),row(3,2,7,"5:10"),row(83,0,8,"0:00")]
+    assert audit(tech,{"home":0,"away":2})["possessions"]=={"home":1,"away":1}
+    assert sum(bool(e.get("technical_ft")) for e in normalize(tech))==1
+    print("Delayed rebound and standalone technical FT regression tests passed")
+
 def audit(g):
     raw=fetch_v2(g["game_id"])
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -435,12 +513,20 @@ def audit(g):
                     checks[side][k]["raw_box_matches"]=checks[side][k]["pbp"]==sum(vals)
         for k,v in checks[side].items():
             v["matches"]=None if v["box"] is None else v["pbp"]==v["box"]
+    candidate_rows=rows
+    repairs=[]
     try:
         from possession_adapter import audit as audit_possessions
-        candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
+        try:
+            candidate=audit_possessions(rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
+        except ValueError as original_error:
+            if str(original_error)!="FT offense mismatch":raise
+            candidate_rows,repairs=repair_delayed_rebound(rows)
+            if not repairs:raise
+            candidate=audit_possessions(candidate_rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
-    lineup_diagnostic={"publishable":False}
+    lineup_diagnostic={"publishable":False,"chronology_repairs":repairs}
     # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
     try:
         from possession_snapshots import snapshots
@@ -459,8 +545,8 @@ def audit(g):
             from possession_adapter import normalize
             from possession_snapshots import snapshots
             from possession_lineups import stable_possession_totals
-            events=normalize(rows)
-            snap=snapshots(rows,events)
+            events=normalize(candidate_rows)
+            snap=snapshots(candidate_rows,events)
             totals,excluded=stable_possession_totals(events,snap)
             from possession_lineups import reconcile,substitution_diagnostics
             reconcile(events,snap,{s:g[s]['box']['PTS'] for s in ('home','away')})
@@ -478,11 +564,11 @@ def audit(g):
             stable={side:sum(v.values()) for side,v in totals.items()}
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
-            sample=stable_rating_sample(rows,events,snap)
+            sample=stable_rating_sample(candidate_rows,events,snap)
             if sample['included']>min(stable.values()):raise ValueError('Stable sample exceeds snapshot coverage')
             lineup_diagnostic['stable_rating_sample']={k:v for k,v in sample.items() if k!='lineups'}
             lineup_diagnostic['stable_rating_sample']['lineup_counts']={s:len(v) for s,v in sample['lineups'].items()}
-            side_sample=side_stability_diagnostic(rows,events,snap)
+            side_sample=side_stability_diagnostic(candidate_rows,events,snap)
             if any(v['observed'].get('included',0)<sample['included'] for v in side_sample['sides'].values()):raise ValueError('Side sample smaller than shared sample')
             lineup_diagnostic['side_stability_sample']=side_sample
         except Exception as e:lineup_diagnostic["error"]=str(e)
@@ -493,6 +579,7 @@ if __name__=="__main__":
     _check_raw_scoring_events()
     _check_stable_rating_sample()
     _check_side_stability_diagnostic()
+    _check_delayed_rebound_repair()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
