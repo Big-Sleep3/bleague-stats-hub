@@ -11,10 +11,7 @@ def ft_sequences(rows):
     """Group by period/clock in feed order, retaining player and event identity."""
     groups = {}
     for index, row in enumerate(rows):
-        code = int(row['ActionCD1'])
-        if code not in FOUL_CODES | FT_CODES | {1, 2, 3, 4, 5, 6, 9, 10, 13, 15, 16, 17, 18, 19, 83, 84, 85, 86, 87, 88}:
-            continue
-        key = (row.get('Period'), row.get('RestTime'))  # preserve original feed clock
+        key = (row.get('Period'), row.get('RestTime'))
         entry = {k: row.get(k) for k in ('No', 'ActionCD1', 'ActionCD2', 'ActionCD3', 'HomeAway', 'PlayerID1', 'PlayText', 'Score')}
         entry['source_index'] = index
         groups.setdefault(key, []).append(entry)
@@ -22,45 +19,90 @@ def ft_sequences(rows):
     for (period, clock), events in groups.items():
         awards, attempts = Counter(), Counter()
         unknown = []
+        unclassified = []
         for event in events:
             code = int(event['ActionCD1'])
             side = str(event['HomeAway'])
+            m = re.search(r'フリースローオンファウル([0-3])', str(event['PlayText']))
+            if m and code not in FOUL_CODES:
+                unclassified.append({'no': event['No'], 'code': code, 'award_text': m.group(0)})
             if code in FOUL_CODES:
-                m = re.search(r'フリースローオンファウル([0-3])', str(event['PlayText']))
                 if not m or side not in ('1', '2'):
                     unknown.append(event['No'])
                 elif int(m.group(1)):
                     awards['2' if side == '1' else '1'] += int(m.group(1))
             elif code in FT_CODES:
                 attempts[side] += 1
-        if not awards and not attempts and not unknown:
+        if not awards and not attempts and not unknown and not unclassified:
             continue
-        if awards == attempts and not unknown and not any(int(e['ActionCD1']) in (20, 21, 93, 94) for e in events):
+        if awards == attempts and not unknown and not unclassified and not any(int(e['ActionCD1']) in (20, 21, 93, 94) for e in events):
             continue
         result.append({'period': period, 'clock': clock, 'awards': dict(awards),
                        'attempts': dict(attempts), 'unknown_fouls': unknown,
-                       'events': events, 'publishable': False})
+                       'unclassified_awards': unclassified,
+                       'events': events,
+                       'adjacent_rows': [dict(r, source_index=i) for i, r in enumerate(rows)
+                                         if max(0, events[0]['source_index']-3) <= i <= events[-1]['source_index']+3],
+                       'publishable': False})
     return result
 
 
-def _check_ft_sequences():
-    def row(code, side, player, text='', clock='0:23', period=2):
+def self_test():
+    def row(code, side, player, desc='', no=0):
         return dict(ActionCD1=code, HomeAway=side, PlayerID1=player,
-                    PlayText=text, Period=period, RestTime=clock)
-    ordinary = [row(22, 2, 'f', 'フリースローオンファウル2'),
-                row(7, 1, 's'), row(8, 1, 's')]
+                    PlayText=desc, Period=2, RestTime='0:23', No=no)
+    ordinary = [row(22, 2, 'f', 'フリースローオンファウル2', 1),
+                row(15, 1, 's', no=2), row(7, 1, 's', no=3),
+                row(8, 1, 's', no=4)]
     assert ft_sequences(ordinary) == []
-    combined = ordinary[:1] + [row(21, 2, None, 'フリースローオンファウル1'),
-                               row(7, 1, 't'), row(87, 2, 'f')] + ordinary[1:]
-    result = ft_sequences(combined)
-    assert len(result) == 1 and result[0]['awards'] == {'1': 3}
-    assert result[0]['attempts'] == {'1': 3}
-    assert result[0]['events'][2]['PlayerID1'] == 't'
-    assert not result[0]['publishable']
-    assert ft_sequences(ordinary + [row(7, 1, 's')])[0]['attempts'] == {'1': 3}
-    assert len(ft_sequences([row(7, 1, 's', period=1), row(7, 1, 's', period=2)])) == 2
-    print('FT sequence diagnostic self-tests passed')
+    # Synthetic unknown code: do not presume its meaning or change award count.
+    disputed = ordinary[:2] + [row(999, 2, None, 'フリースローオンファウル1', 5),
+                               row(7, 1, 't', no=6)] + ordinary[2:]
+    result = ft_sequences(disputed)[0]
+    assert result['awards'] == {'1': 2} and result['attempts'] == {'1': 3}
+    assert result['unclassified_awards'][0]['code'] == 999
+    assert [e['source_index'] for e in result['events']] == list(range(6))
+    assert result['events'][3]['PlayerID1'] == 't'
+    assert len(result['adjacent_rows']) == 6 and not result['publishable']
+    print('FT diagnostic self-test passed')
 
+
+
+_check_ft_sequences = self_test
+
+
+def raw_scoring_events(rows):
+    """Keep scoring evidence independent of any possession reconstruction."""
+    points = {1: 3, 3: 2, 4: 2, 7: 1}
+    events = []
+    for i, row in enumerate(rows):
+        code = integer(row.get("ActionCD1"))
+        if code not in points:
+            continue
+        side = team_side(row)
+        if side not in ("home", "away"):
+            raise ValueError("Missing raw scoring side")
+        events.append({"id": len(events), "source_index": i, "side": side,
+                       "kind": "ft_made" if code == 7 else "made",
+                       "points": points[code], "source_no": row.get("No")})
+    return events
+
+def _check_raw_scoring_events():
+    rows = [{"ActionCD1": 8, "HomeAway": 1},
+            {"ActionCD1": 7, "HomeAway": 1, "No": 10},
+            {"ActionCD1": 999, "HomeAway": 2},
+            {"ActionCD1": 1, "HomeAway": 2, "No": 20}]
+    ev = raw_scoring_events(rows)
+    assert [e["source_index"] for e in ev] == [1, 3]
+    assert [e["points"] for e in ev] == [1, 3]
+    assert [e["side"] for e in ev] == ["home", "away"]
+    try:
+        raw_scoring_events([{"ActionCD1": 7}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Missing scoring side accepted")
+    print("Raw scoring event tests passed")
 
 def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
     """Score each basket/FT at its own on-court snapshot, not at possession end."""
@@ -186,6 +228,19 @@ def audit(g):
     except Exception as e:
         candidate={"error":str(e),"publishable":False}
     lineup_diagnostic={"publishable":False}
+    # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
+    try:
+        from possession_snapshots import snapshots
+        raw_events=raw_scoring_events(rows)
+        raw_snap=snapshots(rows,raw_events)
+        verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
+        match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
+        actual=None
+        if match:
+            actual={side:[dict(r,players=[str(p) for p in r['players']]) for r in match['lineups'][side]] for side in ('home','away')}
+        lineup_diagnostic['raw_scoring_attribution']=scoring_event_diagnostic(raw_events,raw_snap,{s:g[s]['box']['PTS'] for s in ('home','away')},actual)
+    except Exception as e:
+        lineup_diagnostic['raw_scoring_error']=str(e)
     if "error" not in candidate:
         try:
             from possession_adapter import normalize
@@ -215,6 +270,7 @@ def audit(g):
 if __name__=="__main__":
     _check_scoring_event_diagnostic()
     _check_ft_sequences()
+    _check_raw_scoring_events()
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--all",action="store_true")
