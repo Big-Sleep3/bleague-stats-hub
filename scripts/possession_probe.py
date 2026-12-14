@@ -154,6 +154,33 @@ def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
         result["verified_lineup_match"] = all(not r["differences"] for r in comparison.values())
     return result
 
+def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
+    """Compare actual raw scoring snapshots with possession-end allocation.
+
+    Independent of strict rotation BOX availability. This is a diagnostic
+    comparison, not a certification of either possession or lineup accuracy.
+    """
+    from possession_lineups import aligned_points
+    ending = aligned_points(events, snap)
+    ending_rows = {s: [dict(r, players=list(players))
+                       for players, r in ending[s].items()] for s in ending}
+    comparison = scoring_event_diagnostic(
+        raw_events, raw_snap, official_points, ending_rows)
+    sides = comparison["verified_lineup_comparison"]
+    for side, data in sides.items():
+        # Delta = raw scoring lineup points minus possession-ending points.
+        # Positive and negative amounts must balance for each point category.
+        moved = {}
+        for field in ("pts", "opp_pts"):
+            vals = [r["delta"][field] for r in data["differences"]]
+            if sum(vals):
+                raise ValueError("Raw versus ending score conservation failed")
+            moved[field] = sum(v for v in vals if v > 0)
+        data["net_redistributed_points"] = moved
+    return {"publishable": False, "delta_convention": "raw_minus_ending",
+            "match": comparison["verified_lineup_match"], "sides": sides}
+
+
 def _check_scoring_event_diagnostic():
     # Made basket followed by a substitution and an and-one FT.
     h1, h2, a = list(range(5)), [0, 1, 2, 3, 10], list(range(5, 10))
@@ -166,6 +193,16 @@ def _check_scoring_event_diagnostic():
     result = scoring_event_diagnostic(events, snapshots, {"home": 3, "away": 0}, actual)
     if not result["verified_lineup_match"] or result["publishable"]:
         raise AssertionError("Scoring-event attribution regression")
+    # Ending attribution puts all three points on the second lineup.
+    normalized = [dict(id=0,kind="start",side="home"),
+                  dict(id=1,kind="made",side="home",points=2,and_one=True),
+                  dict(id=2,kind="ft_made",side="home",last=True)]
+    norm_snap = {0:snapshots[0],1:snapshots[0],2:snapshots[1]}
+    diag = ending_vs_raw_scoring(normalized,norm_snap,events,snapshots,{"home":3,"away":0})
+    assert not diag["match"] and not diag["publishable"]
+    assert diag["sides"]["home"]["net_redistributed_points"] == {"pts":2,"opp_pts":0}
+    assert diag["sides"]["away"]["net_redistributed_points"] == {"pts":0,"opp_pts":0}
+    assert diag["sides"]["home"]["affected_lineups"] == 2
     actual["home"][0]["pts"] = 1
     actual["home"][1]["pts"] = 2
     if scoring_event_diagnostic(events, snapshots, {"home": 3, "away": 0}, actual)["verified_lineup_match"]:
@@ -552,6 +589,13 @@ def audit(g):
             reconcile(events,snap,{s:g[s]['box']['PTS'] for s in ('home','away')})
             lineup_diagnostic['changes']=substitution_diagnostics(events,snap)['counts']
             lineup_diagnostic['conservation_match']=True
+            if 'raw_scoring_attribution' in lineup_diagnostic:
+                try:
+                    lineup_diagnostic['raw_vs_ending_points'] = ending_vs_raw_scoring(
+                        events,snap,raw_events,raw_snap,
+                        {s:g[s]["box"]["PTS"] for s in ("home","away")})
+                except Exception as exc:
+                    lineup_diagnostic['raw_vs_ending_error'] = str(exc)
             verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
             match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
             actual=None
