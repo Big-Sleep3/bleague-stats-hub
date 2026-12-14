@@ -1,0 +1,48 @@
+"""Prepare validated reference-only club pages for a non-force site update."""
+import argparse
+import json
+import re
+from datetime import datetime,timezone
+from pathlib import Path
+from lineup_reference_refresh_gate import official_games,published_games
+
+ORDER="北海道 仙台 秋田 茨城 宇都宮 群馬 A千葉 千葉J A東京 東京SR 川崎 横浜BC 富山 信州 三遠 三河 名古屋D 滋賀 京都 大阪 神戸 島根 広島 佐賀 長崎 琉球".split()
+ALLOWED={"observed_stable_possessions_only","near_clock_observed_stable_possessions_reference_only","unbalanced_box_observed_stable_possessions_reference_only","chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"}
+
+def prepare(root,src,digest,run_id):
+    official,current=official_games(root)
+    old,_=published_games(root)
+    if current!=digest or not old<=official:raise ValueError("Official input changed or regressed during audit")
+    summary=json.loads((src/"summary.json").read_text())
+    if summary.get("publishable") is not False or summary["clubs"]!=26 or summary["attempted"]!=len(official) or summary["covered_games"]!=len(official):
+        raise ValueError("Incomplete audit; preserve last successful site snapshot")
+    status=json.loads((src/"game-status.json").read_text())["games"]
+    if {str(g["game_id"]) for g in status}!=official or len(status)!=len(official):raise ValueError("Game inventory mismatch")
+    expected={c:{str(g["game_id"]) for g in status if c in g["clubs"].values()} for c in ORDER}
+    manifest=dict(reference_only=True,source_run=str(run_id),generated_at=datetime.now(timezone.utc).isoformat(),games=len(official),official_game_digest=digest,clubs={})
+    dest=root/"lineup-reference"
+    staged=[]
+    for i,club in enumerate(ORDER,1):
+        file=f"club-{i:02d}.html"
+        h=(src/"scout"/file).read_text()
+        if 'name="robots" content="noindex"' not in h or "connect-src 'none'" not in h:raise ValueError("Unsafe viewer template")
+        d=json.loads(re.search(r'<script type="application/json" id="hub-data">(.*?)</script>',h,re.S).group(1))
+        if d["club"]!=club or d["covered"]!=d["attempted"] or d["covered"]!=len(expected[club]):raise ValueError("Incomplete club snapshot")
+        seen=set()
+        for entry in d["entries"]:
+            v=entry["data"];ids=set(map(str,v["games"]))
+            if v.get("publishable") is not False or v.get("scope") not in ALLOWED or set(v["clubs"])!={club} or seen&ids:
+                raise ValueError("Mixed or invalid reference scopes")
+            if set(map(str,v["clubs"][club]["games"]))!=ids:raise ValueError("Scope inventory mismatch")
+            seen.update(ids)
+        if seen!=expected[club] or any(r["club"]!=club for r in d["pace"]):raise ValueError("Incorrect club evidence")
+        staged.append((dest/file,h))
+        manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=summary["club_coverage"][club].get("pace_reference",0))
+    for file,h in staged:file.write_text(h)
+    (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+    print("Validated reference beta snapshot:",len(official),"games,",len(staged),"clubs")
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("directory",type=Path);p.add_argument("digest");p.add_argument("run_id")
+    a=p.parse_args();prepare(Path(__file__).resolve().parents[1],a.directory,a.digest,a.run_id)
