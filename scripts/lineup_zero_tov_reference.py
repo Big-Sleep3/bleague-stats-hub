@@ -18,18 +18,19 @@ def audit(raw,verified,expected):
     totals={s:defaultdict(lambda:dict(seconds=0,pts=0,opp_pts=0)) for s in sides}
     lengths=verified["lengths"]
     period=1;clock=lengths[0]
-    previous_no=-1
+    # The feed event number is an identifier, not a monotone clock.
+    # Require raw clock order and independent exposure/scoring equality.
     def accrue(dt):
         if dt<0:raise ValueError("Clock regression")
         if dt:
             if any(len(active[s])!=5 for s in sides) or active["home"]&active["away"]:raise ValueError("Invalid clock lineup")
             for s in sides:totals[s][tuple(sorted(active[s]))]["seconds"]+=dt
     for row in rows:
-        p=int(row["Period"]);t=clock_seconds(row["RestTime"]);n=int(row["No"]);c=int(row["ActionCD1"])
+        p=int(row["Period"]);t=clock_seconds(row["RestTime"]);c=int(row["ActionCD1"])
         if p==period+1:
-            accrue(clock);period=p;clock=lengths[p-1];previous_no=-1
-        if p!=period or t is None or t>clock or n<previous_no:raise ValueError("Invalid chronology")
-        accrue(clock-t);clock=t;previous_no=n
+            accrue(clock);period=p;clock=lengths[p-1]
+        if p!=period or t is None or t>clock:raise ValueError("Invalid chronology")
+        accrue(clock-t);clock=t
         s={1:"home",2:"away"}.get(int(row.get("HomeAway") or 0))
         player=str(row.get("PlayerID1") or "")
         if c in (86,87):
