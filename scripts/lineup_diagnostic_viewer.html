@@ -2,13 +2,14 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LINEUP · Diagnostic Viewer</title>
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:#0f0f13;font:14px/1.6 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:24px}h1{font-size:clamp(28px,5vw,48px);margin:0}section{background:white;border:1px solid #ddd;border-radius:12px;padding:16px;margin:16px 0}label{display:inline-block;margin:4px}select,input,button{font:inherit;max-width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:6px;background:white}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b89932}table{border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;width:100%}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid #e6e6e6}td:first-child,th:first-child{text-align:left}th{background:#f3eddb;position:sticky;top:0}.scroll{overflow:auto;max-height:70vh}#warning{border-left:4px solid #c5a231;padding-left:12px}small{color:#555}@media(max-width:600px){main{padding:14px}section{padding:10px}}
-</style><body><main><h1>LINEUP ANALYTICS</h1><button id="lang">English</button><p id="warning"></p><section><label><span id="fileLabel"></span> <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status"></p></section>
+</style><body><main><h1>LINEUP ANALYTICS</h1><button id="lang">English</button><p id="warning"></p><section><label><span id="fileLabel"></span> <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status"></p><label><span id="namesLabel"></span> <input type="file" id="namesFile" accept=".json,application/json"></label><p id="namesStatus" role="status"></p></section>
 <section><label><span id="clubLabel"></span> <select id="club"></select></label><label><span id="modeLabel"></span> <select id="mode"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="onoff">ON/OFF</option></select></label><label><span id="minLabel"></span> <input id="min" type="number" min="0" step="1" value="0" size="5"></label><label><span id="sortLabel"></span> <select id="sort"><option value="poss">POSS</option><option value="off">OFF RTG</option><option value="def">DEF RTG</option><option value="net">NET RTG</option></select></label><button id="csv" disabled>CSV</button><p id="coverage"></p><small id="note"></small><div class="scroll"><table id="table"></table></div></section></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-let en=false,data=null,tableRows=[];
-const words={ja:{warning:"開発診断専用。公式RTGではありません。ローカルJSONのみ読み込み、外部通信・サイト公開は行いません。",file:"診断JSON",club:"クラブ",mode:"組み合わせ",min:"最小POSS（ON/OFFは両方）",sort:"並び順",empty:"診断JSONを選択してください。",invalid:"対応する診断JSONではありません。",note:"観測上安定したPOSSのみ。2〜4人組は重複集計。ON/OFFは選手がサンプルに登場した試合内。PACE・出場時間は未確定。選手名はID表示。",games:"採用試合",coverage:"採用POSS",rows:"表示行"},en:{warning:"Development diagnostic only. Not official ratings. Local JSON only; no network requests or publication.",file:"Diagnostic JSON",club:"Club",mode:"Combination",min:"Minimum POSS (both for ON/OFF)",sort:"Sort",empty:"Select a diagnostic JSON file.",invalid:"Unsupported diagnostic JSON.",note:"Observed stable possessions only. Groups overlap. ON/OFF uses games with a sampled appearance. PACE and exposure MIN unavailable. Player IDs shown.",games:"Eligible games",coverage:"Included POSS",rows:"Rows"}};
+let en=false,data=null,tableRows=[],names=new Map(),namesError=false;
+const clubOrder=["北海道","仙台","秋田","茨城","宇都宮","群馬","A千葉","千葉J","A東京","東京SR","川崎","横浜BC","富山","信州","三遠","三河","名古屋D","滋賀","京都","大阪","神戸","島根","広島","佐賀","長崎","琉球"];
+const words={ja:{warning:"開発診断専用。公式RTGではありません。ローカルJSONのみ読み込み、外部通信・サイト公開は行いません。",file:"診断JSON",names:"選手名データ（任意）",namesCount:"選手名照合",namesInvalid:"選手名データの形式不一致。IDを表示。",club:"クラブ",mode:"組み合わせ",min:"最小POSS（ON/OFFは両方）",sort:"並び順",empty:"診断JSONを選択してください。",invalid:"対応する診断JSONではありません。",note:"観測上安定したPOSSのみ。2〜4人組は重複集計。ON/OFFは選手がサンプルに登場した試合内。PACE・出場時間は未確定。未照合の選手名はID表示。",games:"採用試合",coverage:"採用POSS",rows:"表示行"},en:{warning:"Development diagnostic only. Not official ratings. Local JSON only; no network requests or publication.",file:"Diagnostic JSON",names:"Player names JSON (optional)",namesCount:"Matched player names",namesInvalid:"Invalid player-name data; IDs shown.",club:"Club",mode:"Combination",min:"Minimum POSS (both for ON/OFF)",sort:"Sort",empty:"Select a diagnostic JSON file.",invalid:"Unsupported diagnostic JSON.",note:"Observed stable possessions only. Groups overlap. ON/OFF uses games with a sampled appearance. PACE and exposure MIN unavailable. Unmatched players shown by ID.",games:"Eligible games",coverage:"Included POSS",rows:"Rows"}};
 const lang=()=>words[en?"en":"ja"];
 const finite=x=>typeof x==="number"&&Number.isFinite(x);
 const count=x=>Number.isSafeInteger(x)&&x>=0;
@@ -25,11 +26,28 @@ function validate(d){
  ||!d.onoff.every(r=>clubOk(r)&&typeof r.player==="string"&&validRow(r.on)&&validRow(r.off)&&(r.net_rtg_diff===null||finite(r.net_rtg_diff))))throw Error();
  return d;
 }
+function parseNames(d){
+ if(d?.season!=="2026-27"||d.league!=="B.PREMIER"||!Array.isArray(d.players))throw Error();
+ const map=new Map(),conflicts=new Set();
+ for(const p of d.players){
+  if(typeof p?.url!=="string")continue;
+  const id=p.url.match(/[?&]PlayerID=(\d+)(?:[&#]|$)/)?.[1];
+  if(!id||typeof p.name!=="string"||!p.name.trim())continue;
+  const n={ja:p.name.trim(),en:typeof p.name_en==="string"?p.name_en.trim():""};
+  if(map.has(id)){const old=map.get(id);if(old.ja!==n.ja||(old.en&&n.en&&old.en!==n.en)){conflicts.add(id);continue;}if(!n.en)n.en=old.en;}
+  map.set(id,n);
+ }
+ for(const id of conflicts)map.delete(id);
+ if(!map.size)throw Error();
+ return map;
+}
+function playerName(id){const n=names.get(id);return (en?n?.en||n?.ja:n?.ja)||id;}
 function fmt(v,pct=false){return finite(v)?(pct?v*100:v).toFixed(1)+(pct?"%":""):"—"}
 function sortValue(r,key){return key==="poss"?poss(r):r[key+"_rtg"]}
 function metricCells(r){return [...metrics.map(k=>fmt(r.sample_metrics.offense[k],true)),...metrics.map(k=>fmt(r.sample_metrics.defense[k],true))]}
 function render(){
- const l=lang();document.documentElement.lang=en?"en":"ja";$("lang").textContent=en?"日本語":"English";for(const [id,k] of [["warning","warning"],["fileLabel","file"],["clubLabel","club"],["modeLabel","mode"],["minLabel","min"],["sortLabel","sort"],["note","note"]])$(id).textContent=l[k];
+ const l=lang();document.documentElement.lang=en?"en":"ja";$("lang").textContent=en?"日本語":"English";for(const [id,k] of [["warning","warning"],["fileLabel","file"],["namesLabel","names"],["clubLabel","club"],["modeLabel","mode"],["minLabel","min"],["sortLabel","sort"],["note","note"]])$(id).textContent=l[k];
+ $("namesStatus").textContent=namesError?l.namesInvalid:l.namesCount+": "+(data?new Set(data.lineups.flatMap(r=>r.players).filter(id=>names.has(id))).size:0);
  $("table").replaceChildren();$("coverage").textContent="";tableRows=[];$("csv").disabled=true;if(!data){$("status").textContent=l.empty;return}
  $("status").textContent=l.games+": "+data.games.length+" · "+Object.keys(data.clubs).length+" clubs";
  const club=$("club").value,c=data.clubs[club];if(!c)return;
@@ -38,18 +56,19 @@ function render(){
  if(mode==="onoff"){
  const rs=data.onoff.filter(r=>r.club===club&&poss(r.on)>=min&&poss(r.off)>=min);
  rs.sort((a,b)=>{const x=sort==="net"?a.net_rtg_diff:sortValue(a.on,sort),y=sort==="net"?b.net_rtg_diff:sortValue(b.on,sort);return (y??-Infinity)-(x??-Infinity)||a.player.localeCompare(b.player)});
- headers=["PLAYER ID","GP","ON O POSS","ON D POSS","ON OFF RTG","ON DEF RTG","ON NET","OFF O POSS","OFF D POSS","OFF OFF RTG","OFF DEF RTG","OFF NET","NET DIFF",...["ON","OFF"].flatMap(state=>["O","D"].flatMap(side=>metricLabels.map(k=>state+" "+side+" "+k)))];
- rows=rs.map(r=>[r.player,r.games.length,r.on.off_poss,r.on.def_poss,fmt(r.on.off_rtg),fmt(r.on.def_rtg),fmt(r.on.net_rtg),r.off.off_poss,r.off.def_poss,fmt(r.off.off_rtg),fmt(r.off.def_rtg),fmt(r.off.net_rtg),fmt(r.net_rtg_diff),...metricCells(r.on),...metricCells(r.off)]);
+ headers=["PLAYER","GP","ON O POSS","ON D POSS","ON OFF RTG","ON DEF RTG","ON NET","OFF O POSS","OFF D POSS","OFF OFF RTG","OFF DEF RTG","OFF NET","NET DIFF",...["ON","OFF"].flatMap(state=>["O","D"].flatMap(side=>metricLabels.map(k=>state+" "+side+" "+k)))];
+ rows=rs.map(r=>[playerName(r.player),r.games.length,r.on.off_poss,r.on.def_poss,fmt(r.on.off_rtg),fmt(r.on.def_rtg),fmt(r.on.net_rtg),r.off.off_poss,r.off.def_poss,fmt(r.off.off_rtg),fmt(r.off.def_rtg),fmt(r.off.net_rtg),fmt(r.net_rtg_diff),...metricCells(r.on),...metricCells(r.off)]);
  }else{
  const rs=(mode==="5"?data.lineups:data.groups.filter(r=>r.size===Number(mode))).filter(r=>r.club===club&&poss(r)>=min);
  rs.sort((a,b)=>(sortValue(b,sort)??-Infinity)-(sortValue(a,sort)??-Infinity)||a.players.join("/").localeCompare(b.players.join("/")));
- headers=["LINEUP IDs","GP","OFF POSS","DEF POSS","OFF RTG","DEF RTG","NET RTG",...["O","D"].flatMap(s=>metricLabels.map(k=>s+" "+k))];
- rows=rs.map(r=>[r.players.join(" / "),r.games.length,r.off_poss,r.def_poss,fmt(r.off_rtg),fmt(r.def_rtg),fmt(r.net_rtg),...metricCells(r)]);
+ headers=["LINEUP","GP","OFF POSS","DEF POSS","OFF RTG","DEF RTG","NET RTG",...["O","D"].flatMap(s=>metricLabels.map(k=>s+" "+k))];
+ rows=rs.map(r=>[r.players.map(playerName).join(" / "),r.games.length,r.off_poss,r.def_poss,fmt(r.off_rtg),fmt(r.def_rtg),fmt(r.net_rtg),...metricCells(r)]);
  }
  $("coverage").textContent=l.games+": "+c.games.length+" · "+l.coverage+": "+c.included+" / "+c.total+" · "+l.rows+": "+rows.length;
  tableRows=[headers,...rows];const t=$("table"),head=t.createTHead().insertRow(),body=t.createTBody();for(const v of headers){const th=document.createElement("th");th.textContent=v;head.append(th)}for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}$("csv").disabled=!rows.length;
 }
-$("file").addEventListener("change",async()=>{data=null;$("club").replaceChildren();render();try{const f=$("file").files[0];if(!f)return;if(f.size>50_000_000)throw Error();data=validate(JSON.parse(await f.text()));for(const c of Object.keys(data.clubs).sort())$("club").add(new Option(c,c));render()}catch{data=null;render();$("status").textContent=lang().invalid}});
+$("file").addEventListener("change",async()=>{data=null;$("club").replaceChildren();render();try{const f=$("file").files[0];if(!f)return;if(f.size>50_000_000)throw Error();data=validate(JSON.parse(await f.text()));for(const c of [...clubOrder.filter(c=>Object.hasOwn(data.clubs,c)),...Object.keys(data.clubs).filter(c=>!clubOrder.includes(c)).sort()])$("club").add(new Option(c,c));render()}catch{data=null;render();$("status").textContent=lang().invalid}});
+$("namesFile").addEventListener("change",async()=>{names=new Map();namesError=false;try{const f=$("namesFile").files[0];if(f){if(f.size>50_000_000)throw Error();names=parseNames(JSON.parse(await f.text()));}}catch{namesError=true}render()});
 $("lang").onclick=()=>{en=!en;render()};for(const id of ["club","mode","min","sort"])$(id).addEventListener("input",render);
 $("csv").onclick=()=>{if(tableRows.length<2)return;const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?%?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const text=tableRows.map(r=>r.map(safe).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF",text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="lineup-diagnostic.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 render();

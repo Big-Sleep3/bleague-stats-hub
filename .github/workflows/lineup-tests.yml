@@ -10,6 +10,7 @@ on:
       - 'scripts/possession_probe.py'
       - 'scripts/lineup_sample_aggregate.py'
       - 'scripts/lineup_diagnostic_viewer.html'
+      - 'tests/browser_lineup_diagnostic.py'
       - 'tests/test_lineup_sample_aggregate.py'
       - 'scripts/possession_core.py'
       - 'scripts/possession_adapter.py'
@@ -63,3 +64,24 @@ jobs:
           python scripts/possession_probe.py --game-id 506629 > "$RUNNER_TEMP/lineup-period-start.log"
           python -c 'import json,sys; from pathlib import Path; rows=[json.loads(l) for l in Path(sys.argv[1]).read_text().splitlines() if l.startswith("{")]; g=next(x for x in rows if str(x.get("game_id"))=="506629"); assert "error" not in g["candidate"],g["candidate"]; print(g["candidate"])' "$RUNNER_TEMP/lineup-period-start.log"
       - run: python scripts/possession_probe.py
+
+  browser-diagnostic:
+    needs: official-feed-probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: targeted-lineup-sample-diagnostic
+          path: /tmp/lineup-artifact
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          file="$(find /tmp/lineup-artifact -name lineup-sample-diagnostic.json -type f -print -quit)"
+          test -n "$file"
+          python tests/browser_lineup_diagnostic.py "$file"

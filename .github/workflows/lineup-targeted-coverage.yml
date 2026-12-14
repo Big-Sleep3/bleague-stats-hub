@@ -1,0 +1,26 @@
+name: Targeted lineup coverage audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lineup-targeted-coverage.yml'
+permissions:
+  contents: read
+concurrency:
+  group: lineup-targeted-coverage
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/lineup_targeted_coverage.py --per-club 6 --output /tmp/rotation-targeted.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotation-targeted-coverage
+          path: /tmp/rotation-targeted.json
