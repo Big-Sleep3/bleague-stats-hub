@@ -13,11 +13,12 @@
     {id:'defense',path:'defense.html',ja:'守備 DEFENSE',en:'Defense Lab'},
     {id:'tts',path:'tts.html',ja:'シュート時間 TTS',en:'Time to Shot'},
     {id:'winloss',path:'win-loss.html',ja:'勝敗分析',en:'Win / Loss'},
+    {id:'lineup',path:'lineup-preview.html',ja:'ラインナップ β',en:'Lineup Analytics β'},
     {id:'opponent',path:'opponent-scout.html',ja:'対戦相手 SCOUT',en:'Opponent Scout'},
     {id:'contracts',path:'contracts/index.html',ja:'契約HUB',en:'Contract Hub'},
     {id:'recruiting',path:'recruiting/index.html',ja:'大学リクルート',en:'College Recruiting'}
   ];
-  var quickIds=["advanced","basic","players","compare","lab","defense","tts","winloss","opponent","contracts","recruiting"];
+  var quickIds=["advanced","basic","players","compare","lab","defense","tts","winloss","lineup","opponent","contracts","recruiting"];
   var current='advanced';
   var nav=null,select=null,currentText=null;
 
@@ -61,6 +62,7 @@
     if(relative==='defense.html')return 'defense';
     if(relative==='tts.html')return 'tts';
     if(relative==='win-loss.html')return 'winloss';
+    if(relative==='lineup-preview.html')return 'lineup';
     if(relative==='advanced-lab.html')return 'lab';
     if(['contracts/index.html','contracts/salary.html','contracts/watch.html','contracts/staff.html','contracts/salary-estimate.html'].includes(relative))return 'contracts';
     if(['recruiting/index.html','recruiting/sources.html','recruiting/staff.html'].includes(relative))return 'recruiting';
@@ -106,7 +108,7 @@
   }
   function unifyMast(){
     var relative=location.pathname.slice(base.pathname.length);
-    if(!['','index.html','defense.html','tts.html','win-loss.html','advanced-lab.html','opponent-scout.html'].includes(relative))return;
+    if(!['','index.html','defense.html','tts.html','win-loss.html','lineup-preview.html','advanced-lab.html','opponent-scout.html'].includes(relative))return;
     var old=document.querySelector('body > header');
     if(!old)return;
     var mast=document.createElement('header');mast.className='hub-unified-mast';
@@ -116,7 +118,7 @@
     var sub=document.createElement('small');sub.textContent='UNOFFICIAL SCOUTING DASHBOARD';brand.append(title,sub);
     var right=document.createElement('div');right.className='hub-unified-right';
     var season=document.createElement('span');season.textContent='2026–27 · B.PREMIER';right.append(season);
-    var ids=relative==='defense.html'?['ja','en']:relative==='advanced-lab.html'?['langBtn']:relative==='opponent-scout.html'?['lang']:relative==='tts.html'||relative==='win-loss.html'?['lang']:['langJa','langEn'];
+    var ids=relative==='defense.html'?['ja','en']:relative==='advanced-lab.html'?['langBtn']:relative==='opponent-scout.html'?['lang']:relative==='tts.html'||relative==='win-loss.html'||relative==='lineup-preview.html'?['lang']:['langJa','langEn'];
     var controls=document.createElement('div');controls.className='hub-unified-lang';
     ids.forEach(function(id){var el=document.getElementById(id);if(el){var label=el.closest('label');if(label&&relative==='opponent-scout.html')controls.append(label);else controls.append(el)}});
     controls.setAttribute('role','group');controls.setAttribute('aria-label','Language');
