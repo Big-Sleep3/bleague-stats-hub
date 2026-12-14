@@ -39,6 +39,7 @@ jobs:
         if: steps.gate.outputs.refresh == 'true'
         run: |
           python -m unittest discover -s tests -p 'test_lineup_sample_aggregate.py' -v
+          python -m unittest discover -s tests -p 'test_lineup_pace_near_clock.py' -v
           python scripts/lineup_league_audit.py
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_reference_publish.py lineup-league-audit '${{ steps.gate.outputs.digest }}' '${{ github.run_id }}'
@@ -46,6 +47,7 @@ jobs:
         run: |
           python -m http.server 8765 >/tmp/lineup-refresh-server.log 2>&1 &
           node scripts/check_lineup_reference_pages.mjs http://127.0.0.1:8765/
+          node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
       - name: Commit only validated beta snapshots
         if: steps.gate.outputs.refresh == 'true'
         env:
