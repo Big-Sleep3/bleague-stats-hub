@@ -154,6 +154,57 @@ def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
         result["verified_lineup_match"] = all(not r["differences"] for r in comparison.values())
     return result
 
+def scoring_event_displacement(events, snap, raw_events, raw_snap):
+    """Count scoring points shifted per event, before opposite shifts cancel."""
+    from possession_core import possessions
+    sides = ("home", "away")
+    ends = {p["end"]: p for p in possessions(events)}
+    raw_by_no = {}
+    for e in raw_events:
+        no = e.get("source_no")
+        if no is None or str(no) in raw_by_no:
+            raise ValueError("Missing or duplicate raw scoring identity")
+        raw_by_no[str(no)] = e
+    seen = set()
+    active = []
+    counts = {s: {"pts": 0, "opp_pts": 0} for s in sides}
+    displaced_events = {s: 0 for s in sides}
+    affected_possessions = {s: 0 for s in sides}
+    def value(e):
+        return 1 if e["kind"] == "ft_made" else e.get("points", 2)
+    for e in events:
+        if e["kind"] in ("made", "ft_made"):
+            active.append(e)
+        if e["id"] not in ends:
+            continue
+        p = ends[e["id"]]
+        if sum(value(x) for x in active) != p["points"]:
+            raise ValueError("Possession scoring event sum mismatch")
+        shifted = set()
+        for x in active:
+            no = str(x.get("source_no"))
+            raw = raw_by_no.get(no)
+            if raw is None or no in seen:
+                raise ValueError("Missing or duplicate normalized scoring identity")
+            seen.add(no)
+            if (raw["kind"], raw["side"], value(raw)) != (x["kind"], p["side"], value(x)) or x["side"] != p["side"]:
+                raise ValueError("Normalized scoring event differs from raw")
+            for s in sides:
+                if tuple(sorted(raw_snap[raw["id"]][s])) != tuple(sorted(snap[e["id"]][s])):
+                    field = "pts" if s == p["side"] else "opp_pts"
+                    counts[s][field] += value(raw)
+                    displaced_events[s] += 1
+                    shifted.add(s)
+        for s in shifted:
+            affected_possessions[s] += 1
+        active = []
+    if active or seen != set(raw_by_no):
+        raise ValueError("Unmatched raw scoring events")
+    return {s: {"gross_redistributed_points": counts[s],
+                "displaced_scoring_events": displaced_events[s],
+                "affected_possessions": affected_possessions[s]} for s in sides}
+
+
 def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
     """Compare actual raw scoring snapshots with possession-end allocation.
 
@@ -167,6 +218,7 @@ def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
     comparison = scoring_event_diagnostic(
         raw_events, raw_snap, official_points, ending_rows)
     sides = comparison["verified_lineup_comparison"]
+    gross = scoring_event_displacement(events, snap, raw_events, raw_snap)
     for side, data in sides.items():
         # Delta = raw scoring lineup points minus possession-ending points.
         # Positive and negative amounts must balance for each point category.
@@ -177,6 +229,9 @@ def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
                 raise ValueError("Raw versus ending score conservation failed")
             moved[field] = sum(v for v in vals if v > 0)
         data["net_redistributed_points"] = moved
+        data.update(gross[side])
+        if any(moved[k] > data["gross_redistributed_points"][k] for k in moved):
+            raise ValueError("Net redistribution exceeds event-level displacement")
     return {"publishable": False, "delta_convention": "raw_minus_ending",
             "match": comparison["verified_lineup_match"], "sides": sides}
 
@@ -184,8 +239,8 @@ def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
 def _check_scoring_event_diagnostic():
     # Made basket followed by a substitution and an and-one FT.
     h1, h2, a = list(range(5)), [0, 1, 2, 3, 10], list(range(5, 10))
-    events = [{"id": 0, "kind": "made", "side": "home", "points": 2},
-              {"id": 1, "kind": "ft_made", "side": "home"}]
+    events = [{"id": 0, "kind": "made", "side": "home", "points": 2, "source_no": 100},
+              {"id": 1, "kind": "ft_made", "side": "home", "source_no": 101}]
     snapshots = {0: {"home": h1, "away": a}, 1: {"home": h2, "away": a}}
     actual = {"home": [{"players": h1, "pts": 2, "opp_pts": 0},
                        {"players": h2, "pts": 1, "opp_pts": 0}],
@@ -195,14 +250,34 @@ def _check_scoring_event_diagnostic():
         raise AssertionError("Scoring-event attribution regression")
     # Ending attribution puts all three points on the second lineup.
     normalized = [dict(id=0,kind="start",side="home"),
-                  dict(id=1,kind="made",side="home",points=2,and_one=True),
-                  dict(id=2,kind="ft_made",side="home",last=True)]
+                  dict(id=1,kind="made",side="home",points=2,and_one=True,source_no=100),
+                  dict(id=2,kind="ft_made",side="home",last=True,source_no=101)]
     norm_snap = {0:snapshots[0],1:snapshots[0],2:snapshots[1]}
     diag = ending_vs_raw_scoring(normalized,norm_snap,events,snapshots,{"home":3,"away":0})
     assert not diag["match"] and not diag["publishable"]
     assert diag["sides"]["home"]["net_redistributed_points"] == {"pts":2,"opp_pts":0}
     assert diag["sides"]["away"]["net_redistributed_points"] == {"pts":0,"opp_pts":0}
     assert diag["sides"]["home"]["affected_lineups"] == 2
+    assert diag["sides"]["home"]["gross_redistributed_points"] == {"pts":2,"opp_pts":0}
+    assert diag["sides"]["home"]["affected_possessions"] == 1
+    # Reverse the shift in a second and-one: net movement cancels, gross does not.
+    ev2 = normalized + [dict(e,id=e["id"]+3,**({"source_no":e["source_no"]+2} if "source_no" in e else {})) for e in normalized]
+    raw2 = events + [dict(e,id=e["id"]+2,source_no=e["source_no"]+2) for e in events]
+    ns2 = dict(norm_snap)
+    ns2.update({3:snapshots[1],4:snapshots[1],5:snapshots[0]})
+    rs2 = dict(snapshots)
+    rs2.update({2:snapshots[1],3:snapshots[0]})
+    cancel = ending_vs_raw_scoring(ev2,ns2,raw2,rs2,{"home":6,"away":0})
+    assert cancel["match"]
+    assert cancel["sides"]["home"]["net_redistributed_points"] == {"pts":0,"opp_pts":0}
+    assert cancel["sides"]["home"]["gross_redistributed_points"] == {"pts":4,"opp_pts":0}
+    assert cancel["sides"]["home"]["affected_possessions"] == 2
+    try:
+        scoring_event_displacement(normalized,norm_snap,events[:1],snapshots)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Unmatched scoring event accepted")
     actual["home"][0]["pts"] = 1
     actual["home"][1]["pts"] = 2
     if scoring_event_diagnostic(events, snapshots, {"home": 3, "away": 0}, actual)["verified_lineup_match"]:
