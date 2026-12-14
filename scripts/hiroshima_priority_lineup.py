@@ -14,12 +14,13 @@ from possession_probe import audit as possession_audit
 from lineup_sample_aggregate import aggregate
 
 
-def write_scout_bundle(out, reference, stats, viewer, *, unbalanced=False):
+def write_scout_bundle(out, reference, stats, viewer, *, unbalanced=False, repaired=False):
     """Generate offline Hiroshima-only diagnostic exports; never publish."""
     import re
     club="広島"
-    from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE
-    scope=UNBALANCED_SCOPE if unbalanced else REFERENCE_SCOPE
+    from lineup_sample_aggregate import REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE
+    if unbalanced and repaired:raise ValueError("Do not mix scopes")
+    scope=REPAIRED_SCOPE if repaired else UNBALANCED_SCOPE if unbalanced else REFERENCE_SCOPE
     if reference.get("publishable") is not False or reference.get("scope") != scope:
         raise ValueError("Unexpected reference scope")
     if club not in reference["clubs"]:
@@ -44,7 +45,7 @@ $("club").add(new Option("広島","広島"));$("club").value="広島";
 $("min").value="20";
 render();
 </script>''')
-    filename="hiroshima-unbalanced-box-scout-offline.html" if unbalanced else "hiroshima-scout-offline.html"
+    filename="hiroshima-repaired-scout-offline.html" if repaired else "hiroshima-unbalanced-box-scout-offline.html" if unbalanced else "hiroshima-scout-offline.html"
     (out/filename).write_text(viewer,encoding="utf-8")
     name_map={}
     for p in players:
@@ -60,7 +61,7 @@ render();
     metric_headers=[side+"_"+k for side in ("offense","defense") for k in metric_keys]
     def metrics(row):
         return [row[k] for k in fields]+[row["sample_metrics"][side][k] for side in ("offense","defense") for k in metric_keys]
-    prefix="hiroshima-unbalanced-box-reference" if unbalanced else "hiroshima-reference"
+    prefix="hiroshima-repaired-reference" if repaired else "hiroshima-unbalanced-box-reference" if unbalanced else "hiroshima-reference"
     with (out/(prefix+"-lineups-named.csv")).open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f)
         w.writerow(["scope","size","players","player_ids","GP","game_ids",*fields,*metric_headers])
@@ -191,6 +192,8 @@ def main():
             state["stable_export"]=bool(record["lineup_diagnostic"].get("stable_export"))
             state["near_clock_rating_export"]=bool(record["lineup_diagnostic"].get("near_clock_export"))
             state["near_clock_rating_gates"]=record["lineup_diagnostic"].get("near_clock_export_gates",{})
+            state["repaired_rating_export"]=bool(record["lineup_diagnostic"].get("repaired_export"))
+            state["repaired_rating_gates"]=record["lineup_diagnostic"].get("repaired_export_gates",{})
             state["unbalanced_rating_export"]=bool(record["lineup_diagnostic"].get("unbalanced_export"))
             state["unbalanced_rating_gates"]=record["lineup_diagnostic"].get("unbalanced_export_gates",{})
             state["box_checks"]=d["checks"]
@@ -211,6 +214,9 @@ def main():
     (out/"strict-stable-rating-candidates.json").write_text(json.dumps(pooled,ensure_ascii=False))
     reference=aggregate(records,reference=True)
     unbalanced_reference=aggregate(records,unbalanced=True)
+    repaired_reference=aggregate(records,repaired=True)
+    assert not set(repaired_reference["games"])&(set(pooled["games"])|set(reference["games"])|set(unbalanced_reference["games"]))
+    (out/"chronology-repaired-stable-rating-reference.json").write_text(json.dumps(repaired_reference,ensure_ascii=False))
     assert not set(reference["games"])&set(pooled["games"])
     assert not set(unbalanced_reference["games"])&(set(reference["games"])|set(pooled["games"]))
     (out/"unbalanced-box-stable-rating-reference.json").write_text(json.dumps(unbalanced_reference,ensure_ascii=False))
@@ -236,6 +242,7 @@ def main():
     viewer=(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text()
     write_scout_bundle(out,reference,stats,viewer)
     write_scout_bundle(out,unbalanced_reference,stats,viewer,unbalanced=True)
+    write_scout_bundle(out,repaired_reference,stats,viewer,repaired=True)
     write_clock_scout(out,clock,stats)
     assert not ({str(g["game_id"]) for g in clock}&{str(g["game_id"]) for g in unbalanced_clock})
     write_clock_scout(out,unbalanced_clock,stats,filename="hiroshima-unbalanced-box-clock-only-named.csv")
@@ -254,6 +261,7 @@ def main():
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         unbalanced_box_clock_only_games=len(unbalanced_clock),
         unbalanced_box_rating_reference_games=len(unbalanced_reference["games"]),
+        repaired_rating_reference_games=len(repaired_reference["games"]),
         unbalanced_box_rating_hiroshima_five_player_rows=sum(r["club"]==club for r in unbalanced_reference["lineups"]),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
         near_clock_rating_games=len(reference["games"]),
