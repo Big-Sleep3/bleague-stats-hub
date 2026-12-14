@@ -1,8 +1,9 @@
 {
   "reference_only": true,
-  "source_run": "49355327065",
-  "generated_at": "2026-12-14T18:06:13.895248+00:00",
+  "source_run": "49355030689",
+  "generated_at": "2026-12-14T18:17:06.209846+00:00",
   "games": 279,
+  "official_game_digest": "b64a6542492e79d7fe67acc43b1fcaf39aed7215d9df35df06fa5067b699a9cb",
   "clubs": {
     "北海道": {
       "file": "club-01.html",
