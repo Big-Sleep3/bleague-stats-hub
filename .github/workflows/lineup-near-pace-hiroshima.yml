@@ -1,0 +1,61 @@
+name: Hiroshima near-clock PACE pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-near-pace-hiroshima.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from tts_probe import fetch_v2
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          from possession_adapter import normalize
+          from possession_snapshots import snapshots
+          from lineup_pace_near_clock import near_pace,aggregate_near_pace
+          rows=json.loads(Path('data/defense-games.json').read_text())['games'].values()
+          games=[g for g in rows if '広島' in (g['home_abbr'],g['away_abbr'])]
+          out=[];status=[]
+          for g in games:
+              s=dict(game_id=str(g['game_id']),clubs={k:g[k+'_abbr'] for k in ('home','away')},accepted=False)
+              try:
+                  raw=fetch_v2(g['game_id']);exact=[];near=[]
+                  with redirect_stdout(StringIO()):
+                      try:rotation_audit(g,exact,raw=raw,clock_diagnostics=near)
+                      except ValueError:pass
+                      if not near or near[0]['exact_period_match']:
+                          raise ValueError('Not a near-clock exposure game')
+                      d=possession_audit(g,raw=raw,verified_games=exact,clock_reference=near[0])
+                  diag=d['lineup_diagnostic']
+                  if not diag.get('near_clock_export'):raise ValueError('Near-clock scoring gates failed')
+                  events=normalize(raw['PlayByPlays'])
+                  snap=snapshots(raw['PlayByPlays'],events)
+                  ref=near_pace(events,snap,near[0],d['possession_candidate']['possessions'],diag['near_clock_export_gates'])
+                  out.append(ref);s['accepted']=True
+              except Exception as e:s['reason']=str(e).split(':')[0]
+              status.append(s);print(json.dumps(s,ensure_ascii=False))
+          agg=aggregate_near_pace(out)
+          Path('hiroshima-near-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          Path('hiroshima-near-pace-status.json').write_text(json.dumps(status,ensure_ascii=False))
+          print(json.dumps(dict(attempted=len(games),accepted=len(out),clubs=len({r['club'] for r in agg['rows']}),rows=len(agg['rows']),publishable=False)))
+          assert len(games)>0 and len(out)>0
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hiroshima-near-pace-evidence
+          path: hiroshima-near-pace-*.json
