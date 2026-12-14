@@ -822,7 +822,7 @@ def failure_trace(exc, candidate_rows):
                           for j in range(max(0,index-18),min(len(candidate_rows),index+19))]
     return result
 
-def audit(g, *, raw=None, verified_games=None, clock_reference=None):
+def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_clock_reference=None):
     if raw is None:raw=fetch_v2(g["game_id"])
     verified=verified_games if verified_games is not None else json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -893,6 +893,8 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
     lineup_diagnostic={"publishable":False,"chronology_repairs":repairs}
     if failed_trace is not None:lineup_diagnostic["failure_trace"]=failed_trace
     box_pass=all(v.get("matches") is not False and v.get("raw_box_matches") is not False and (v.get("matches") is True or v.get("raw_box_matches") is True) for side in checks.values() for v in side.values())
+    # Never treat unavailable original-order scoring snapshots as a match.
+    raw_events=raw_snap=None
     # Even if FT ownership is unresolved, scoring and lineup evidence can be audited.
     try:
         from possession_snapshots import snapshots
@@ -972,7 +974,7 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
                 reference_rows={s:[dict(r,players=[str(x) for x in r["players"]]) for r in ref["lineups"][s]]
                                 for s in ("home","away")}
                 scores={s:g[s]["box"]["PTS"] for s in ("home","away")}
-                raw_match=scoring_event_diagnostic(raw_events,raw_snap,scores,reference_rows)
+                raw_match=scoring_event_diagnostic(raw_events,raw_snap,scores,reference_rows) if raw_events is not None and raw_snap is not None else {}
                 norm_match=scoring_event_diagnostic(events,snap,scores,reference_rows)
                 rg={"box_counts":box_pass,"near_clock_rotation":near,
                     "raw_clock_scoring_match":raw_match.get("verified_lineup_match") is True,
@@ -981,6 +983,30 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
                 lineup_diagnostic["near_clock_export_gates"]=rg
                 if all(rg.values()) and not gates["exact_rotation"]:
                     lineup_diagnostic["near_clock_export"]={"publishable":False,"scope":REFERENCE_SCOPE,
+                        "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+            # Additional audit-only tiers. Do not mix these with the existing
+            # near-clock sample or weaken any established gate.
+            if unbalanced_clock_reference is not None:
+                from lineup_sample_aggregate import UNBALANCED_SCOPE
+                ref=unbalanced_clock_reference
+                if (str(ref.get("game_id"))!=str(g["game_id"]) or ref.get("publishable") is not False
+                        or ref.get("scope")!="unbalanced_official_box_clock_reference_only"
+                        or ref.get("clock_basis")!="unmodified_official_pbp_integer_clock"
+                        or ref.get("clubs")!={s:g[s+"_abbr"] for s in ("home","away")}):
+                    raise ValueError("Invalid unbalanced clock reference provenance")
+                qs=[q for side in ref["box_clock_diagnostics"].values() for q in side.values()]
+                refrows={s:[dict(r,players=[str(x) for x in r["players"]]) for r in ref["lineups"][s]]
+                         for s in ("home","away")}
+                scores={s:g[s]["box"]["PTS"] for s in ("home","away")}
+                rm=scoring_event_diagnostic(raw_events,raw_snap,scores,refrows) if raw_events is not None and raw_snap is not None else {}
+                nm=scoring_event_diagnostic(events,snap,scores,refrows)
+                ug={"box_counts":box_pass,"unbalanced_clock":bool(qs) and all(q["max_player_delta"]<=1 for q in qs) and any(q["official_team_delta"]!=0 for q in qs),
+                    "raw_clock_scoring_match":rm.get("verified_lineup_match") is True,
+                    "normalized_clock_scoring_match":nm.get("verified_lineup_match") is True,
+                    "no_chronology_repairs":not repairs,"club_ids":gates["club_ids"]}
+                lineup_diagnostic["unbalanced_export_gates"]=ug
+                if all(ug.values()):
+                    lineup_diagnostic["unbalanced_export"]={"publishable":False,"scope":UNBALANCED_SCOPE,
                         "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}

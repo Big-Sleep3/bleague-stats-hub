@@ -16,6 +16,8 @@ REQUIRED_GATES = ("box_counts","exact_rotation","raw_scoring_match","normalized_
 SCOPE = "observed_stable_possessions_only"
 REFERENCE_SCOPE = "near_clock_observed_stable_possessions_reference_only"
 REFERENCE_GATES = ("box_counts","near_clock_rotation","raw_clock_scoring_match","normalized_clock_scoring_match","no_chronology_repairs","club_ids")
+UNBALANCED_SCOPE = "unbalanced_box_observed_stable_possessions_reference_only"
+UNBALANCED_GATES = ("box_counts","unbalanced_clock","raw_clock_scoring_match","normalized_clock_scoring_match","no_chronology_repairs","club_ids")
 
 def sample_event_metrics(row):
     """Ratios of included events only; undefined denominators remain null."""
@@ -136,10 +138,12 @@ def derive_onoff(game_rows):
     return result
 
 
-def aggregate(records, *, reference=False):
-    scope=REFERENCE_SCOPE if reference else SCOPE
-    export_key='near_clock_export' if reference else 'stable_export'
-    required=REFERENCE_GATES if reference else REQUIRED_GATES
+def aggregate(records, *, reference=False, unbalanced=False):
+    if reference and unbalanced:
+        raise ValueError("Do not mix reference scopes")
+    scope=UNBALANCED_SCOPE if unbalanced else REFERENCE_SCOPE if reference else SCOPE
+    export_key='unbalanced_export' if unbalanced else 'near_clock_export' if reference else 'stable_export'
+    required=UNBALANCED_GATES if unbalanced else REFERENCE_GATES if reference else REQUIRED_GATES
     clubs={}
     lineups={}
     game_rows={}

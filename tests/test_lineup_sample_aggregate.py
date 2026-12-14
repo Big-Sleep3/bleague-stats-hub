@@ -93,3 +93,20 @@ class AggregateTests(unittest.TestCase):
         self.assertFalse(result["publishable"])
         d["near_clock_export_gates"]["raw_clock_scoring_match"]=False
         with self.assertRaises(ValueError):aggregate([record],reference=True)
+
+    def test_unbalanced_box_scope_never_mixes(self):
+        from scripts.lineup_sample_aggregate import UNBALANCED_SCOPE,UNBALANCED_GATES
+        record=fixture("1")
+        d=record["lineup_diagnostic"]
+        d["unbalanced_export"]=d.pop("stable_export")
+        d["unbalanced_export"]["scope"]=UNBALANCED_SCOPE
+        d["unbalanced_export_gates"]=dict.fromkeys(UNBALANCED_GATES,True)
+        self.assertEqual(aggregate([record])["games"],[])
+        self.assertEqual(aggregate([record],reference=True)["games"],[])
+        result=aggregate([record],unbalanced=True)
+        self.assertEqual(result["games"],["1"])
+        self.assertEqual(result["scope"],UNBALANCED_SCOPE)
+        self.assertFalse(result["publishable"])
+        with self.assertRaises(ValueError):aggregate([record],reference=True,unbalanced=True)
+        d["unbalanced_export_gates"]["raw_clock_scoring_match"]=False
+        with self.assertRaises(ValueError):aggregate([record],unbalanced=True)
