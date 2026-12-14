@@ -1,0 +1,75 @@
+name: League near-clock PACE targeted audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-near-pace-league.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lineup-near-pace-targeted
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineup-league-evidence
+          path: /tmp/lineup-baseline
+          run-id: '49355030689'
+          github-token: ${{ github.token }}
+      - run: python -m unittest discover -s tests -p 'test_lineup_pace_near_clock.py' -v
+      - name: Audit only previously gated near-clock games
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from lineup_reference_refresh_gate import official_games,inventory
+          from lineup_pace_near_clock import aggregate_near_pace
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          from tts_probe import fetch_v2
+          root=Path('.')
+          base=json.loads(subprocess.check_output(['git','show','7cb1f6982fa46fbaf2bd6f71257d3a9e4cf442e5:data/defense-games.json'],text=True))
+          assert inventory(base)==official_games(root),'Official data changed; use current full audit instead'
+          ids=set(json.loads(Path('/tmp/lineup-baseline/near-clock-ratings.json').read_text())['games'])
+          games=[g for g in base['games'].values() if str(g['game_id']) in ids]
+          assert len(games)==len(ids)==110
+          out=[];statuses=[]
+          for g in games:
+              s=dict(game_id=str(g['game_id']),clubs={k:g[k+'_abbr'] for k in ('home','away')},accepted=False)
+              try:
+                  raw=fetch_v2(g['game_id']);exact=[];near=[]
+                  with redirect_stdout(StringIO()):
+                      try:rotation_audit(g,exact,raw=raw,clock_diagnostics=near)
+                      except ValueError:pass
+                      if not near or near[0]['exact_period_match']:raise ValueError('Not near-clock')
+                      d=possession_audit(g,raw=raw,verified_games=exact,clock_reference=near[0])
+                  diag=d['lineup_diagnostic']
+                  ref=diag.get('pace_near_reference')
+                  if not ref:raise ValueError(diag.get('pace_near_error') or 'Near-clock gates failed')
+                  out.append(ref);s['accepted']=True
+              except Exception as e:s['reason']=str(e).split(':')[0]
+              statuses.append(s);print(json.dumps(s,ensure_ascii=False),flush=True)
+          agg=aggregate_near_pace(out)
+          h={g for r in agg['rows'] if r['club']=='広島' for g in r['games']}
+          assert len(h)>=11 and len(out)>=11
+          Path('near-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          Path('near-clock-pace-status.json').write_text(json.dumps(statuses,ensure_ascii=False))
+          print(json.dumps(dict(attempted=len(games),accepted=len(out),clubs=len({r['club'] for r in agg['rows']}),hiroshima=len(h),rows=len(agg['rows']),publishable=False)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: league-near-pace-evidence
+          path: near-clock-pace-*.json
