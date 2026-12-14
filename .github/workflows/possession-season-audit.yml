@@ -57,6 +57,10 @@ jobs:
               raw=d.get('raw_scoring_attribution',{})
               counts['raw_scoring_conserved']+=int(raw.get('score_conservation_match') is True)
               counts['raw_scoring_verified_lineup_match']+=int(raw.get('verified_lineup_match') is True)
+              counts['chronology_repaired_games']+=int(bool(d.get('chronology_repairs')))
+              counts['chronology_repairs']+=len(d.get('chronology_repairs',[]))
+              comparison=raw.get('verified_lineup_comparison')
+              counts['raw_scoring_comparison_available']+=int(comparison is not None)
               sample=d.get('stable_rating_sample')
               if not sample or 'error' in d:
                   continue
