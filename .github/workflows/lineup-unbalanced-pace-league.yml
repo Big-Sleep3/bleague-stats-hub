@@ -1,0 +1,72 @@
+name: League unbalanced BOX PACE targeted audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-unbalanced-pace-league.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lineup-unbalanced-pace-targeted
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineup-league-evidence
+          path: /tmp/lineup-baseline
+          run-id: '49355030689'
+          github-token: ${{ github.token }}
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from lineup_reference_refresh_gate import official_games,inventory
+          from lineup_pace_near_clock import aggregate_unbalanced_pace
+          from lineup_validate import audit as rotation_audit
+          from possession_probe import audit as possession_audit
+          from tts_probe import fetch_v2
+          base=json.loads(subprocess.check_output(['git','show','7cb1f6982fa46fbaf2bd6f71257d3a9e4cf442e5:data/defense-games.json'],text=True))
+          assert inventory(base)==official_games(Path('.')),'Official data changed; use current full audit instead'
+          ids=set(json.loads(Path('/tmp/lineup-baseline/unbalanced-box-ratings.json').read_text())['games'])
+          games=[g for g in base['games'].values() if str(g['game_id']) in ids]
+          assert len(games)==len(ids)==58
+          out=[];statuses=[]
+          for g in games:
+              s=dict(game_id=str(g['game_id']),clubs={k:g[k+'_abbr'] for k in ('home','away')},accepted=False)
+              try:
+                  raw=fetch_v2(g['game_id']);exact=[];low=[]
+                  with redirect_stdout(StringIO()):
+                      try:rotation_audit(g,exact,raw=raw,unbalanced_clock_diagnostics=low)
+                      except ValueError:pass
+                      if not low:raise ValueError('No unbalanced clock evidence')
+                      d=possession_audit(g,raw=raw,verified_games=exact,unbalanced_clock_reference=low[0])
+                  diag=d['lineup_diagnostic']
+                  ref=diag.get('pace_low_reference')
+                  if not ref:raise ValueError(diag.get('pace_low_error') or 'Unbalanced clock scoring gates failed')
+                  out.append(ref);s['accepted']=True
+              except Exception as e:s['reason']=str(e).split(':')[0]
+              statuses.append(s);print(json.dumps(s,ensure_ascii=False),flush=True)
+          agg=aggregate_unbalanced_pace(out)
+          h={g for r in agg['rows'] if r['club']=='広島' for g in r['games']}
+          assert len(h)==6
+          Path('unbalanced-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          Path('unbalanced-clock-pace-status.json').write_text(json.dumps(statuses,ensure_ascii=False))
+          print(json.dumps(dict(attempted=len(games),accepted=len(out),clubs=len({r['club'] for r in agg['rows']}),hiroshima=len(h),rows=len(agg['rows']),publishable=False)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: league-unbalanced-pace-evidence
+          path: unbalanced-clock-pace-*.json
