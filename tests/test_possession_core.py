@@ -143,3 +143,18 @@ class PossessionTests(unittest.TestCase):
             normalize(d[:5]+[row(3,1,"5:34"),row(83,0,"0:00")])
         with self.assertRaises(ValueError):
             normalize(d[:4]+[row(7,1,"5:35")]+d[5:])
+
+    def test_period_start_technical_ft_506629(self):
+        from scripts.possession_adapter import normalize, audit
+        def row(c,s,p,clock,text=""):
+            return dict(ActionCD1=c,HomeAway=s,Period=p,RestTime=clock,PlayText=text)
+        tech="テクニカルファウル（カテゴリ1） フリースローオンファウル1"
+        d=[row(83,0,3,"0:00"),row(91,1,4,"10:00",tech),
+           row(87,1,4,"10:00"),row(86,1,4,"10:00"),row(7,2,4,"10:00"),
+           row(82,0,4,"10:00"),row(84,0,4,"10:00"),row(2,2,4,"9:39"),
+           row(9,1,4,"9:35"),row(83,0,4,"0:00")]
+        self.assertEqual(audit(d,{"home":0,"away":1})["possessions"],{"home":0,"away":1})
+        self.assertEqual(sum(bool(e.get("technical_ft")) for e in normalize(d)),1)
+        for bad in (d[:5]+d[6:],d[:7]+[row(2,1,4,"9:39")]+d[8:],d[1:]):
+            with self.assertRaises(ValueError):
+                normalize(bad)

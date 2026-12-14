@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LINEUP · Diagnostic Viewer</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:#0f0f13;font:14px/1.6 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:24px}h1{font-size:clamp(28px,5vw,48px);margin:0}section{background:white;border:1px solid #ddd;border-radius:12px;padding:16px;margin:16px 0}label{display:inline-block;margin:4px}select,input,button{font:inherit;max-width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:6px;background:white}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b89932}table{border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;width:100%}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid #e6e6e6}td:first-child,th:first-child{text-align:left}th{background:#f3eddb;position:sticky;top:0}.scroll{overflow:auto;max-height:70vh}#warning{border-left:4px solid #c5a231;padding-left:12px}small{color:#555}@media(max-width:600px){main{padding:14px}section{padding:10px}}
+</style><body><main><h1>LINEUP ANALYTICS</h1><button id="lang">English</button><p id="warning"></p><section><label><span id="fileLabel"></span> <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status"></p></section>
+<section><label><span id="clubLabel"></span> <select id="club"></select></label><label><span id="modeLabel"></span> <select id="mode"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="onoff">ON/OFF</option></select></label><label><span id="minLabel"></span> <input id="min" type="number" min="0" step="1" value="0" size="5"></label><label><span id="sortLabel"></span> <select id="sort"><option value="poss">POSS</option><option value="off">OFF RTG</option><option value="def">DEF RTG</option><option value="net">NET RTG</option></select></label><button id="csv" disabled>CSV</button><p id="coverage"></p><small id="note"></small><div class="scroll"><table id="table"></table></div></section></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let en=false,data=null,tableRows=[];
+const words={ja:{warning:"開発診断専用。公式RTGではありません。ローカルJSONのみ読み込み、外部通信・サイト公開は行いません。",file:"診断JSON",club:"クラブ",mode:"組み合わせ",min:"最小POSS（ON/OFFは両方）",sort:"並び順",empty:"診断JSONを選択してください。",invalid:"対応する診断JSONではありません。",note:"観測上安定したPOSSのみ。2〜4人組は重複集計。ON/OFFは選手がサンプルに登場した試合内。PACE・出場時間は未確定。選手名はID表示。",games:"採用試合",coverage:"採用POSS",rows:"表示行"},en:{warning:"Development diagnostic only. Not official ratings. Local JSON only; no network requests or publication.",file:"Diagnostic JSON",club:"Club",mode:"Combination",min:"Minimum POSS (both for ON/OFF)",sort:"Sort",empty:"Select a diagnostic JSON file.",invalid:"Unsupported diagnostic JSON.",note:"Observed stable possessions only. Groups overlap. ON/OFF uses games with a sampled appearance. PACE and exposure MIN unavailable. Player IDs shown.",games:"Eligible games",coverage:"Included POSS",rows:"Rows"}};
+const lang=()=>words[en?"en":"ja"];
+const finite=x=>typeof x==="number"&&Number.isFinite(x);
+const count=x=>Number.isSafeInteger(x)&&x>=0;
+const poss=r=>r.off_poss+r.def_poss;
+const metrics=["fg_pct","three_pct","ft_pct","efg_pct","three_rate","ft_rate","oreb_pct","tov_per_poss"];
+const metricLabels=["FG%","3P%","FT%","eFG%","3PA RATE","FT RATE","OREB%","TOV/POSS"];
+function validRow(r){return r&&count(r.off_poss)&&count(r.def_poss)&&["off_rtg","def_rtg","net_rtg"].every(k=>r[k]===null||finite(r[k]))&&["offense","defense"].every(side=>r.sample_metrics?.[side]&&metrics.every(k=>r.sample_metrics[side][k]===null||finite(r.sample_metrics[side][k])))}
+function validate(d){
+ if(!d||d.schema_version!==3||d.publishable!==false||d.scope!=="observed_stable_possessions_only"||d.onoff_scope!=="player_present_in_included_sample_games"||!d.clubs||!Array.isArray(d.games)||!["lineups","groups","onoff"].every(k=>Array.isArray(d[k])))throw Error();
+ const clubOk=r=>r&&typeof r.club==="string"&&Object.hasOwn(d.clubs,r.club)&&Array.isArray(r.games);
+ const groupOk=(r,n)=>clubOk(r)&&validRow(r)&&Array.isArray(r.players)&&r.players.length===n&&r.players.every(x=>typeof x==="string")&&new Set(r.players).size===n;
+ if(!Object.values(d.clubs).every(c=>c&&Array.isArray(c.games)&&count(c.included)&&count(c.total)&&c.included<=c.total)
+ ||!d.lineups.every(r=>groupOk(r,5))||!d.groups.every(r=>[2,3,4].includes(r.size)&&groupOk(r,r.size))
+ ||!d.onoff.every(r=>clubOk(r)&&typeof r.player==="string"&&validRow(r.on)&&validRow(r.off)&&(r.net_rtg_diff===null||finite(r.net_rtg_diff))))throw Error();
+ return d;
+}
+function fmt(v,pct=false){return finite(v)?(pct?v*100:v).toFixed(1)+(pct?"%":""):"—"}
+function sortValue(r,key){return key==="poss"?poss(r):r[key+"_rtg"]}
+function metricCells(r){return [...metrics.map(k=>fmt(r.sample_metrics.offense[k],true)),...metrics.map(k=>fmt(r.sample_metrics.defense[k],true))]}
+function render(){
+ const l=lang();document.documentElement.lang=en?"en":"ja";$("lang").textContent=en?"日本語":"English";for(const [id,k] of [["warning","warning"],["fileLabel","file"],["clubLabel","club"],["modeLabel","mode"],["minLabel","min"],["sortLabel","sort"],["note","note"]])$(id).textContent=l[k];
+ $("table").replaceChildren();$("coverage").textContent="";tableRows=[];$("csv").disabled=true;if(!data){$("status").textContent=l.empty;return}
+ $("status").textContent=l.games+": "+data.games.length+" · "+Object.keys(data.clubs).length+" clubs";
+ const club=$("club").value,c=data.clubs[club];if(!c)return;
+ const min=Math.max(0,Number($("min").value)||0),mode=$("mode").value,sort=$("sort").value;
+ let headers,rows;
+ if(mode==="onoff"){
+ const rs=data.onoff.filter(r=>r.club===club&&poss(r.on)>=min&&poss(r.off)>=min);
+ rs.sort((a,b)=>{const x=sort==="net"?a.net_rtg_diff:sortValue(a.on,sort),y=sort==="net"?b.net_rtg_diff:sortValue(b.on,sort);return (y??-Infinity)-(x??-Infinity)||a.player.localeCompare(b.player)});
+ headers=["PLAYER ID","GP","ON O POSS","ON D POSS","ON OFF RTG","ON DEF RTG","ON NET","OFF O POSS","OFF D POSS","OFF OFF RTG","OFF DEF RTG","OFF NET","NET DIFF",...["ON","OFF"].flatMap(state=>["O","D"].flatMap(side=>metricLabels.map(k=>state+" "+side+" "+k)))];
+ rows=rs.map(r=>[r.player,r.games.length,r.on.off_poss,r.on.def_poss,fmt(r.on.off_rtg),fmt(r.on.def_rtg),fmt(r.on.net_rtg),r.off.off_poss,r.off.def_poss,fmt(r.off.off_rtg),fmt(r.off.def_rtg),fmt(r.off.net_rtg),fmt(r.net_rtg_diff),...metricCells(r.on),...metricCells(r.off)]);
+ }else{
+ const rs=(mode==="5"?data.lineups:data.groups.filter(r=>r.size===Number(mode))).filter(r=>r.club===club&&poss(r)>=min);
+ rs.sort((a,b)=>(sortValue(b,sort)??-Infinity)-(sortValue(a,sort)??-Infinity)||a.players.join("/").localeCompare(b.players.join("/")));
+ headers=["LINEUP IDs","GP","OFF POSS","DEF POSS","OFF RTG","DEF RTG","NET RTG",...["O","D"].flatMap(s=>metricLabels.map(k=>s+" "+k))];
+ rows=rs.map(r=>[r.players.join(" / "),r.games.length,r.off_poss,r.def_poss,fmt(r.off_rtg),fmt(r.def_rtg),fmt(r.net_rtg),...metricCells(r)]);
+ }
+ $("coverage").textContent=l.games+": "+c.games.length+" · "+l.coverage+": "+c.included+" / "+c.total+" · "+l.rows+": "+rows.length;
+ tableRows=[headers,...rows];const t=$("table"),head=t.createTHead().insertRow(),body=t.createTBody();for(const v of headers){const th=document.createElement("th");th.textContent=v;head.append(th)}for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}$("csv").disabled=!rows.length;
+}
+$("file").addEventListener("change",async()=>{data=null;$("club").replaceChildren();render();try{const f=$("file").files[0];if(!f)return;if(f.size>50_000_000)throw Error();data=validate(JSON.parse(await f.text()));for(const c of Object.keys(data.clubs).sort())$("club").add(new Option(c,c));render()}catch{data=null;render();$("status").textContent=lang().invalid}});
+$("lang").onclick=()=>{en=!en;render()};for(const id of ["club","mode","min","sort"])$(id).addEventListener("input",render);
+$("csv").onclick=()=>{if(tableRows.length<2)return;const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?%?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const text=tableRows.map(r=>r.map(safe).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF",text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="lineup-diagnostic.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+render();
+</script></body></html>

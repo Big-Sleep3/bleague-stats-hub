@@ -56,6 +56,33 @@ def _standalone_technical_context(rows, i, fouling_side, active):
                     and side(turnover)==recipient and turnover.get("RestTime")==resume.get("RestTime"))
     return False
 
+def _period_start_technical_context(rows, i, fouling_side, active):
+    """506629 Q4: technical FT before period start, same recipient resumes.
+    Require explicit adjacent period-end/start markers and the next live shot
+    or turnover by the FT recipient. Do not guess the possession arrow.
+    """
+    r=rows[i]
+    p,clock=r.get("Period"),r.get("RestTime")
+    if active is not None or p not in (2,3,4) or clock not in ("10:00","10:0"):
+        return False
+    if "テクニカルファウル" not in str(r.get("PlayText","")):
+        return False
+    def code(x): return int(x["ActionCD1"])
+    def side(x): return int(x.get("HomeAway") or 0)
+    admin={11,12,14,15,16,84,85,86,87,88}
+    before=next((x for x in reversed(rows[:i]) if code(x) not in admin),None)
+    if not before or code(before)!=83 or before.get("Period")!=p-1:
+        return False
+    follow=(x for x in rows[i+1:] if code(x) not in admin)
+    ft,marker,live=(next(follow,None) for _ in range(3))
+    recipient=3-fouling_side
+    return bool(ft and marker and live
+        and all(x.get("Period")==p for x in (ft,marker,live))
+        and code(ft) in (7,8) and side(ft)==recipient and ft.get("RestTime")==clock
+        and code(marker)==82 and marker.get("RestTime")==clock
+        and code(live) in (1,2,3,4,5,6,13,17) and side(live)==recipient)
+
+
 def normalize(rows):
     events=[]
     active=None
@@ -81,7 +108,8 @@ def normalize(rows):
             if remaining:
                 if retained:raise ValueError("Unsupported technical FT context")
                 if technical_side!=ft_side:raise ValueError("Technical FT differs from pending offense")
-            elif not _standalone_technical_context(rows,i,1 if s=="home" else 2,active):
+            elif not (_standalone_technical_context(rows,i,1 if s=="home" else 2,active)
+                      or _period_start_technical_context(rows,i,1 if s=="home" else 2,active)):
                 raise ValueError("Unsupported technical FT context")
             technical=1
             continue

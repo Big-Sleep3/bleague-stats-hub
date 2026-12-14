@@ -9,6 +9,7 @@ on:
       - 'scripts/lineup_probe.py'
       - 'scripts/possession_probe.py'
       - 'scripts/lineup_sample_aggregate.py'
+      - 'scripts/lineup_diagnostic_viewer.html'
       - 'tests/test_lineup_sample_aggregate.py'
       - 'scripts/possession_core.py'
       - 'scripts/possession_adapter.py'
@@ -32,6 +33,10 @@ jobs:
       - run: python -m unittest discover -s tests -p test_rotation_core.py -v
       - run: python -m unittest discover -s tests -p test_possession_core.py -v
       - run: python -m unittest discover -s tests -p test_lineup_sample_aggregate.py -v
+      - name: Check offline viewer JavaScript syntax
+        run: |
+          python -c 'from pathlib import Path; import re; p=Path("scripts/lineup_diagnostic_viewer.html").read_text(); Path("/tmp/lineup-viewer.js").write_text(re.search(r"<script>(.*?)</script>",p,re.S).group(1))'
+          node --check /tmp/lineup-viewer.js
   official-feed-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -50,5 +55,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: targeted-lineup-sample-diagnostic
-          path: ${{ runner.temp }}/lineup-sample-diagnostic.json
+          path: |
+            ${{ runner.temp }}/lineup-sample-diagnostic.json
+            scripts/lineup_diagnostic_viewer.html
+      - name: Verify period-start technical FT against official game 506629
+        run: |
+          python scripts/possession_probe.py --game-id 506629 > "$RUNNER_TEMP/lineup-period-start.log"
+          python -c 'import json,sys; from pathlib import Path; rows=[json.loads(l) for l in Path(sys.argv[1]).read_text().splitlines() if l.startswith("{")]; g=next(x for x in rows if str(x.get("game_id"))=="506629"); assert "error" not in g["candidate"],g["candidate"]; print(g["candidate"])' "$RUNNER_TEMP/lineup-period-start.log"
       - run: python scripts/possession_probe.py
