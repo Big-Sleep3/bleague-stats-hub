@@ -40,11 +40,27 @@ jobs:
           path: lineup-league-audit
           run-id: '49362153541'
           github-token: ${{ github.token }}
-      - name: Rebuild existing audited sample with player conditions and distinct FT PACE
+      - uses: actions/download-artifact@v4
+        with:
+          name: last-pace-game-evidence
+          path: /tmp/lineup-last-pace
+          run-id: '49365003236'
+          github-token: ${{ github.token }}
+      - name: Rebuild existing audited sample with all three verified PACE scopes
         run: |
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
           DIGEST=$(python -c 'import sys,json,subprocess;sys.path.insert(0,"scripts");from lineup_reference_refresh_gate import inventory;print(inventory(json.loads(subprocess.check_output(["git","show","7cb1f6982fa46fbaf2bd6f71257d3a9e4cf442e5:data/defense-games.json"],text=True)))[1])')
           echo "EXPECTED_DIGEST=$DIGEST" >> "$GITHUB_ENV"
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from lineup_zero_tov_reference import aggregate_tov_buckets
+          ref=json.loads(Path('/tmp/lineup-last-pace/last-pace-tov-reference.json').read_text())
+          assert ref["game_id"]=="506472" and ref["zero_clock_endings"]==1
+          agg=aggregate_tov_buckets([ref])
+          assert sum(r["zero_clock_tov_endings"] for r in agg["rows"] if r["size"]==5)==1
+          Path('lineup-league-audit/pace-tov-bucket-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          PY
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49355030689
       - run: npm install --no-save playwright
@@ -60,7 +76,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- lineup-reference/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Add independently verified FT PACE scope to 26 reference scouts'
+          git commit -m 'Add final independently verified TOV PACE scope to reference scouts'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             python -c 'import os,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from lineup_reference_refresh_gate import official_games; assert official_games(Path("."))[1] == os.environ["EXPECTED_DIGEST"]'
