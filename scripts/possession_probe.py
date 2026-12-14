@@ -66,6 +66,13 @@ def audit(g):
             reconcile(events,snap,{s:g[s]['box']['PTS'] for s in ('home','away')})
             lineup_diagnostic['changes']=substitution_diagnostics(events,snap)['counts']
             lineup_diagnostic['conservation_match']=True
+            verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
+            match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
+            if match:
+                from possession_lineups import attribution_diagnostics
+                actual={side:[dict(r,players=[str(p) for p in r['players']]) for r in match['lineups'][side]] for side in ('home','away')}
+                lineup_diagnostic['attribution']=attribution_diagnostics(events,snap,actual)
+            else:lineup_diagnostic['attribution']=None
             stable={side:sum(v.values()) for side,v in totals.items()}
             if any(v+excluded!=sum(candidate['possessions'].values()) for v in stable.values()):raise ValueError('Stable possession conservation failed')
             lineup_diagnostic.update(excluded=excluded,stable=stable)
