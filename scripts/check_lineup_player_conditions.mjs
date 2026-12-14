@@ -40,6 +40,16 @@ try{
   const multi=eligible.filter(r=>r.players.includes(on2)&&(!off2||!r.players.includes(off2)));
   assert.equal(await page.locator('#table tbody tr').count(),multi.length,club+' multi');
   assert.ok((await page.locator('#conditionSummary').textContent()).includes(multi.reduce((n,r)=>n+r.off_poss+r.def_poss,0)+' POSS'),club+' multi POSS');
+  const idsOn=[on,on2],idsOff=[off,...(off2?[off2]:[])];
+  const matches=r=>idsOn.every(p=>r.players.map(String).includes(p))&&idsOff.every(p=>!r.players.map(String).includes(p));
+  const selectedGame=d.rotations.find(g=>g.id===undefined?false:g.id===null?false:true);
+  if(selectedGame){
+   await page.locator('#rotationGame').selectOption(String(selectedGame.id));
+   assert.equal(await page.locator('#rotationTable tbody tr').count(),selectedGame.rows.filter(matches).length,club+' rotation conditions');
+  }
+  await page.locator('#paceMin').fill('0');
+  await page.locator('#paceSize').selectOption('5');
+  assert.equal(await page.locator('#paceTable tbody tr').count(),d.pace.filter(r=>r.size===5&&matches(r)).length,club+' pace conditions');
   await page.locator('#excludePlayer').selectOption(on);
   assert.equal(await page.locator('#table tbody tr').count(),0);
   await page.locator('#clearConditions').click();
