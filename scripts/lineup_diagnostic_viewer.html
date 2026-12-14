@@ -3,7 +3,7 @@
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:#0f0f13;font:14px/1.6 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:24px}h1{font-size:clamp(28px,5vw,48px);margin:0}section{background:white;border:1px solid #ddd;border-radius:12px;padding:16px;margin:16px 0}label{display:inline-block;margin:4px}select,input,button{font:inherit;max-width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:6px;background:white}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b89932}table{border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;width:100%}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid #e6e6e6}td:first-child,th:first-child{text-align:left}th{background:#f3eddb;position:sticky;top:0}.scroll{overflow:auto;max-height:70vh}#warning{border-left:4px solid #c5a231;padding-left:12px}small{color:#555}@media(max-width:600px){main{padding:14px}section{padding:10px}}
 </style><body><main><h1>LINEUP ANALYTICS</h1><button id="lang">English</button> <a id="back" href="../lineup-preview.html">ラインナップに戻る</a><p id="warning"></p><section><label><span id="fileLabel"></span> <input type="file" id="file" accept=".json,application/json"></label><p id="status" role="status"></p><label><span id="namesLabel"></span> <input type="file" id="namesFile" accept=".json,application/json"></label><p id="namesStatus" role="status"></p></section>
-<section><label><span id="clubLabel"></span> <select id="club"></select></label><label><span id="modeLabel"></span> <select id="mode"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="onoff">ON/OFF</option></select></label><label><span id="minLabel"></span> <input id="min" type="number" min="0" step="1" value="0" size="5"></label><label><span id="sortLabel"></span> <select id="sort"><option value="poss">POSS</option><option value="off">OFF RTG</option><option value="def">DEF RTG</option><option value="net">NET RTG</option></select></label><button id="csv" disabled>CSV</button><fieldset id="playerConditions" style="margin:8px 0;border:1px solid #ddd;border-radius:8px"><legend id="conditionTitle">選手条件 / Player conditions</legend><label><span id="includeLabel">ON</span> <select id="includePlayer"></select></label><label><span id="excludeLabel">OFF</span> <select id="excludePlayer"></select></label><button id="clearConditions" type="button">Clear</button><p id="conditionSummary" role="status"></p></fieldset><p id="coverage"></p><small id="note"></small><div class="scroll"><table id="table"></table></div></section></main>
+<section><label><span id="clubLabel"></span> <select id="club"></select></label><label><span id="modeLabel"></span> <select id="mode"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="onoff">ON/OFF</option></select></label><label><span id="minLabel"></span> <input id="min" type="number" min="0" step="1" value="0" size="5"></label><label><span id="sortLabel"></span> <select id="sort"><option value="poss">POSS</option><option value="off">OFF RTG</option><option value="def">DEF RTG</option><option value="net">NET RTG</option></select></label><button id="csv" disabled>CSV</button><fieldset id="playerConditions" style="margin:8px 0;border:1px solid #ddd;border-radius:8px"><legend id="conditionTitle">選手条件 / Player conditions</legend><label><span id="includeLabel">ON</span> <select id="includePlayer"></select></label><label><span id="excludeLabel">OFF</span> <select id="excludePlayer"></select></label><button id="clearConditions" type="button">Clear</button><details id="extraConditions"><summary id="extraTitle">複数選手を指定 / Additional players</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px"><div><strong>ON</strong><div id="extraOn"></div></div><div><strong>OFF</strong><div id="extraOff"></div></div></div></details><p id="conditionSummary" role="status"></p></fieldset><p id="coverage"></p><small id="note"></small><div class="scroll"><table id="table"></table></div></section></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -55,7 +55,7 @@ function conditionRates(r){
  return {...r,off_rtg:off,def_rtg:def,net_rtg:off===null||def===null?null:off-def,sample_metrics:{offense:stats("","opp_","off_poss"),defense:stats("opp_","","def_poss")}};
 }
 function combinationsForCondition(a,n){return n===0?[[]]:a.flatMap((v,i)=>combinationsForCondition(a.slice(i+1),n-1).map(t=>[v,...t]));}
-function filterConditions(rows,on,off){return rows.filter(r=>(!on||r.players.includes(on))&&(!off||!r.players.includes(off)))}
+function filterConditions(rows,on,off){return rows.filter(r=>on.every(p=>r.players.includes(p))&&off.every(p=>!r.players.includes(p)))}
 function conditionedGroups(rows,n,club){
  if(n===5)return rows;
  const map=new Map();
@@ -65,9 +65,11 @@ function conditionedGroups(rows,n,club){
  }
  return [...map.values()].map(t=>conditionRates({...t,games:[...t.games].sort()}));
 }
-let conditionClub=null;
+let conditionClub=null,extraOn=new Set(),extraOff=new Set();
 function refreshConditions(club,mode,rows){
- const ids=[...new Set(rows.flatMap(r=>r.players))].sort((a,b)=>playerName(a).localeCompare(playerName(b)));
+ const allRows=typeof hub!=="undefined"?hub.entries.flatMap(e=>e.data.lineups):rows;
+ const ids=[...new Set(allRows.filter(r=>r.club===club).flatMap(r=>r.players))].sort((a,b)=>playerName(a).localeCompare(playerName(b)));
+ if(conditionClub!==club){extraOn.clear();extraOff.clear()}
  const enabled=mode!=="onoff"&&rows.every(r=>rawFields.every(k=>count(r[k])));
  for(const id of ["includePlayer","excludePlayer"]){
   const s=$(id),old=conditionClub===club?s.value:"";
@@ -75,19 +77,24 @@ function refreshConditions(club,mode,rows){
   for(const pid of ids)s.add(new Option(playerName(pid),pid));
   s.value=ids.includes(old)?old:"";s.disabled=!enabled;
  }
+ for(const [id,set] of [["extraOn",extraOn],["extraOff",extraOff]]){
+  const root=$(id);root.replaceChildren();
+  for(const pid of ids){const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.value=pid;input.checked=set.has(pid);input.disabled=!enabled;input.addEventListener("change",()=>{if(input.checked)set.add(pid);else set.delete(pid);render()});label.append(input,document.createTextNode(" "+playerName(pid)));label.style.display="block";root.append(label)}
+ }
  conditionClub=club;
+ $("extraTitle").textContent=en?"Additional players (all conditions required)":"複数選手を指定（すべての条件を満たす）";
  $("conditionTitle").textContent=en?"On-court / off-court conditions":"出場・不出場条件";
  $("includeLabel").textContent=en?"ON · must be on court":"ON · コートにいる選手";
  $("excludeLabel").textContent=en?"OFF · must be off court":"OFF · コートにいない選手";
  $("clearConditions").textContent=en?"Clear":"解除";$("clearConditions").disabled=!enabled;
- return enabled?[$("includePlayer").value,$("excludePlayer").value]:["",""];
+ return enabled?[[...new Set([$("includePlayer").value,...extraOn].filter(Boolean))],[...new Set([$("excludePlayer").value,...extraOff].filter(Boolean))]]:[[],[]];
 }
 function conditionSummary(rows,on,off,mode){
  if(mode==="onoff"){ $("conditionSummary").textContent=en?"ON/OFF uses the existing same-game comparison. Conditions apply to 2–5-player modes.":"ON/OFFは従来の同一試合内比較。選手条件は2〜5人組モードで利用できます。";return;}
- if(!on&&!off){$("conditionSummary").textContent=en?"Choose ON and/or OFF. Groups are recalculated from matching five-player samples; OFF includes any observed absence, not just bench minutes.":"ON・OFFを指定すると、該当する5人組から再集計します。OFFは観測上の不在（欠場を含む）です。";return;}
+ if(!on.length&&!off.length){$("conditionSummary").textContent=en?"Choose ON and/or OFF. Groups are recalculated from matching five-player samples; OFF includes any observed absence, not just bench minutes.":"ON・OFFを指定すると、該当する5人組から再集計します。OFFは観測上の不在（欠場を含む）です。";return;}
  const total=conditionCounts(),games=new Set();for(const r of rows){addConditionCounts(total,r);for(const g of r.games)games.add(g)}
  const t=conditionRates(total);
- $("conditionSummary").textContent=(on?"ON "+playerName(on)+" · ":"")+(off?"OFF "+playerName(off)+" · ":"")+games.size+" GP · "+poss(t)+" POSS · OFF RTG "+fmt(t.off_rtg)+" · DEF RTG "+fmt(t.def_rtg)+" · NET "+fmt(t.net_rtg)+(en?" · non-overlapping five-player sample":" · 重複なし5人組サンプル");
+ $("conditionSummary").textContent=(on.length?"ON "+on.map(playerName).join(" / ")+" · ":"")+(off.length?"OFF "+off.map(playerName).join(" / ")+" · ":"")+games.size+" GP · "+poss(t)+" POSS · OFF RTG "+fmt(t.off_rtg)+" · DEF RTG "+fmt(t.def_rtg)+" · NET "+fmt(t.net_rtg)+(en?" · non-overlapping five-player sample":" · 重複なし5人組サンプル");
 }
 function render(){
  const l=lang();document.documentElement.lang=en?"en":"ja";$("lang").textContent=en?"日本語":"English";$("back").textContent=en?"Back to lineup preview":"ラインナップに戻る";for(const [id,k] of [["warning","warning"],["fileLabel","file"],["namesLabel","names"],["clubLabel","club"],["modeLabel","mode"],["minLabel","min"],["sortLabel","sort"],["note","note"]])$(id).textContent=l[k];
@@ -100,7 +107,7 @@ function render(){
  const club=$("club").value,c=data.clubs[club];if(!c)return;
  const min=Math.max(0,Number($("min").value)||0),mode=$("mode").value,sort=$("sort").value;
  const baseRows=data.lineups.filter(r=>r.club===club);
- const [on,off]=refreshConditions(club,mode,baseRows),matched=filterConditions(baseRows,on,off),conditioned=Boolean(on||off);
+ const [on,off]=refreshConditions(club,mode,baseRows),matched=filterConditions(baseRows,on,off),conditioned=Boolean(on.length||off.length);
  conditionSummary(matched,on,off,mode);
  let headers,rows;
  if(mode==="onoff"){
@@ -115,11 +122,11 @@ function render(){
  rows=rs.map(r=>[r.players.map(playerName).join(" / "),r.games.length,r.off_poss,r.def_poss,fmt(r.off_rtg),fmt(r.def_rtg),fmt(r.net_rtg),...metricCells(r)]);
  }
  $("coverage").textContent=l.games+": "+c.games.length+" · "+l.coverage+": "+c.included+" / "+c.total+" · "+l.rows+": "+rows.length;
- tableRows=[headers,...rows];if(conditioned)tableRows=tableRows.map((r,i)=>i===0?["ON REQUIRED","OFF REQUIRED",...r]:[on?playerName(on):"",off?playerName(off):"",...r]);const t=$("table"),head=t.createTHead().insertRow(),body=t.createTBody();for(const v of headers){const th=document.createElement("th");th.textContent=v;head.append(th)}for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}$("csv").disabled=!rows.length;
+ tableRows=[headers,...rows];if(conditioned)tableRows=tableRows.map((r,i)=>i===0?["ON REQUIRED","OFF REQUIRED",...r]:[on.map(playerName).join(" / "),off.map(playerName).join(" / "),...r]);const t=$("table"),head=t.createTHead().insertRow(),body=t.createTBody();for(const v of headers){const th=document.createElement("th");th.textContent=v;head.append(th)}for(const row of rows){const tr=body.insertRow();for(const v of row)tr.insertCell().textContent=v}$("csv").disabled=!rows.length;
 }
 $("file").addEventListener("change",async()=>{data=null;$("club").replaceChildren();render();try{const f=$("file").files[0];if(!f)return;if(f.size>50_000_000)throw Error();data=validate(JSON.parse(await f.text()));for(const c of [...clubOrder.filter(c=>Object.hasOwn(data.clubs,c)),...Object.keys(data.clubs).filter(c=>!clubOrder.includes(c)).sort()])$("club").add(new Option(c,c));render()}catch{data=null;render();$("status").textContent=lang().invalid}});
 $("namesFile").addEventListener("change",async()=>{names=new Map();namesError=false;try{const f=$("namesFile").files[0];if(f){if(f.size>50_000_000)throw Error();names=parseNames(JSON.parse(await f.text()));}}catch{namesError=true}render()});
-$("lang").onclick=()=>{en=!en;render()};for(const id of ["club","mode","min","sort"])$(id).addEventListener("input",render);for(const id of ["includePlayer","excludePlayer"])$(id).addEventListener("change",render);$("clearConditions").onclick=()=>{$("includePlayer").value="";$("excludePlayer").value="";render()};
+$("lang").onclick=()=>{en=!en;render()};for(const id of ["club","mode","min","sort"])$(id).addEventListener("input",render);for(const id of ["includePlayer","excludePlayer"])$(id).addEventListener("change",render);$("clearConditions").onclick=()=>{$("includePlayer").value="";$("excludePlayer").value="";extraOn.clear();extraOff.clear();render()};
 $("csv").onclick=()=>{if(tableRows.length<2)return;const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?%?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const text=tableRows.map(r=>r.map(safe).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF",text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=data?.scope==="near_clock_observed_stable_possessions_reference_only"?"lineup-near-clock-reference.csv":data?.scope==="unbalanced_box_observed_stable_possessions_reference_only"?"lineup-unbalanced-box-reference.csv":data?.scope==="chronology_repaired_observed_stable_possessions_reference_only"?"lineup-repaired-reference.csv":"lineup-diagnostic.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 render();
 </script></body></html>
