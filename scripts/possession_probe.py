@@ -686,6 +686,16 @@ def _check_delayed_rebound_repair():
           row(8,2,6,"5:12"),row(3,2,7,"5:10"),row(83,0,8,"0:00")]
     assert audit(tech,{"home":0,"away":2})["possessions"]=={"home":1,"away":1}
     assert sum(bool(e.get("technical_ft")) for e in normalize(tech))==1
+    # 506492 Q2: the official rebound event number links it to the miss.
+    late=[row(2,1,386000,"0:04",player="shooter"),
+          row(4,1,394000,"0:02",player="rebounder",desc="セカンドチャンス"),
+          row(10,1,386002,"0:02",player="rebounder"),
+          row(83,0,400000,"0:00")]
+    ordered,changes=repair_linked_late_oreb(late)
+    assert len(changes)==1 and ordered[1]["No"]==386002 and late[2]["No"]==386002
+    assert audit(ordered,{"home":2,"away":0})["possessions"]=={"home":1,"away":0}
+    for bad in (dict(late[2],No=386003),dict(late[2],PlayerID1="other"),dict(late[2],RestTime="0:01")):
+        assert repair_linked_late_oreb(late[:2]+[bad]+late[3:])[1]==[]
     print("Delayed rebound and standalone technical FT regression tests passed")
 
 def audit(g, *, raw=None, verified_games=None, clock_reference=None):
