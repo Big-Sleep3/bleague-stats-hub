@@ -1,0 +1,84 @@
+name: Final league reference snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-final-snapshot.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lineup-final-reference
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineup-league-evidence
+          path: lineup-league-audit
+          run-id: '49351539347'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: toyama-utsunomiya-prefix-reference
+          path: /tmp/prefix
+          run-id: '49353314486'
+          github-token: ${{ github.token }}
+      - run: python scripts/lineup_merge_prefix_artifact.py lineup-league-audit /tmp/prefix/prefix-reference.json
+      - run: python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify all 26 club pages
+        run: |
+          python -m http.server 8765 >/tmp/league-scout-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const root='lineup-league-audit/scout';
+          const pages=fs.readdirSync(root).filter(x=>/^club-\d+\.html$/.test(x));
+          assert.equal(pages.length,26);
+          const browser=await chromium.launch({headless:true});
+          let tiers=0,paceClubs=0;
+          try {
+            const p=await browser.newPage({viewport:{width:390,height:844}});
+            const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            for(const f of pages){
+              const r=await p.goto('http://127.0.0.1:8765/'+root+'/'+f);assert.equal(r.status(),200);
+              await p.locator('#tier').waitFor();
+              const d=await p.locator('#hub-data').evaluate(e=>JSON.parse(e.textContent));
+              assert.equal(d.covered,d.attempted);
+              const n=await p.locator('#tier option').count();assert.equal(n,d.entries.length);
+              tiers+=n;
+              if(d.pace.length)paceClubs++;
+              await p.locator('#min').fill('0');
+              for(let i=0;i<n;i++){
+                await p.locator('#tier').selectOption(String(i));
+                for(const mode of ['5','4','3','2','onoff']){
+                  await p.locator('#mode').selectOption(mode);
+                  assert.ok(await p.locator('#table tbody tr').count()>0,f+' '+i+' '+mode);
+                }
+              }
+              await p.locator('#lang').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
+              assert.equal(await p.locator('#rotationGame option').count(),d.rotations.length);
+              await p.locator('#paceMin').fill('0');
+              if(d.pace.length){assert.ok(await p.locator('#paceTable tbody tr').count()>0);}
+            }
+            assert.deepEqual(errors,[]);assert.equal(paceClubs,13);
+            console.log(JSON.stringify({club_pages:pages.length,tiers,paceClubs,browser:'pass'}));
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineup-reference-279-games
+          path: lineup-league-audit/
