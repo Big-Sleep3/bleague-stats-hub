@@ -43,6 +43,7 @@ class HubNavigationTests(unittest.TestCase):
             ("defense.html", "defense"),
             ("opponent-scout.html", "opponent"),
             ("win-loss.html", "winloss"),
+            ("lineup-preview.html", "lineup"),
             ("tts.html", "tts"),
             ("advanced-lab.html", "lab"),
             ("contracts/index.html", "contracts"),
@@ -60,7 +61,12 @@ class HubNavigationTests(unittest.TestCase):
                     page.goto(self.base() + route, wait_until="domcontentloaded")
                     nav = page.locator("#hubGlobalNav")
                     nav.wait_for(state="visible")
-                    self.assertEqual(page.locator("#hubGlobalNav .hub-nav-links a").count(), 11)
+                    expected = ["advanced", "basic", "players", "compare", "lab", "defense",
+                                "tts", "winloss", "lineup", "opponent", "contracts", "recruiting"]
+                    self.assertEqual(page.locator("#hubGlobalNav .hub-nav-links a").evaluate_all(
+                        "(links) => links.map(a => a.dataset.hubPage)"), expected)
+                    self.assertEqual(page.locator("#hubNavSelect option").evaluate_all(
+                        "(opts) => opts.map(o => o.value)"), expected)
                     self.assertTrue(page.locator(
                         "#hubGlobalNav .hub-nav-links a[data-hub-page='%s']" % active
                     ).get_attribute("aria-current") == "page")
@@ -127,6 +133,7 @@ class HubNavigationTests(unittest.TestCase):
             self.assertTrue(page.locator("#hubGlobalNav .hub-nav-quick").is_visible())
             page.locator("#langEn").click()
             self.assertIn("Player Stats", page.locator("#hubNavSelect").inner_text())
+            self.assertIn("Lineup Analytics", page.locator("#hubNavSelect").inner_text())
             page.locator("#hubNavSelect").select_option("players")
             page.wait_for_url("**/index.html#players")
             self.assertEqual(page.locator('[data-tab="players"]').get_attribute("aria-selected"), "true")
@@ -136,6 +143,9 @@ class HubNavigationTests(unittest.TestCase):
             page.locator("#hubNavSelect").select_option("contracts")
             page.wait_for_url("**/contracts/index.html")
             self.assertEqual(page.locator("#hubNavSelect").input_value(), "contracts")
+            page.locator("#hubNavSelect").select_option("lineup")
+            page.wait_for_url("**/lineup-preview.html")
+            self.assertEqual(page.locator("#hubNavSelect").input_value(), "lineup")
             self.assertLessEqual(page.locator("#hubGlobalNav").evaluate(
                 "(el) => el.scrollWidth - el.clientWidth"), 2)
             browser.close()
