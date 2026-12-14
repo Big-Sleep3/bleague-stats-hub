@@ -13,6 +13,7 @@ from possession_core import possessions
 from lineup_pace_reference import rate
 
 SCOPE="near_clock_end_attribution_reference"
+UNBALANCED_SCOPE="unbalanced_box_clock_end_attribution_reference"
 SIDES=("home","away")
 REQUIRED_GATES={"box_counts","near_clock_rotation","raw_clock_scoring_match",
                 "normalized_clock_scoring_match","no_chronology_repairs","club_ids"}
@@ -27,6 +28,23 @@ def near_pace(events,snap,ref,expected,gates):
     quarters=[q for side in SIDES for q in diffs[side].values()]
     if not quarters or not all(sum(q.values())==0 and all(type(v) is int and abs(v)<=1 for v in q.values()) for q in quarters):
         raise ValueError("Unbalanced or out-of-tolerance clock")
+    return clock_pace(events,snap,ref,expected,SCOPE)
+
+def unbalanced_pace(events,snap,ref,expected,gates):
+    required=(REQUIRED_GATES-{"near_clock_rotation"})|{"unbalanced_clock"}
+    if not required<=set(gates) or not all(gates[k] is True for k in required):raise ValueError("Unbalanced clock scoring and BOX gates failed")
+    if ref.get("publishable") is not False or ref.get("scope")!="unbalanced_official_box_clock_reference_only" or ref.get("clock_basis")!="unmodified_official_pbp_integer_clock" or ref.get("exact_period_match") is not False:raise ValueError("Invalid unbalanced provenance")
+    diffs=ref["period_seconds_delta"]; diagnostics=ref["box_clock_diagnostics"]
+    if set(diffs)!=set(SIDES) or set(diagnostics)!=set(SIDES):raise ValueError("Missing clock deltas")
+    qs=[q for side in SIDES for q in diagnostics[side].values()]
+    if not qs or not any(q["official_team_delta"]!=0 for q in qs):raise ValueError("No unbalanced BOX period")
+    for side in SIDES:
+        for period,q in diagnostics[side].items():
+            diff=diffs[side].get(period,{})
+            if not all(type(v) is int and abs(v)<=1 for v in diff.values()) or max((abs(v) for v in diff.values()),default=0)!=q["max_player_delta"] or sum(diff.values())!=-q["official_team_delta"]:raise ValueError("Unbalanced delta reconciliation failed")
+    return clock_pace(events,snap,ref,expected,UNBALANCED_SCOPE)
+
+def clock_pace(events,snap,ref,expected,scope):
     lengths=ref["lengths"]
     if len(lengths)<4 or lengths[:4]!=[600]*4 or any(v!=300 for v in lengths[4:]):
         raise ValueError("Invalid game period lengths")
@@ -56,13 +74,19 @@ def near_pace(events,snap,ref,expected,gates):
         output[side]=[dict(r,players=list(k),pace_per40=rate(r["seconds"],r["off_poss"],r["def_poss"])) for k,r in sorted(rows.items()) if r["seconds"] or r["off_poss"] or r["def_poss"]]
         if sum(r["off_poss"] for r in output[side])!=expected[side] or sum(r["def_poss"] for r in output[side])!=expected["away" if side=="home" else "home"]:
             raise ValueError("Side possession conservation failed")
-    return dict(scope=SCOPE,publishable=False,game_id=str(ref["game_id"]),clubs=ref["clubs"],lineups=output,duration_seconds=duration,possessions=dict(expected))
+    return dict(scope=scope,publishable=False,game_id=str(ref["game_id"]),clubs=ref["clubs"],lineups=output,duration_seconds=duration,possessions=dict(expected))
 
 def aggregate_near_pace(games):
+    return aggregate_clock_pace(games,SCOPE)
+
+def aggregate_unbalanced_pace(games):
+    return aggregate_clock_pace(games,UNBALANCED_SCOPE)
+
+def aggregate_clock_pace(games,scope):
     seen=set();buckets={}
     for g in games:
         gid=str(g["game_id"])
-        if g.get("scope")!=SCOPE or g.get("publishable") is not False or gid in seen:
+        if g.get("scope")!=scope or g.get("publishable") is not False or gid in seen:
             raise ValueError("Invalid near-clock aggregate provenance")
         seen.add(gid)
         for side in SIDES:
@@ -73,4 +97,4 @@ def aggregate_near_pace(games):
                         b["games"].add(gid)
                         for k in ("seconds","off_poss","def_poss","zero_clock_ft_endings"):b[k]+=row[k]
     rows=[dict(b,club=club,players=list(key),size=len(key),games=sorted(b["games"]),pace_per40=rate(b["seconds"],b["off_poss"],b["def_poss"])) for (club,key),b in sorted(buckets.items())]
-    return dict(scope=SCOPE,publishable=False,games=sorted(seen),rows=rows)
+    return dict(scope=scope,publishable=False,games=sorted(seen),rows=rows)
