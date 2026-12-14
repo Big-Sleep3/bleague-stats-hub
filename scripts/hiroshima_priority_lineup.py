@@ -69,6 +69,67 @@ render();
         for row in selected["onoff"]:
             w.writerow([scope,safe(label(row["player"])),row["player"],len(row["games"])," / ".join(row["games"]),row["net_rtg_diff"],*metrics(row["on"]),*metrics(row["off"])])
 
+
+def failure_context(raw, game, diagnostic):
+    """Replay rejected PBP without modifying clocks or event order."""
+    from possession_adapter import audit as raw_audit
+    rows=raw["PlayByPlays"]
+    fields=("No","Period","RestTime","HomeAway","ActionCD1","ActionCD2",
+            "ActionCD3","PlayerID1","PlayText","Score")
+    result=dict(game_id=str(game["game_id"]),publishable=False,
+                original_error=diagnostic["possession_candidate"]["error"],
+                ft_sequences=diagnostic["ft_sequences"])
+    try:
+        raw_audit(rows,{s:game[s]["box"]["PTS"] for s in ("home","away")})
+    except Exception as exc:
+        result["replay_error"]=str(exc)
+        trace=exc.__traceback__
+        index=None
+        while trace is not None:
+            frame=trace.tb_frame
+            local=frame.f_locals
+            if frame.f_code.co_name=="normalize" and type(local.get("i")) is int:
+                index=local["i"]
+                result["state"]={k:local.get(k) for k in
+                    ("active","remaining","ft_side","retained","technical","technical_side")}
+            elif frame.f_code.co_name=="possessions":
+                event=local.get("e",{})
+                if type(event.get("source_index")) is int:
+                    index=event["source_index"]
+                    result["state"]={k:local.get(k) for k in ("side","pending","points")}
+                    result["normalized_event"]=event
+            trace=trace.tb_next
+        if index is not None and 0<=index<len(rows):
+            result["source_index"]=index
+            result["window"]=[dict(source_index=j,**{k:rows[j].get(k) for k in fields})
+                              for j in range(max(0,index-8),min(len(rows),index+9))]
+    return result
+
+
+def write_clock_scout(out, clock, stats):
+    """Named per-game rotation rows, separate from the POSS rating sample."""
+    import re
+    names={}
+    for p in stats["players"]:
+        m=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url",""))
+        if m and p.get("name"):
+            names.setdefault(m[1],set()).add(p["name"])
+    def name(pid):
+        values=names.get(str(pid),set())
+        return next(iter(values)) if len(values)==1 else str(pid)
+    def safe(v):
+        return "'"+v if v.startswith(("=","+","-","@","\t","\r")) else v
+    with (out/"hiroshima-clock-game-lineups-named.csv").open("w",encoding="utf-8-sig",newline="") as f:
+        w=csv.writer(f)
+        w.writerow(["scope","game_id","opponent","players","player_ids","PBP_clock_seconds","PTS","OPP_PTS","plus_minus"])
+        for g in clock:
+            side=next(s for s in ("home","away") if g["clubs"][s]=="広島")
+            other="away" if side=="home" else "home"
+            scope="exact" if g["exact_box_match"] and g["exact_period_match"] else "near_clock_reference_only"
+            for row in sorted(g["lineups"][side],key=lambda r:(-r["seconds"],r["players"])):
+                w.writerow([scope,g["game_id"],g["clubs"][other],safe(" / ".join(map(name,row["players"]))),
+                            " / ".join(map(str,row["players"])),row["seconds"],row["pts"],row["opp_pts"],row["pts"]-row["opp_pts"]])
+
 def main():
     out=Path("hiroshima-priority")
     out.mkdir(exist_ok=True)
@@ -82,6 +143,7 @@ def main():
     clock=[]
     records=[]
     status=[]
+    failures=[]
     for g in games:
         gid=str(g["game_id"])
         state=dict(game_id=gid,date=g.get("date"),opponent=g["away_abbr"] if g["home_abbr"]==club else g["home_abbr"])
@@ -113,7 +175,11 @@ def main():
             state["near_clock_rating_export"]=bool(record["lineup_diagnostic"].get("near_clock_export"))
             state["near_clock_rating_gates"]=record["lineup_diagnostic"].get("near_clock_export_gates",{})
             if record["lineup_diagnostic"].get("error"):state["diagnostic_error"]=record["lineup_diagnostic"]["error"]
-            if not state["possession_candidate"]:state["possession_error"]=record["candidate"]["error"].split(":")[0]
+            if not state["possession_candidate"]:
+                state["possession_error"]=record["candidate"]["error"].split(":")[0]
+                evidence=failure_context(raw,g,d)
+                failures.append(evidence)
+                print("FAILURE_CONTEXT "+json.dumps({k:v for k,v in evidence.items() if k!="ft_sequences"},ensure_ascii=False),flush=True)
         except Exception as e:
             state["possession_error"]=str(e)
         status.append(state)
@@ -140,7 +206,10 @@ def main():
         writer.writerow(["scope","size","player_ids","GP","PBP_clock_seconds","PTS","OPP_PTS","plus_minus"])
         for (tier,n,players),r in sorted(rows.items(),key=lambda x:(x[0][0],x[0][1],-x[1]["seconds"],x[0][2])):
             writer.writerow([tier,n," / ".join(players),len(r["games"]),r["seconds"],r["pts"],r["opp_pts"],r["pts"]-r["opp_pts"]])
-    write_scout_bundle(out,reference,json.loads((ROOT/"data/stats.json").read_text()),(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
+    stats=json.loads((ROOT/"data/stats.json").read_text())
+    write_scout_bundle(out,reference,stats,(ROOT/"scripts/lineup_diagnostic_viewer.html").read_text())
+    write_clock_scout(out,clock,stats)
+    (out/"possession-failure-context.json").write_text(json.dumps(dict(publishable=False,games=failures),ensure_ascii=False,indent=2))
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
