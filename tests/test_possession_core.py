@@ -158,3 +158,31 @@ class PossessionTests(unittest.TestCase):
         for bad in (d[:5]+d[6:],d[:7]+[row(2,1,4,"9:39")]+d[8:],d[1:]):
             with self.assertRaises(ValueError):
                 normalize(bad)
+
+    def test_hiroshima_post_basket_technical_506620(self):
+        from scripts.possession_adapter import audit, normalize
+        def row(c,s,clock,text=""):
+            return dict(ActionCD1=c,HomeAway=s,Period=3,RestTime=clock,PlayText=text)
+        d=[row(1,2,"8:40"),row(12,2,"8:40"),row(85,0,"8:37"),
+           row(91,2,"8:35","テクニカルファウル（カテゴリ1） フリースローオンファウル1"),
+           row(7,1,"8:35"),row(84,0,"8:35"),row(5,1,"8:11"),
+           row(19,1,"8:09"),row(17,1,"8:09"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":1,"away":3})["possessions"],{"home":1,"away":1})
+        self.assertEqual(sum(bool(e.get("technical_ft")) for e in normalize(d)),1)
+        with self.assertRaisesRegex(ValueError,"Unsupported technical FT"):
+            normalize(d[:6]+[row(5,2,"8:11")]+d[7:])
+
+    def test_hiroshima_offensive_flagrant_turnover_506587(self):
+        from scripts.possession_adapter import audit, normalize
+        def row(c,s,clock,text="",pid="8"):
+            return dict(ActionCD1=c,HomeAway=s,Period=3,RestTime=clock,PlayText=text,PlayerID1=pid)
+        d=[row(6,1,"7:42"),row(9,2,"7:40"),
+           row(22,1,"7:32","フリースローオンファウル0"),
+           row(93,2,"7:28","フレグラントファウル フリースローオンファウル2"),
+           row(13,2,"7:28"),row(87,2,"7:28"),row(86,2,"7:28"),
+           row(7,1,"7:28",pid="75"),row(7,1,"7:28",pid="75"),
+           row(13,1,"7:17",pid="75"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":2,"away":0})["possessions"],{"home":2,"away":1})
+        for bad in (dict(d[4],PlayerID1="other"),dict(d[4],RestTime="7:27")):
+            with self.assertRaisesRegex(ValueError,"Interrupted FT"):
+                normalize(d[:4]+[bad]+d[5:])
