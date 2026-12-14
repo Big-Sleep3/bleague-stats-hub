@@ -48,3 +48,33 @@ class AggregateTests(unittest.TestCase):
         d=aggregate([{"game_id":"2","candidate":{"error":"unresolved"}}])
         self.assertEqual(d["games"],[])
         self.assertEqual(d["rejected"],{"no_eligible_export":1})
+
+    def test_overlapping_groups_and_player_game_scope(self):
+        g1=fixture("1",2,1)
+        g2=fixture("2",8,1)
+        g2["lineup_diagnostic"]["stable_export"]["lineups"]["home"][0]["players"]=list("bcdef")
+        d=aggregate([g1,g2])
+        pair=next(r for r in d["groups"] if r["club"]=="信州" and r["players"]==["b","c"])
+        self.assertEqual(pair["games"],["1","2"])
+        self.assertEqual(pair["off_poss"],10)
+        self.assertEqual(pair["off_rtg"],40)
+        a=next(r for r in d["onoff"] if r["club"]=="信州" and r["player"]=="a")
+        self.assertEqual(a["games"],["1"])
+        self.assertEqual(a["on"]["off_poss"],2)
+        self.assertEqual(a["off"]["off_poss"],0)
+        self.assertIsNone(a["off"]["off_rtg"])
+        self.assertIsNone(a["net_rtg_diff"])
+        # Add another lineup in the same game: OFF is now observed, not inferred.
+        g=fixture("3",2,1)
+        e=g["lineup_diagnostic"]["stable_export"]
+        r=deepcopy(e["lineups"]["home"][0])
+        r["players"]=list("bcdef")
+        e["lineups"]["home"].append(r)
+        for k in COUNT_FIELDS:
+            e["lineups"]["away"][0][k]*=2
+        e["included"]*=2
+        e["total"]*=2
+        d=aggregate([g])
+        a=next(r for r in d["onoff"] if r["club"]=="信州" and r["player"]=="a")
+        self.assertEqual(a["off"]["off_poss"],2)
+        self.assertEqual(a["net_rtg_diff"],0)

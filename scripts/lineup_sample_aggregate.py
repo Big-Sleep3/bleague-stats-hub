@@ -4,6 +4,8 @@ Ratios use pooled event counts, never averages of game percentages.
 No inference of missing values or full-exposure PACE.
 """
 from collections import Counter
+from itertools import combinations
+from math import comb
 import json
 from pathlib import Path
 
@@ -57,9 +59,85 @@ def checked_row(row):
     return tuple(sorted(players)),counts
 
 
+def rate_row(counts):
+    o=100*counts["pts"]/counts["off_poss"] if counts["off_poss"] else None
+    d=100*counts["opp_pts"]/counts["def_poss"] if counts["def_poss"] else None
+    return dict(off_rtg=o,def_rtg=d,net_rtg=o-d if o is not None and d is not None else None,
+                sample_metrics=sample_event_metrics(counts))
+
+
+def add_counts(bucket, row):
+    for k in COUNT_FIELDS:
+        bucket[k]+=row[k]
+
+
+def new_counts():
+    return dict.fromkeys(COUNT_FIELDS,0)
+
+
+def derive_groups_and_onoff(rows):
+    """Groups overlap by design. ON/OFF compares the same accepted games.
+
+    For a player, OFF is limited to games in which that player appears in an
+    included five-player sample. No inactive/DNP games or inferred minutes.
+    """
+    groups={}
+    club_totals={}
+    for r in rows:
+        club=r["club"]
+        players=tuple(r["players"])
+        add_counts(club_totals.setdefault(club,new_counts()),r)
+        for size in (2,3,4):
+            for group in combinations(players,size):
+                bucket=groups.setdefault((club,group),dict(games=set(),**new_counts()))
+                bucket["games"].update(r["games"])
+                add_counts(bucket,r)
+    output=[]
+    for (club,group),r in sorted(groups.items()):
+        output.append(dict(r,club=club,players=list(group),size=len(group),
+                           games=sorted(r["games"]),**rate_row(r)))
+    for club,total in club_totals.items():
+        for size in (2,3,4):
+            selected=[r for r in output if r["club"]==club and r["size"]==size]
+            if any(sum(r[k] for r in selected)!=comb(5,size)*total[k] for k in COUNT_FIELDS):
+                raise ValueError("Combination count conservation failed")
+    return output
+
+
+def derive_onoff(game_rows):
+    """Per-player complement over that player's own sampled game set."""
+    buckets={}
+    for (club,gid),rows in sorted(game_rows.items()):
+        total=new_counts()
+        player_counts={}
+        for players,r in rows.items():
+            add_counts(total,r)
+            for player in players:
+                add_counts(player_counts.setdefault(player,new_counts()),r)
+        for player,on in player_counts.items():
+            off={k:total[k]-on[k] for k in COUNT_FIELDS}
+            if any(v<0 for v in off.values()):
+                raise ValueError("Negative ON/OFF complement")
+            b=buckets.setdefault((club,player),dict(games=[],on=new_counts(),off=new_counts(),total=new_counts()))
+            b["games"].append(gid)
+            add_counts(b["on"],on)
+            add_counts(b["off"],off)
+            add_counts(b["total"],total)
+    result=[]
+    for (club,player),b in sorted(buckets.items()):
+        if any(b["on"][k]+b["off"][k]!=b["total"][k] for k in COUNT_FIELDS):
+            raise ValueError("ON/OFF count conservation failed")
+        on=dict(b["on"],**rate_row(b["on"]))
+        off=dict(b["off"],**rate_row(b["off"]))
+        result.append(dict(club=club,player=player,games=sorted(b["games"]),on=on,off=off,
+                           net_rtg_diff=on["net_rtg"]-off["net_rtg"] if on["net_rtg"] is not None and off["net_rtg"] is not None else None))
+    return result
+
+
 def aggregate(records):
     clubs={}
     lineups={}
+    game_rows={}
     accepted=[]
     rejected=Counter()
     seen=set()
@@ -115,6 +193,7 @@ def aggregate(records):
         accepted.append(gid)
         for s in sides:
             club=export["clubs"][s]
+            game_rows[(club,gid)]=rows_by_side[s]
             cv=clubs.setdefault(club,dict(games=[],included=0,total=0))
             cv["games"].append(gid)
             cv["included"]+=included
@@ -136,8 +215,11 @@ def aggregate(records):
         cv["coverage"]=cv["included"]/cv["total"] if cv["total"] else None
         if sum(r["off_poss"]+r["def_poss"] for r in rows if r["club"]==club)!=cv["included"]:
             raise ValueError("Aggregated club possession mismatch")
-    return dict(schema_version=2,publishable=False,scope=SCOPE,diagnostic_game_records=total_games,
-                games=sorted(accepted),rejected=dict(rejected),clubs=clubs,lineups=rows)
+    groups=derive_groups_and_onoff(rows)
+    onoff=derive_onoff(game_rows)
+    return dict(schema_version=3,publishable=False,scope=SCOPE,diagnostic_game_records=total_games,
+                games=sorted(accepted),rejected=dict(rejected),clubs=clubs,lineups=rows,
+                groups=groups,onoff=onoff,onoff_scope="player_present_in_included_sample_games")
 
 
 def main():
@@ -149,8 +231,9 @@ def main():
     records=[json.loads(l) for l in Path(args.log).read_text().splitlines() if l.startswith("{")]
     result=aggregate(records)
     Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
-    print(json.dumps({k:v for k,v in result.items() if k not in ("lineups","clubs")},ensure_ascii=False))
-    print("gated clubs:",len(result["clubs"]),"gated lineups:",len(result["lineups"]))
+    print(json.dumps({k:v for k,v in result.items() if k not in ("lineups","clubs","groups","onoff")},ensure_ascii=False))
+    print("gated clubs:",len(result["clubs"]),"gated lineups:",len(result["lineups"]),
+          "groups:",len(result["groups"]),"onoff players:",len(result["onoff"]))
 
 
 if __name__=="__main__":
