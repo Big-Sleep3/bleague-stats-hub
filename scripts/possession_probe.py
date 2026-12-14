@@ -657,7 +657,7 @@ def _check_delayed_rebound_repair():
     assert sum(bool(e.get("technical_ft")) for e in normalize(tech))==1
     print("Delayed rebound and standalone technical FT regression tests passed")
 
-def audit(g, *, raw=None, verified_games=None):
+def audit(g, *, raw=None, verified_games=None, clock_reference=None):
     if raw is None:raw=fetch_v2(g["game_id"])
     verified=verified_games if verified_games is not None else json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -779,6 +779,33 @@ def audit(g, *, raw=None, verified_games=None):
                 lineup_diagnostic["stable_export"]={"publishable":False,"scope":sample["scope"],
                     "clubs":{s:g[s+"_abbr"] for s in ("home","away")},
                     "lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+            # Separate reference only: clock discrepancies are retained, not corrected.
+            # Both scoring adapters must match the unmodified clock reconstruction.
+            if clock_reference is not None:
+                from lineup_sample_aggregate import REFERENCE_SCOPE
+                ref=clock_reference
+                if (str(ref.get("game_id"))!=str(g["game_id"]) or ref.get("publishable") is not False
+                        or ref.get("clock_basis")!="unmodified_official_pbp_integer_clock"
+                        or ref.get("clubs")!={s:g[s+"_abbr"] for s in ("home","away")}):
+                    raise ValueError("Invalid clock reference provenance")
+                deltas=[v for side in ref["period_seconds_delta"].values()
+                        for q in side.values() for v in q.values()]
+                near=(bool(deltas) and all(abs(v)<=1 for v in deltas)
+                      and all(sum(q.values())==0 for side in ref["period_seconds_delta"].values() for q in side.values())
+                      and not ref["exact_period_match"])
+                reference_rows={s:[dict(r,players=[str(x) for x in r["players"]]) for r in ref["lineups"][s]]
+                                for s in ("home","away")}
+                scores={s:g[s]["box"]["PTS"] for s in ("home","away")}
+                raw_match=scoring_event_diagnostic(raw_events,raw_snap,scores,reference_rows)
+                norm_match=scoring_event_diagnostic(events,snap,scores,reference_rows)
+                rg={"box_counts":box_pass,"near_clock_rotation":near,
+                    "raw_clock_scoring_match":raw_match.get("verified_lineup_match") is True,
+                    "normalized_clock_scoring_match":norm_match.get("verified_lineup_match") is True,
+                    "no_chronology_repairs":not repairs,"club_ids":gates["club_ids"]}
+                lineup_diagnostic["near_clock_export_gates"]=rg
+                if all(rg.values()) and not gates["exact_rotation"]:
+                    lineup_diagnostic["near_clock_export"]={"publishable":False,"scope":REFERENCE_SCOPE,
+                        "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
         except Exception as e:lineup_diagnostic["error"]=str(e)
     return {"lineup_diagnostic":lineup_diagnostic,"possession_candidate":candidate,"team_events":team_events,"special_sequences":special_sequences,"game_id":g["game_id"],"checks":checks,"examples":examples,"box_schema":box_schema,"ft_sequences":ft_sequences(rows),"ft_award_inventory":{"|".join(k):v for k,v in ft_awards.items()},"publishable":False}
 if __name__=="__main__":

@@ -14,6 +14,8 @@ BASE_FIELDS = ("off_poss","def_poss","pts","opp_pts")
 COUNT_FIELDS = BASE_FIELDS + tuple(prefix+k for prefix in ("","opp_") for k in SAMPLE_EVENT_FIELDS)
 REQUIRED_GATES = ("box_counts","exact_rotation","raw_scoring_match","normalized_scoring_match","no_chronology_repairs","club_ids")
 SCOPE = "observed_stable_possessions_only"
+REFERENCE_SCOPE = "near_clock_observed_stable_possessions_reference_only"
+REFERENCE_GATES = ("box_counts","near_clock_rotation","raw_clock_scoring_match","normalized_clock_scoring_match","no_chronology_repairs","club_ids")
 
 def sample_event_metrics(row):
     """Ratios of included events only; undefined denominators remain null."""
@@ -134,7 +136,10 @@ def derive_onoff(game_rows):
     return result
 
 
-def aggregate(records):
+def aggregate(records, *, reference=False):
+    scope=REFERENCE_SCOPE if reference else SCOPE
+    export_key='near_clock_export' if reference else 'stable_export'
+    required=REFERENCE_GATES if reference else REQUIRED_GATES
     clubs={}
     lineups={}
     game_rows={}
@@ -151,14 +156,14 @@ def aggregate(records):
         seen.add(gid)
         total_games+=1
         d=record.get("lineup_diagnostic",{})
-        export=d.get("stable_export")
+        export=d.get(export_key)
         if not export:
             rejected["no_eligible_export"]+=1
             continue
-        gates=d.get("stable_export_gates",{})
-        if any(gates.get(k) is not True for k in REQUIRED_GATES) or d.get("error") or "error" in record["candidate"]:
+        gates=d.get(export_key+"_gates",{})
+        if any(gates.get(k) is not True for k in required) or d.get("error") or "error" in record["candidate"]:
             raise ValueError("Export failed an eligibility gate")
-        if export.get("publishable") is not False or export.get("scope")!=SCOPE:
+        if export.get("publishable") is not False or export.get("scope")!=scope:
             raise ValueError("Invalid export scope")
         included,total=checked_count(export.get("included")),checked_count(export.get("total"))
         if included>total:
@@ -217,7 +222,7 @@ def aggregate(records):
             raise ValueError("Aggregated club possession mismatch")
     groups=derive_groups_and_onoff(rows)
     onoff=derive_onoff(game_rows)
-    return dict(schema_version=3,publishable=False,scope=SCOPE,diagnostic_game_records=total_games,
+    return dict(schema_version=3,publishable=False,scope=scope,diagnostic_game_records=total_games,
                 games=sorted(accepted),rejected=dict(rejected),clubs=clubs,lineups=rows,
                 groups=groups,onoff=onoff,onoff_scope="player_present_in_included_sample_games")
 

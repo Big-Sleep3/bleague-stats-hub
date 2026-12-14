@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/hiroshima-priority-lineup.yml'
       - 'scripts/lineup_adapter.py'
+      - 'scripts/hiroshima_priority_lineup.py'
 permissions:
   contents: read
 concurrency:

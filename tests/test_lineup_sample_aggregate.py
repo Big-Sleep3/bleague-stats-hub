@@ -78,3 +78,18 @@ class AggregateTests(unittest.TestCase):
         a=next(r for r in d["onoff"] if r["club"]=="信州" and r["player"]=="a")
         self.assertEqual(a["off"]["off_poss"],2)
         self.assertEqual(a["net_rtg_diff"],0)
+
+    def test_reference_scope_is_separate(self):
+        from scripts.lineup_sample_aggregate import REFERENCE_SCOPE, REFERENCE_GATES
+        record=fixture("1")
+        d=record["lineup_diagnostic"]
+        d["near_clock_export"]=d.pop("stable_export")
+        d["near_clock_export"]["scope"]=REFERENCE_SCOPE
+        d["near_clock_export_gates"]=dict.fromkeys(REFERENCE_GATES,True)
+        self.assertEqual(aggregate([record])["games"],[])
+        result=aggregate([record],reference=True)
+        self.assertEqual(result["games"],["1"])
+        self.assertEqual(result["scope"],REFERENCE_SCOPE)
+        self.assertFalse(result["publishable"])
+        d["near_clock_export_gates"]["raw_clock_scoring_match"]=False
+        with self.assertRaises(ValueError):aggregate([record],reference=True)

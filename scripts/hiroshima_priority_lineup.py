@@ -48,11 +48,15 @@ def main():
         state["exact_rotation"]=gid in strict
         state["near_clock_candidate"]=len(clock)>before
         try:
-            d=possession_audit(g,raw=raw,verified_games=list(strict.values()))
+            d=possession_audit(g,raw=raw,verified_games=list(strict.values()),
+                clock_reference=clock[-1] if len(clock)>before and not clock[-1]["exact_period_match"] else None)
             record={"game_id":gid,"candidate":d["possession_candidate"],"lineup_diagnostic":d["lineup_diagnostic"]}
             records.append(record)
             state["possession_candidate"]="error" not in record["candidate"]
             state["stable_export"]=bool(record["lineup_diagnostic"].get("stable_export"))
+            state["near_clock_rating_export"]=bool(record["lineup_diagnostic"].get("near_clock_export"))
+            state["near_clock_rating_gates"]=record["lineup_diagnostic"].get("near_clock_export_gates",{})
+            if record["lineup_diagnostic"].get("error"):state["diagnostic_error"]=record["lineup_diagnostic"]["error"]
             if not state["possession_candidate"]:state["possession_error"]=record["candidate"]["error"].split(":")[0]
         except Exception as e:
             state["possession_error"]=str(e)
@@ -60,6 +64,9 @@ def main():
         print(json.dumps(state,ensure_ascii=False),flush=True)
     pooled=aggregate(records)
     (out/"strict-stable-rating-candidates.json").write_text(json.dumps(pooled,ensure_ascii=False))
+    reference=aggregate(records,reference=True)
+    assert not set(reference["games"])&set(pooled["games"])
+    (out/"near-clock-stable-rating-reference.json").write_text(json.dumps(reference,ensure_ascii=False))
     (out/"clock-diagnostic-games.json").write_text(json.dumps(dict(publishable=False,games=clock),ensure_ascii=False))
     # Separate exact and near-clock buckets. GP counts distinct games.
     rows={}
@@ -80,6 +87,10 @@ def main():
     report=dict(publishable=False,club=club,attempted=len(games),exact_rotation=sum(s.get("exact_rotation",False) for s in status),
         near_clock_reference_games=sum(not(g["exact_box_match"] and g["exact_period_match"]) for g in clock),
         stable_rating_games=len(pooled["games"]),hiroshima_five_player_rows=sum(r["club"]==club for r in pooled["lineups"]),
+        near_clock_rating_games=len(reference["games"]),
+        near_clock_hiroshima_five_player_rows=sum(r["club"]==club for r in reference["lineups"]),
+        near_clock_hiroshima_groups=sum(r["club"]==club for r in reference["groups"]),
+        near_clock_hiroshima_onoff=sum(r["club"]==club for r in reference["onoff"]),
         clock_combination_rows=len(rows),games=status)
     (out/"summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k!="games"},ensure_ascii=False))
