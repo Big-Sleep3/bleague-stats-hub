@@ -1048,6 +1048,11 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
                 if all(rg.values()) and not gates["exact_rotation"]:
                     lineup_diagnostic["near_clock_export"]={"publishable":False,"scope":REFERENCE_SCOPE,
                         "clubs":ref["clubs"],"lineups":sample["lineups"],"total":sample["total"],"included":sample["included"]}
+                    from lineup_pace_near_clock import near_pace
+                    try:
+                        lineup_diagnostic["pace_near_reference"]=near_pace(events,snap,ref,candidate["possessions"],rg)
+                    except (ValueError,KeyError,TypeError) as near_err:
+                        lineup_diagnostic["pace_near_error"]=str(near_err)
             # Additional audit-only tiers. Do not mix these with the existing
             # near-clock sample or weaken any established gate.
             if unbalanced_clock_reference is not None:
