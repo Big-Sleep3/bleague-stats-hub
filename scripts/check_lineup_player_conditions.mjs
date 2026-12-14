@@ -48,6 +48,7 @@ try{
    assert.equal(await page.locator('#rotationTable tbody tr').count(),selectedGame.rows.filter(matches).length,club+' rotation conditions');
   }
   await page.locator('#paceMin').fill('0');
+  await page.locator('#paceScope').selectOption('strict');
   await page.locator('#paceSize').selectOption('5');
   assert.equal(await page.locator('#paceTable tbody tr').count(),d.pace.filter(r=>r.size===5&&matches(r)).length,club+' pace conditions');
   if(d.pace_ft){
@@ -62,6 +63,13 @@ try{
    const tov=d.pace_tov.filter(r=>r.size===5&&matches(r));
    assert.equal(await page.locator('#paceTable tbody tr').count(),tov.length,club+' TOV pace conditions');
    assert.ok((await page.locator('#paceTable thead').textContent()).includes('ZERO-SEC TOV'));
+   await page.locator('#paceScope').selectOption('strict');
+  }
+  if(d.pace_near){
+   await page.locator('#paceScope').selectOption('near');
+   const near=d.pace_near.filter(r=>r.size===5&&matches(r));
+   assert.equal(await page.locator('#paceTable tbody tr').count(),near.length,club+' near-clock pace conditions');
+   assert.ok((await page.locator('#paceTable thead').textContent()).includes('ZERO-SEC FT'));
    await page.locator('#paceScope').selectOption('strict');
   }
   await page.locator('#excludePlayer').selectOption(on);
