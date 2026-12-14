@@ -186,3 +186,33 @@ class PossessionTests(unittest.TestCase):
         for bad in (dict(d[4],PlayerID1="other"),dict(d[4],RestTime="7:27")):
             with self.assertRaisesRegex(ValueError,"Interrupted FT"):
                 normalize(d[:4]+[bad]+d[5:])
+
+    def test_hiroshima_category2_technical_506587(self):
+        from scripts.possession_adapter import audit,normalize
+        def row(c,s,clock,text=""):
+            return dict(ActionCD1=c,HomeAway=s,Period=4,RestTime=clock,PlayText=text)
+        d=[row(1,1,"2:51"),row(12,1,"2:51"),row(85,0,"2:47"),
+           row(92,1,"2:46","テクニカルファウル（カテゴリ2） フリースローオンファウル1"),
+           row(7,2,"2:46"),row(84,0,"2:46"),row(2,2,"2:36"),row(10,2,"2:32"),
+           row(3,2,"2:25"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":3,"away":3})["possessions"],{"home":1,"away":1})
+        with self.assertRaises(ValueError):
+            normalize(d[:3]+[dict(d[3],PlayText="不明 フリースローオンファウル1")]+d[4:])
+
+    def test_hiroshima_nonpossession_missed_technical_506384(self):
+        from scripts.possession_adapter import audit,normalize
+        def row(c,s,clock,text=""):
+            return dict(ActionCD1=c,HomeAway=s,Period=4,RestTime=clock,PlayText=text)
+        d=[row(4,2,"0:24"),row(85,0,"0:22"),
+           row(21,1,"0:22","ベンチテクニカルファウル（カテゴリ1） フリースローオンファウル1"),
+           row(87,2,"0:22"),row(86,2,"0:22"),row(8,2,"0:22"),
+           row(87,2,"0:22"),row(86,2,"0:22"),row(1,1,"0:11"),row(83,0,"0:00")]
+        self.assertEqual(audit(d,{"home":3,"away":2})["possessions"],{"home":1,"away":1})
+        self.assertEqual(sum(e["kind"]=="deadball_technical_miss" for e in normalize(d)),1)
+        with self.assertRaises(ValueError):
+            normalize(d[:5]+[dict(d[5],ActionCD1=7)]+d[6:])
+        with self.assertRaises(ValueError):
+            normalize(d[:5]+[dict(d[5],HomeAway=1)]+d[6:])
+        with self.assertRaisesRegex(ValueError,"Invalid deadball technical miss"):
+            self.run_events(dict(kind="start",side="home"),
+                            dict(kind="deadball_technical_miss",side="away",technical_ft=True))
