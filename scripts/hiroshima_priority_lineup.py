@@ -78,7 +78,7 @@ def failure_context(raw, game, diagnostic):
             "ActionCD3","PlayerID1","PlayText","Score")
     result=dict(game_id=str(game["game_id"]),publishable=False,
                 original_error=diagnostic["possession_candidate"]["error"],
-                ft_sequences=diagnostic["ft_sequences"])
+                ft_sequences=diagnostic["ft_sequences"],box_checks=diagnostic["checks"])
     try:
         raw_audit(rows,{s:game[s]["box"]["PTS"] for s in ("home","away")})
     except Exception as exc:
@@ -92,6 +92,8 @@ def failure_context(raw, game, diagnostic):
                 index=local["i"]
                 result["state"]={k:local.get(k) for k in
                     ("active","remaining","ft_side","retained","technical","technical_side")}
+                emitted=local.get("events",[])
+                result["recent_normalized_events"]=emitted[-16:]
             elif frame.f_code.co_name=="possessions":
                 event=local.get("e",{})
                 if type(event.get("source_index")) is int:
@@ -102,7 +104,7 @@ def failure_context(raw, game, diagnostic):
         if index is not None and 0<=index<len(rows):
             result["source_index"]=index
             result["window"]=[dict(source_index=j,**{k:rows[j].get(k) for k in fields})
-                              for j in range(max(0,index-8),min(len(rows),index+9))]
+                              for j in range(max(0,index-30),min(len(rows),index+31))]
     return result
 
 
