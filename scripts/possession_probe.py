@@ -696,6 +696,47 @@ def repair_interleaved_periods(rows):
         moved_rows=sum(i!=j for i,j in enumerate(order)),periods=sorted(set(periods)),
         source_indices=order)]
 
+
+def repair_linked_buzzer_dreb(rows):
+    """506451 Q3: linked defensive rebound recorded after opponent heave.
+    Require zero clock, same period, explicit event-number link to the miss,
+    and only clock administration between the heave and the rebound.
+    Diagnostic only; do not change any clock or invent an event.
+    """
+    result=list(rows)
+    changes=[]
+    def code(r):return integer(r.get("ActionCD1"))
+    def no(r):return integer(r.get("No"))
+    for i in range(1,len(result)-1):
+        miss,heave=result[i-1:i+1]
+        if code(miss) not in (2,5,6) or code(heave) not in (2,5,6):
+            continue
+        p=miss.get("Period")
+        side=team_side(heave)
+        if (p is None or p!=heave.get("Period") or side is None
+                or team_side(miss) not in ("home","away") or team_side(miss)==side
+                or clock_seconds(heave.get("RestTime"))!=0
+                or clock_seconds(miss.get("RestTime")) is None
+                or not 0<clock_seconds(miss.get("RestTime"))<=5
+                or no(miss) is None or no(heave) is None):
+            continue
+        j=i+1
+        while j<len(result) and code(result[j]) in (84,85):
+            if result[j].get("Period")!=p or clock_seconds(result[j].get("RestTime"))!=0:
+                break
+            j+=1
+        if j>=len(result):continue
+        reb=result[j]
+        if (code(reb)!=9 or reb.get("Period")!=p or clock_seconds(reb.get("RestTime"))!=0
+                or team_side(reb)!=side or no(reb)!=no(miss)+2 or no(reb)>=no(heave)
+                or not reb.get("PlayerID1")):
+            continue
+        changes.append(dict(reason="linked_buzzer_dreb_before_opponent_heave",rebound_no=no(reb),
+                            shot_no=no(miss),heave_no=no(heave),period=p,
+                            original_index=j,repaired_index=i))
+        result.insert(i,result.pop(j))
+    return result,changes
+
 def _check_delayed_rebound_repair():
     def row(code,side,no,clock="0:07",player=None,desc=""):
         return dict(ActionCD1=code,HomeAway=side,No=no,Period=2,RestTime=clock,PlayerID1=player,PlayText=desc)
@@ -739,7 +780,18 @@ def _check_delayed_rebound_repair():
     assert audit(recovered,{"home":8,"away":2})["possessions"]=={"home":4,"away":1}
     assert repair_interleaved_periods(mixed[:-1])[1]==[]
     assert repair_interleaved_periods(regulation+ot)[1]==[]
-    print("Delayed rebound, period interleaving and standalone technical FT regression tests passed")
+    # 506451 Q3, explicit miss-linked DREB at the buzzer.
+    buzzer=[row(6,1,479000,"0:05",player="a"),
+            row(2,2,484000,"0:00",player="b"),
+            row(84,0,485000,"0:00"),
+            row(9,2,479002,"0:00",player="c"),
+            row(83,0,487000,"0:00")]
+    fixed,changes=repair_linked_buzzer_dreb(buzzer)
+    assert len(changes)==1 and fixed[1]["No"]==479002
+    assert audit(fixed,{"home":0,"away":0})["possessions"]=={"home":1,"away":1}
+    for bad in (dict(buzzer[3],No=479003),dict(buzzer[3],HomeAway=1),dict(buzzer[3],RestTime="0:01")):
+        assert repair_linked_buzzer_dreb(buzzer[:3]+[bad]+buzzer[4:])[1]==[]
+    print("Delayed rebound, period interleaving, buzzer DREB and technical FT regression tests passed")
 
 
 def failure_trace(exc, candidate_rows):
@@ -830,6 +882,8 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None):
                 candidate_rows,repairs=repair_linked_late_oreb(rows)
             elif str(original_error).startswith("Unexpected offense:"):
                 candidate_rows,repairs=repair_interleaved_periods(rows)
+                candidate_rows,buzzer_repairs=repair_linked_buzzer_dreb(candidate_rows)
+                repairs.extend(buzzer_repairs)
             else:raise
             if not repairs:raise
             candidate=audit_possessions(candidate_rows,{s:g[s]["box"]["PTS"] for s in ("home","away")})
