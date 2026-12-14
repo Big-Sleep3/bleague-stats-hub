@@ -11,6 +11,8 @@ on:
       - 'scripts/possession_probe.py'
       - 'scripts/lineup_validate.py'
       - 'scripts/hiroshima_priority_lineup.py'
+      - 'scripts/lineup_clean_periods.py'
+      - 'scripts/lineup_sample_aggregate.py'
 permissions:
   contents: read
 concurrency:
@@ -25,8 +27,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m py_compile scripts/lineup_validate.py scripts/possession_probe.py scripts/hiroshima_priority_lineup.py
+      - run: python -m py_compile scripts/lineup_validate.py scripts/possession_probe.py scripts/hiroshima_priority_lineup.py scripts/lineup_clean_periods.py
       - run: python -m unittest discover -s tests -p test_possession_core.py -v
+      - run: python -m unittest discover -s tests -p test_lineup_sample_aggregate.py -v
       - run: python scripts/hiroshima_priority_lineup.py
       - uses: actions/upload-artifact@v4
         with:
