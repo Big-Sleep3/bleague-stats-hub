@@ -14,6 +14,7 @@ from lineup_pace_reference import rate
 
 SCOPE="near_clock_end_attribution_reference"
 UNBALANCED_SCOPE="unbalanced_box_clock_end_attribution_reference"
+REPAIRED_SCOPE="repaired_chronology_near_clock_end_attribution_reference"
 SIDES=("home","away")
 REQUIRED_GATES={"box_counts","near_clock_rotation","raw_clock_scoring_match",
                 "normalized_clock_scoring_match","no_chronology_repairs","club_ids"}
@@ -43,6 +44,19 @@ def unbalanced_pace(events,snap,ref,expected,gates):
             diff=diffs[side].get(period,{})
             if not all(type(v) is int and abs(v)<=1 for v in diff.values()) or max((abs(v) for v in diff.values()),default=0)!=q["max_player_delta"] or sum(diff.values())!=-q["official_team_delta"]:raise ValueError("Unbalanced delta reconciliation failed")
     return clock_pace(events,snap,ref,expected,UNBALANCED_SCOPE)
+
+def repaired_pace(events,snap,ref,expected,gates):
+    required={"box_counts","near_clock_rotation","independent_period_scoring_match","normalized_clock_scoring_match","documented_repair_conservation","club_ids"}
+    if not required<=set(gates) or not all(gates[k] is True for k in required):
+        raise ValueError("Repaired chronology scoring and BOX gates failed")
+    if ref.get("publishable") is not False or ref.get("clock_basis")!="unmodified_official_pbp_integer_clock" or ref.get("exact_period_match") is not False:
+        raise ValueError("Invalid repaired clock provenance")
+    diffs=ref["period_seconds_delta"]
+    if set(diffs)!=set(SIDES):raise ValueError("Missing clock deltas")
+    quarters=[q for side in SIDES for q in diffs[side].values()]
+    if not quarters or not all(sum(q.values())==0 and all(type(v) is int and abs(v)<=1 for v in q.values()) for q in quarters):
+        raise ValueError("Unbalanced or out-of-tolerance clock")
+    return clock_pace(events,snap,ref,expected,REPAIRED_SCOPE)
 
 def clock_pace(events,snap,ref,expected,scope):
     lengths=ref["lengths"]
@@ -81,6 +95,9 @@ def aggregate_near_pace(games):
 
 def aggregate_unbalanced_pace(games):
     return aggregate_clock_pace(games,UNBALANCED_SCOPE)
+
+def aggregate_repaired_pace(games):
+    return aggregate_clock_pace(games,REPAIRED_SCOPE)
 
 def aggregate_clock_pace(games,scope):
     seen=set();buckets={}
