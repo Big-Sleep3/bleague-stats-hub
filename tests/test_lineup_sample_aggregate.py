@@ -110,3 +110,17 @@ class AggregateTests(unittest.TestCase):
         with self.assertRaises(ValueError):aggregate([record],reference=True,unbalanced=True)
         d["unbalanced_export_gates"]["raw_clock_scoring_match"]=False
         with self.assertRaises(ValueError):aggregate([record],unbalanced=True)
+
+    def test_repaired_scope_separation_and_conservation(self):
+        from scripts.lineup_sample_aggregate import REPAIRED_SCOPE,REPAIRED_GATES
+        record=fixture("1")
+        d=record["lineup_diagnostic"]
+        d["repaired_export"]=d.pop("stable_export")
+        d["repaired_export"]["scope"]=REPAIRED_SCOPE
+        d["repaired_export_gates"]=dict.fromkeys(REPAIRED_GATES,True)
+        for options in ({},{"reference":True},{"unbalanced":True}):
+            self.assertEqual(aggregate([record],**options)["games"],[])
+        self.assertEqual(aggregate([record],repaired=True)["games"],["1"])
+        d["repaired_export_gates"]["documented_repair_conservation"]=False
+        with self.assertRaises(ValueError):aggregate([record],repaired=True)
+        with self.assertRaises(ValueError):aggregate([record],repaired=True,reference=True)
