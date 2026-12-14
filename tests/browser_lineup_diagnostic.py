@@ -2,7 +2,7 @@
 import json
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 def main():
     source=Path(sys.argv[1]).resolve()
@@ -19,7 +19,7 @@ def main():
         page.goto(Path("scripts/lineup_diagnostic_viewer.html").resolve().as_uri())
         assert page.locator("#csv").is_disabled()
         page.locator("#file").set_input_files(str(source))
-        page.wait_for_function("document.querySelectorAll('#table tbody tr').length > 0")
+        expect(page.locator("#table tbody tr").first).to_be_visible(timeout=15000)
         club=page.locator("#club").input_value()
         expected=[r for r in data["lineups"] if r["club"]==club]
         assert page.locator("#table tbody tr").count()==len(expected)
@@ -38,7 +38,7 @@ def main():
         pid=expected[0]["players"][0]
         mapping={"season":"2026-27","league":"B.PREMIER","players":[{"url":"https://example.invalid/?PlayerID="+pid,"name":"テスト選手","name_en":"TEST PLAYER"}]}
         page.locator("#namesFile").set_input_files({"name":"stats.json","mimeType":"application/json","buffer":json.dumps(mapping).encode()})
-        page.wait_for_function("document.querySelector('#table').textContent.includes('TEST PLAYER')")
+        expect(page.locator("#table")).to_contain_text("TEST PLAYER")
         with page.expect_download() as download:
             page.locator("#csv").click()
         assert download.value.suggested_filename=="lineup-diagnostic.csv"
@@ -50,7 +50,7 @@ def main():
         assert page.locator("html").get_attribute("lang")=="ja"
         assert "テスト選手" in page.locator("#table").inner_text()
         page.locator("#file").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b'{"publishable":true}'})
-        page.wait_for_function("document.querySelector('#status').textContent.includes('形式') || document.querySelector('#status').textContent.includes('対応する')")
+        expect(page.locator("#status")).to_contain_text("対応する")
         assert page.locator("#csv").is_disabled()
         assert not errors,errors
         assert not network,network

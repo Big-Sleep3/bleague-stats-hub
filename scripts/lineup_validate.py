@@ -6,8 +6,8 @@ from lineup_adapter import normalize
 from lineup_core import reconstruct
 from rotation_core import rotation, minute_bins
 
-def audit(game, verified=None):
-    raw=fetch_v2(game["game_id"])
+def audit(game, verified=None, *, raw=None, clock_diagnostics=None):
+    if raw is None:raw=fetch_v2(game["game_id"])
     if str(raw["Game"]["ScheduleKey"]) != str(game["game_id"]):
         raise ValueError("Game identity mismatch")
     starters, events=normalize(raw)
@@ -74,6 +74,19 @@ def audit(game, verified=None):
     print(json.dumps({"game_id":game["game_id"],"rotation_candidate":True,"exact_box_match":rot["exact_box_match"],"seconds_delta":rot["seconds_delta"],"heatmap_players":{s:len(v) for s,v in bins.items()},"publishable":False},ensure_ascii=False))
     if not any(period_delta.values()) and rot["exact_box_match"]:
         print(json.dumps({"game_id":game["game_id"],"rotation_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lengths":lengths,"bins":bins,"intervals":rot["intervals"],"publishable":False},ensure_ascii=False))
+    if clock_diagnostics is not None:
+        # Separate raw-PBP clock candidate. Never adjust timestamps to fit BOX.
+        # Require balanced official quarter totals and <=1s discrepancy per
+        # player/quarter; also require team game score conservation.
+        qs=[q for side in diagnostics.values() for q in side.values()]
+        if all(q["official_team_delta"]==0 and q["max_player_delta"]<=1 for q in qs):
+            observed={s:{pid:sum(sum(q) for q in b) for pid,b in players.items()} for s,players in bins.items()}
+            candidate=reconstruct(starters,events,lengths,observed,{s:game[s]["box"]["PTS"] for s in seconds})
+            clock_diagnostics.append(dict(game_id=game["game_id"],date=game.get("date"),
+                clubs={s:game.get(s+"_abbr") for s in seconds},lineups=candidate,
+                exact_box_match=rot["exact_box_match"],exact_period_match=not any(period_delta.values()),
+                period_seconds_delta=period_delta,seconds_delta=rot["seconds_delta"],
+                clock_basis="unmodified_official_pbp_integer_clock",publishable=False))
     result=reconstruct(starters,events,lengths,seconds,{s:game[s]["box"]["PTS"] for s in seconds})
     if not any(period_delta.values()):
         print(json.dumps({"game_id":game["game_id"],"lineup_exact_candidate":True,"clubs":{s:game.get(s+"_abbr") for s in seconds},"lineup_rows":result,"publishable":False},ensure_ascii=False))

@@ -1,0 +1,30 @@
+name: Hiroshima priority lineup audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hiroshima-priority-lineup.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hiroshima-priority-lineup
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile scripts/lineup_validate.py scripts/possession_probe.py scripts/hiroshima_priority_lineup.py
+      - run: python scripts/hiroshima_priority_lineup.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hiroshima-priority-lineup
+          path: |
+            hiroshima-priority/
+            scripts/lineup_diagnostic_viewer.html
+            data/stats.json

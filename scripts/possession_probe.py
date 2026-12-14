@@ -657,8 +657,9 @@ def _check_delayed_rebound_repair():
     assert sum(bool(e.get("technical_ft")) for e in normalize(tech))==1
     print("Delayed rebound and standalone technical FT regression tests passed")
 
-def audit(g):
-    raw=fetch_v2(g["game_id"])
+def audit(g, *, raw=None, verified_games=None):
+    if raw is None:raw=fetch_v2(g["game_id"])
+    verified=verified_games if verified_games is not None else json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
     rows=raw["PlayByPlays"]
     codes={1,2,3,4,5,6,7,8,9,10,13,14,17,22,23,24,25,83}
@@ -722,7 +723,6 @@ def audit(g):
         from possession_snapshots import snapshots
         raw_events=raw_scoring_events(rows)
         raw_snap=snapshots(rows,raw_events)
-        verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
         match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
         actual=None
         if match:
@@ -749,7 +749,6 @@ def audit(g):
                         {s:g[s]["box"]["PTS"] for s in ("home","away")})
                 except Exception as exc:
                     lineup_diagnostic['raw_vs_ending_error'] = str(exc)
-            verified=json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
             match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
             actual=None
             if match:
