@@ -1,0 +1,67 @@
+name: Hiroshima reference snapshot
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hiroshima-reference-snapshot.yml']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Completed Hiroshima audit run ID'
+        required: true
+        default: '49343990563'
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hiroshima-reference-snapshot
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hiroshima-priority-lineup
+          path: /tmp/hiroshima-audit
+          run-id: ${{ inputs.run_id || '49343990563' }}
+          github-token: ${{ github.token }}
+      - name: Validate existing reference snapshot (no new feed fetch)
+        run: |
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          base=Path('/tmp/hiroshima-audit')
+          source=list(base.rglob('hiroshima-scout-hub.html'))
+          assert len(source)==1
+          html=source[0].read_text()
+          assert 'name="robots" content="noindex"' in html
+          assert 'connect-src \'none\'' in html
+          d=json.loads(re.search(r'<script type="application/json" id="hub-data">(.*?)</script>',html,re.S).group(1))
+          allowed={'near_clock_observed_stable_possessions_reference_only','unbalanced_box_observed_stable_possessions_reference_only','chronology_repaired_observed_stable_possessions_reference_only','clean_period_only_incomplete_game_reference','observed_stable_possessions_only'}
+          seen=set()
+          for e in d['entries']:
+              v=e['data']
+              assert v['publishable'] is False and v['scope'] in allowed
+              assert set(v['clubs'])=={'広島'} and not seen.intersection(v['games'])
+              seen.update(v['games'])
+          assert len(seen)==d['covered'] and d['covered']>=22
+          assert len(d['rotations'])==d['attempted'] and d['attempted']>=22
+          Path('data/hiroshima-lineup-reference.html').write_text(html)
+          Path('/tmp/hiroshima-snapshot.js').write_text(re.search(r'<script>(.*?)</script>',html,re.S).group(1))
+          print('Reference-only snapshot validated:',len(seen),'games')
+          PY
+          node --check /tmp/hiroshima-snapshot.js
+      - name: Commit isolated reference page only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/hiroshima-lineup-reference.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update Hiroshima reference-only scout snapshot'
+          git pull --rebase origin main
+          git push origin HEAD:main
