@@ -11,9 +11,12 @@ def checked_game(g, ref):
     gid=str(g["game_id"])
     if str(ref["game_id"])!=gid or ref["clubs"]!={s:g[s+"_abbr"] for s in SIDES}:raise ValueError("Game or club mismatch")
     lengths=ref["lengths"]
-    if len(lengths)<4 or lengths[:4]!=[600]*4 or any(n!=300 for n in lengths[4:]):raise ValueError("Invalid lengths")
+    prefix=ref.get("scope")=="leading_period_clock_reference_only"
+    if prefix:
+        if not lengths or lengths!=([600]*min(4,len(lengths))+[300]*max(0,len(lengths)-4)):raise ValueError("Invalid prefix lengths")
+    elif len(lengths)<4 or lengths[:4]!=[600]*4 or any(n!=300 for n in lengths[4:]):raise ValueError("Invalid lengths")
     exact=ref.get("exact_period_match") is True and ref.get("exact_box_match") is True
-    scope="exact" if exact else "unbalanced" if ref.get("scope")=="unbalanced_official_box_clock_reference_only" else "near"
+    scope="partial" if prefix else "exact" if exact else "unbalanced" if ref.get("scope")=="unbalanced_official_box_clock_reference_only" else "near"
     if scope!="exact":
         if ref.get("publishable") is not False or ref.get("clock_basis")!="unmodified_official_pbp_integer_clock":raise ValueError("Unverified reference")
         d=ref["period_seconds_delta"]
@@ -67,6 +70,19 @@ def build(games, refs, digest, dest):
     (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     return manifest
 
+def write_partial(games,refs,digest,dest):
+    byid={str(g["game_id"]):g for g in games}
+    out={}
+    for r in refs:
+        gid=str(r["game_id"])
+        if gid in out or gid not in byid:raise ValueError("Duplicate or unknown partial game")
+        checked=checked_game(byid[gid],r)
+        if checked["scope"]!="partial":raise ValueError("Expected prefix evidence")
+        out[gid]=checked
+    dest.mkdir(parents=True,exist_ok=True)
+    (dest/"partial.json").write_text(json.dumps(dict(official_game_digest=digest,games=list(out.values())),ensure_ascii=False,separators=(",",":")))
+    return out
+
 def build_from_audit(root,source,dest):
     _,digest=official_games(root)
     games=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
@@ -82,7 +98,10 @@ def build_from_audit(root,source,dest):
                 if checked!=refs[gid]:raise ValueError("Conflicting clock evidence")
             else:refs[gid]=checked
     if not refs:raise ValueError("No validated audited rotations")
-    return build(games,list(refs.values()),digest,dest)
+    m=build(games,list(refs.values()),digest,dest)
+    partial=json.loads((source/"partial-reference.json").read_text())["games"]
+    write_partial(games,[g["prefix_rotation"] for g in partial if g.get("prefix_rotation") and str(g["game_id"]) not in refs],digest,dest)
+    return m
 
 if __name__=="__main__":
     import argparse
