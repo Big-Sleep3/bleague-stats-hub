@@ -15,6 +15,7 @@ from lineup_pace_reference import rate
 SCOPE="near_clock_end_attribution_reference"
 UNBALANCED_SCOPE="unbalanced_box_clock_end_attribution_reference"
 REPAIRED_SCOPE="repaired_chronology_near_clock_end_attribution_reference"
+PARTIAL_SCOPE="clean_period_end_attribution_pace_reference"
 SIDES=("home","away")
 REQUIRED_GATES={"box_counts","near_clock_rotation","raw_clock_scoring_match",
                 "normalized_clock_scoring_match","no_chronology_repairs","club_ids"}
@@ -60,7 +61,9 @@ def repaired_pace(events,snap,ref,expected,gates):
 
 def clock_pace(events,snap,ref,expected,scope):
     lengths=ref["lengths"]
-    if len(lengths)<4 or lengths[:4]!=[600]*4 or any(v!=300 for v in lengths[4:]):
+    if scope==PARTIAL_SCOPE:
+        if lengths not in ([600],[300]):raise ValueError("Invalid single-period length")
+    elif len(lengths)<4 or lengths[:4]!=[600]*4 or any(v!=300 for v in lengths[4:]):
         raise ValueError("Invalid game period lengths")
     duration=sum(lengths)
     ps=possessions(events)
