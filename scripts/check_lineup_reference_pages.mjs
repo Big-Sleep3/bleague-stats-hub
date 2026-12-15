@@ -36,7 +36,7 @@ try{
   await p.locator('#lang').click();assert.equal(await p.locator('html').getAttribute('lang'),'en');
   assert.equal(await p.locator('#rotationGame option').count(),v.rotation_games);
   await p.locator('#paceMin').fill('0');
-  for(const [scope,key,field] of [['strict','pace','pace_games'],['ft','pace_ft','pace_ft_games'],['tov','pace_tov','pace_tov_games'],['near','pace_near','pace_near_games'],['low','pace_low','pace_low_games'],['repaired','pace_repaired','pace_repaired_games']]){
+  for(const [scope,key,field] of [['strict','pace','pace_games'],['ft','pace_ft','pace_ft_games'],['tov','pace_tov','pace_tov_games'],['near','pace_near','pace_near_games'],['low','pace_low','pace_low_games'],['repaired','pace_repaired','pace_repaired_games'],['partial','pace_partial','pace_partial_games']]){
    if(!Array.isArray(d[key])){assert.equal(v[field]||0,0);continue;}
    const rows=d[key].filter(r=>r.size===5);
    assert.equal(new Set(rows.flatMap(r=>r.games.map(String))).size,v[field]||0,club+' '+scope+' games');
