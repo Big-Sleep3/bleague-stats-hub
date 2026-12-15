@@ -9,6 +9,7 @@ from tts_probe import ROOT,fetch_v2
 from lineup_validate import audit as rotation_audit
 from possession_probe import audit as possession_audit
 from lineup_clean_periods import clean_period_reference
+from lineup_partial_pace import partial_pace,aggregate_partial_pace
 from lineup_sample_aggregate import aggregate
 from lineup_pace_reference import aggregate_pace
 from lineup_pace_zero_clock import aggregate_ft_buckets
@@ -17,7 +18,7 @@ from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace
 
 def run(games,out):
     out.mkdir(parents=True,exist_ok=True)
-    records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]
+    records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
     for g in games:
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
@@ -63,6 +64,12 @@ def run(games,out):
                         from lineup_prefix_reference import leading_period_reference
                         p=leading_period_reference(g,raw)
                     if p.get("accepted"):partial.append(p)
+                    if p.get("accepted") and (near or low):
+                        try:
+                            pp=partial_pace(g,raw,(near+low)[0])
+                            if pp["accepted"]:pace_partial.append(pp)
+                            s["pace_partial_reference"]=bool(pp["accepted"])
+                        except (ValueError,KeyError,TypeError) as err:s["pace_partial_error"]=str(err)
                     s["partial_periods"]=[q["period"] for q in p["accepted"]]
                     s["excluded_periods"]=[q["period"] for q in p["excluded"]]
                 except Exception as e:s["partial_error"]=str(e)
@@ -98,6 +105,7 @@ def run(games,out):
             b["pace_near_reference"]+=bool(s.get("pace_near_reference"))
             b["pace_low_reference"]+=bool(s.get("pace_low_reference"))
             b["pace_repaired_reference"]+=bool(s.get("pace_repaired_reference"))
+            b["pace_partial_reference"]+=bool(s.get("pace_partial_reference"))
     for name,data in (("clock-reference",clock),("unbalanced-clock-reference",unbalanced),
                       ("strict-rotation",strict),("partial-reference",partial),("game-status",statuses)):
         (out/(name+".json")).write_text(json.dumps(dict(publishable=False,games=data),ensure_ascii=False))
@@ -118,7 +126,10 @@ def run(games,out):
     repaired_data=aggregate_repaired_pace(pace_repaired)
     if set(repaired_data["games"])&set().union(*[set(d["games"]) for d in (pace_data,ft_data,tov_data,near_data,low_data)]):raise ValueError("Overlapping repaired PACE scope")
     (out/"repaired-clock-pace-reference.json").write_text(json.dumps(repaired_data,ensure_ascii=False))
-    summary=dict(publishable=False,pace_repaired_reference_games=len(repaired_data["games"]),pace_low_reference_games=len(low_data["games"]),pace_near_reference_games=len(near_data["games"]),pace_tov_reference_games=len(tov_data["games"]),pace_ft_reference_games=len(ft_data["games"]),pace_reference_games=len(pace_data["games"]),pace_reference_clubs=len({r["club"] for r in pace_data["rows"]}),pace_reference_rows=len(pace_data["rows"]),attempted=len(games),clubs=len(club_coverage),scopes=report,
+    partial_data=aggregate_partial_pace(pace_partial)
+    if set(partial_data["games"])&set().union(*[set(d["games"]) for d in (pace_data,ft_data,tov_data,near_data,low_data,repaired_data)]):raise ValueError("Overlapping partial PACE scope")
+    (out/"partial-clock-pace-reference.json").write_text(json.dumps(partial_data,ensure_ascii=False))
+    summary=dict(publishable=False,pace_partial_reference_games=len(partial_data["games"]),pace_repaired_reference_games=len(repaired_data["games"]),pace_low_reference_games=len(low_data["games"]),pace_near_reference_games=len(near_data["games"]),pace_tov_reference_games=len(tov_data["games"]),pace_ft_reference_games=len(ft_data["games"]),pace_reference_games=len(pace_data["games"]),pace_reference_clubs=len({r["club"] for r in pace_data["rows"]}),pace_reference_rows=len(pace_data["rows"]),attempted=len(games),clubs=len(club_coverage),scopes=report,
                  partial_games=len(partial),partial_periods=sum(len(g["accepted"]) for g in partial),
                  partial_included=sum(g["included"] for g in partial),
                  covered_games=len(seen|partial_ids),club_coverage=club_coverage)
