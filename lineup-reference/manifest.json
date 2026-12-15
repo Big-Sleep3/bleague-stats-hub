@@ -1,7 +1,7 @@
 {
   "reference_only": true,
   "source_run": "49427923808",
-  "generated_at": "2026-12-15T00:32:00.579228+00:00",
+  "generated_at": "2026-12-15T00:43:02.386441+00:00",
   "games": 279,
   "official_game_digest": "b64a6542492e79d7fe67acc43b1fcaf39aed7215d9df35df06fa5067b699a9cb",
   "clubs": {
@@ -67,8 +67,8 @@
       "pace_near_games": 8,
       "pace_low_games": 3,
       "pace_repaired_games": 0,
-      "pace_partial_games": 3,
-      "pace_partial_periods": 9
+      "pace_partial_games": 4,
+      "pace_partial_periods": 11
     },
     "群馬": {
       "file": "club-06.html",
@@ -171,8 +171,8 @@
       "pace_near_games": 6,
       "pace_low_games": 3,
       "pace_repaired_games": 0,
-      "pace_partial_games": 11,
-      "pace_partial_periods": 29
+      "pace_partial_games": 12,
+      "pace_partial_periods": 31
     },
     "信州": {
       "file": "club-14.html",
