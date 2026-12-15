@@ -32,6 +32,38 @@ function validateSamples(data,club){
   }
  }
 }
+function validatePaceCoverage(d,club,v){
+ const seen=new Set(),sum=(rows,k)=>rows.reduce((n,r)=>n+r[k],0);
+ for(const key of ['pace','pace_ft','pace_tov','pace_near','pace_low','pace_repaired','pace_partial']){
+  const rows=d[key]||[],five=rows.filter(r=>r.size===5),label=club+' '+key;
+  for(const gid of new Set(five.flatMap(r=>r.games.map(String)))){
+   assert.ok(!seen.has(gid),label+' duplicate game across scopes '+gid);seen.add(gid);
+  }
+  for(const r of rows){
+   for(const k of ['seconds','off_poss','def_poss'])assert.ok(Number.isInteger(r[k])&&r[k]>=0,label+' '+k);
+   assert.equal(r.players.length,r.size,label+' lineup size');
+   assert.equal(new Set(r.players).size,r.size,label+' unique players');
+   assert.equal(r.pace_per40,r.seconds?1200*(r.off_poss+r.def_poss)/r.seconds:null,label+' rate');
+  }
+  for(const [size,factor] of [[2,10],[3,10],[4,5]])for(const k of ['seconds','off_poss','def_poss']){
+   assert.equal(sum(rows.filter(r=>r.size===size),k),factor*sum(five,k),label+' group conservation '+size+' '+k);
+  }
+ }
+ assert.ok(seen.size<=v.games,club+' PACE coverage denominator');
+ const periodMap=d.pace_partial_periods||{},five=(d.pace_partial||[]).filter(r=>r.size===5),periods=[];
+ assert.deepEqual(Object.keys(periodMap).sort(),[...new Set(five.flatMap(r=>r.games.map(String)))].sort(),club+' partial game IDs');
+ for(const [gid,g] of Object.entries(periodMap)){
+  const all=[...g.accepted,...g.excluded].map(q=>q.period);
+  assert.equal(new Set(all).size,all.length,club+' duplicate period '+gid);
+  for(const q of g.accepted){
+   assert.equal(q.duration_seconds,q.period<=4?600:300,club+' period duration '+gid);
+   for(const side of ['home','away'])assert.ok(Number.isInteger(q.possessions[side])&&q.possessions[side]>=0,club+' period possessions '+gid);
+   periods.push(q);
+  }
+ }
+ assert.equal(periods.reduce((n,q)=>n+q.duration_seconds,0),sum(five,'seconds'),club+' partial exposure conservation');
+ assert.equal(periods.reduce((n,q)=>n+q.possessions.home+q.possessions.away,0),sum(five,'off_poss')+sum(five,'def_poss'),club+' partial possession conservation');
+}
 const browser=await chromium.launch({headless:true});
 let checked=0,tiers=0;
 try{
@@ -54,6 +86,7 @@ try{
   const d=await p.locator('#hub-data').evaluate(e=>JSON.parse(e.textContent));
   assert.equal(d.club,club);assert.equal(d.covered,v.games);
   validateSamples(d,club);
+  validatePaceCoverage(d,club,v);
   const n=await p.locator('#tier option').count();assert.equal(n,d.entries.length);
   tiers+=n;await p.locator('#min').fill('0');
   for(let i=0;i<n;i++){
