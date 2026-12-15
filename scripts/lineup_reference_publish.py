@@ -9,6 +9,16 @@ from lineup_reference_refresh_gate import official_games,published_games
 ORDER="北海道 仙台 秋田 茨城 宇都宮 群馬 A千葉 千葉J A東京 東京SR 川崎 横浜BC 富山 信州 三遠 三河 名古屋D 滋賀 京都 大阪 神戸 島根 広島 佐賀 長崎 琉球".split()
 ALLOWED={"observed_stable_possessions_only","near_clock_observed_stable_possessions_reference_only","unbalanced_box_observed_stable_possessions_reference_only","chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"}
 
+PACE_KEYS=("pace","pace_ft","pace_tov","pace_near","pace_low","pace_repaired","pace_partial")
+
+def pace_game_ids(data):
+    return {str(g) for key in PACE_KEYS for row in data.get(key,[]) for g in row["games"]}
+
+def assert_no_pace_regression(previous,current,club):
+    missing=pace_game_ids(previous)-pace_game_ids(current)
+    if missing:
+        raise ValueError("Previously audited PACE games missing for "+club+": "+",".join(sorted(missing)))
+
 def prepare(root,src,digest,run_id):
     official,current=official_games(root)
     old,_=published_games(root)
@@ -53,6 +63,9 @@ def prepare(root,src,digest,run_id):
         scopes=[pace_ids,ft_ids,tov_ids,near_ids,low_ids,repaired_ids,partial_ids]
         if sum(map(len,scopes))!=len(set().union(*scopes)) or not set().union(*scopes)<=expected[club]:raise ValueError("Incorrect PACE scope inventory")
         if any((r["pace_per40"] is None)!=(r["seconds"]==0) for r in d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])+d.get("pace_partial",[])):raise ValueError("Invalid zero-exposure PACE")
+        prior=json.loads(re.search(r'<script type="application/json" id="hub-data">(.*?)</script>',(dest/file).read_text(),re.S).group(1))
+        if prior["club"]!=club:raise ValueError("Prior club mismatch")
+        assert_no_pace_regression(prior,d,club)
         staged.append((dest/file,h))
         manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=len(pace_ids),pace_ft_games=len(ft_ids),pace_tov_games=len(tov_ids),pace_near_games=len(near_ids),pace_low_games=len(low_ids),pace_repaired_games=len(repaired_ids),pace_partial_games=len(partial_ids),pace_partial_periods=sum(len(v["accepted"]) for v in periods.values()))
     for file,h in staged:file.write_text(h)
