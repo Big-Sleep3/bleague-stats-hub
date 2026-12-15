@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/lineup-minute-scoring.yml']
+    paths:
+      - '.github/workflows/lineup-minute-scoring.yml'
+      - 'tests/test_lineup_minute_scoring.py'
+      - 'scripts/lineup_minute_scoring.py'
 permissions:
   contents: write
 concurrency:
