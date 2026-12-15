@@ -15,7 +15,13 @@ def partial_pace(game,raw,clock_ref):
     gid=str(game["game_id"])
     if str(raw["Game"]["ScheduleKey"])!=gid:raise ValueError("Game identity mismatch")
     clean=clean_period_reference(game,raw,clock_ref)
-    if clean.get("period_order_repairs"):raise ValueError("Partial PACE requires unrepaired period order")
+    if clean.get("period_order_repairs"):
+        from possession_probe import repair_interleaved_periods,documented_repair_conservation
+        original=raw["PlayByPlays"]
+        reordered,repairs=repair_interleaved_periods(original)
+        if repairs!=clean["period_order_repairs"] or not documented_repair_conservation(original,reordered,repairs):
+            raise ValueError("Unverified period order repair")
+        raw=dict(raw,PlayByPlays=reordered)
     accepted={q["period"] for q in clean["accepted"]}
     if not accepted:raise ValueError("No accepted RTG periods")
     rows=raw["PlayByPlays"]
