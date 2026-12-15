@@ -1,0 +1,70 @@
+name: Backfill verified minute scoring
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-minute-scoring.yml']
+permissions:
+  contents: write
+concurrency:
+  group: minute-scoring-backfill
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and collect official scoring clocks
+        run: |
+          python -m unittest discover -s tests -p 'test_lineup_minute_scoring.py' -v
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          from lineup_minute_scoring import scoring_bins,write_snapshot
+          from tts_probe import ROOT,fetch_v2
+          games=list(json.loads((ROOT/'data/defense-games.json').read_text())['games'].values())
+          games.sort(key=lambda g:('信州' not in (g['home_abbr'],g['away_abbr']),'広島' not in (g['home_abbr'],g['away_abbr'])))
+          def collect(g):
+              try:
+                  d=scoring_bins(g,fetch_v2(g['game_id']))
+                  print(json.dumps(dict(game_id=d['game_id'],scoring='pass')),flush=True)
+                  return d
+              except Exception as e:
+                  print(json.dumps(dict(game_id=str(g['game_id']),error=str(e))),flush=True)
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              records=[r for r in pool.map(collect,games) if r]
+          assert records
+          write_snapshot(ROOT,records,ROOT/'rotation-heatmap-data/minute-scoring.json')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify all club minute margins and occupation
+        run: |
+          python -m http.server 8765 >/tmp/minute-scoring-server.log 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/minute-scoring.json >/dev/null; then break; fi; sleep 1; done
+          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
+      - name: Commit verified scoring snapshot only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rotation-heatmap-data/minute-scoring.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish verified per-minute team scoring and plus-minus'
+          for i in $(seq 1 4); do
+            git pull --rebase origin main
+            PYTHONPATH=scripts python -c 'from pathlib import Path;import json;from lineup_reference_refresh_gate import official_games;assert json.load(open("rotation-heatmap-data/minute-scoring.json"))["official_game_digest"]==official_games(Path("."))[1]'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
