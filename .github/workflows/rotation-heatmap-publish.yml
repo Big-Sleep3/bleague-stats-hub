@@ -1,6 +1,15 @@
 name: Publish rotation heatmap
 on:
   workflow_dispatch:
+    inputs:
+      audit_run:
+        description: Successful league rotation heatmap audit run ID
+        required: true
+        type: string
+  workflow_run:
+    workflows: ['League rotation heatmap audit']
+    branches: [main]
+    types: [completed]
   push:
     branches: [main]
     paths: ['.github/workflows/rotation-heatmap-publish.yml']
@@ -12,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -27,9 +37,9 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: rotation-heatmap-hiroshima
+          name: rotation-heatmap-league
           path: rotation-heatmap-data
-          run-id: '49428397249'
+          run-id: ${{ github.event.workflow_run.id || inputs.audit_run }}
           github-token: ${{ github.token }}
       - run: |
           PYTHONPATH=scripts python - <<'PY'
@@ -39,7 +49,10 @@ jobs:
           m=json.loads(Path('rotation-heatmap-data/manifest.json').read_text())
           assert m["official_game_digest"]==official_games(Path('.'))[1]
           assert m['clubs']['広島']['available']==22
-          assert len(m['clubs'])==26
+          assert len(m['clubs'])==26 and all(v['available']>0 for v in m['clubs'].values())
+          old=json.loads(__import__('subprocess').check_output(['git','show','HEAD:rotation-heatmap-data/manifest.json'],text=True))
+          if old['official_game_digest']==m['official_game_digest']:
+              assert all(m['clubs'][c]['available']>=v['available'] for c,v in old['clubs'].items()),'Do not reduce existing coverage'
           PY
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
@@ -48,14 +61,14 @@ jobs:
           python -m http.server 8765 >/tmp/heatmap-server.log 2>&1 &
           for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/manifest.json >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/manifest.json >/dev/null
-          node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
+          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
       - name: Publish validated heatmap data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add rotation-heatmap-data/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish independently checked Hiroshima rotation heatmap data'
+          git commit -m 'Publish independently checked league rotation heatmap data'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             PYTHONPATH=scripts python -c 'import json;from pathlib import Path;from lineup_reference_refresh_gate import official_games;assert json.load(open("rotation-heatmap-data/manifest.json"))["official_game_digest"]==official_games(Path("."))[1]'
