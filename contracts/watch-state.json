@@ -15,8 +15,10 @@
     "https://chibajets.jp/news/detail/id=27612",
     "https://chibajets.jp/news/detail/id=27613",
     "https://chibajets.jp/news/detail/id=27639",
+    "https://chibajets.jp/news/detail/id=27652",
     "https://grouses.jp/news/detail/id=24689",
     "https://kawasaki-bravethunders.com/news/detail/id=25930",
+    "https://northern-happinets.com/news/detail/id=23196",
     "https://www.89ers.jp/news/detail/id=21713",
     "https://www.alvark-tokyo.jp/news/detail/id=24737",
     "https://www.b-warriors.net/news/detail/id=20751",
@@ -291,10 +293,32 @@
       "source": "league_official",
       "firstSeen": "2026-12-12",
       "digest": "c635925e3bc93745b0d2d416bd5cfc44d220d6bc26147c879678ee0892023916"
+    },
+    {
+      "club": "千葉J",
+      "title": "2026/12/15 2026-27シーズン アイラ・ブラウン選手契約締結のお知らせ TEAM",
+      "url": "https://chibajets.jp/news/detail/id=27652",
+      "source": "club_official",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "club": "秋田",
+      "title": "2026/12/14 選手契約終了のご報告 TEAM",
+      "url": "https://northern-happinets.com/news/detail/id=23196",
+      "source": "club_official",
+      "firstSeen": "2026-12-15"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-15",
+      "digest": "333e81f4d001547fe8a0a5eb3d384213e8ace8222242b45ce619d96a63f47fb1"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "c635925e3bc93745b0d2d416bd5cfc44d220d6bc26147c879678ee0892023916"
+    "B.LEAGUE自由交渉リスト": "333e81f4d001547fe8a0a5eb3d384213e8ace8222242b45ce619d96a63f47fb1"
   },
   "sourceCoverage": [
     "A千葉",
