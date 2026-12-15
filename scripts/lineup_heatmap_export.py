@@ -67,14 +67,36 @@ def build(games, refs, digest, dest):
     (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     return manifest
 
+def build_from_audit(root,source,dest):
+    _,digest=official_games(root)
+    games=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
+    byid={str(g["game_id"]):g for g in games}
+    refs={}
+    for filename in ("strict-rotation.json","clock-reference.json","unbalanced-clock-reference.json"):
+        rows=json.loads((source/filename).read_text())["games"]
+        for ref in rows:
+            gid=str(ref["game_id"])
+            if gid not in byid:raise ValueError("Unknown audited game")
+            checked=checked_game(byid[gid],ref)
+            if gid in refs:
+                if checked!=refs[gid]:raise ValueError("Conflicting clock evidence")
+            else:refs[gid]=checked
+    if not refs:raise ValueError("No validated audited rotations")
+    return build(games,list(refs.values()),digest,dest)
+
 if __name__=="__main__":
     import argparse
     from contextlib import redirect_stdout
     from io import StringIO
     from tts_probe import fetch_v2
     from lineup_validate import audit
-    p=argparse.ArgumentParser();p.add_argument("--club");p.add_argument("--out",type=Path,default=Path("rotation-heatmap-data"));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--club");p.add_argument("--audit-dir",type=Path);p.add_argument("--out",type=Path,default=Path("rotation-heatmap-data"));a=p.parse_args()
     root=Path(__file__).resolve().parents[1];_,digest=official_games(root)
+    if a.audit_dir:
+        if a.club:raise ValueError("Use a full league audit directory")
+        m=build_from_audit(root,a.audit_dir,a.out)
+        print(json.dumps(dict(clubs=len(m["clubs"]),accepted=sum(c["available"] for c in m["clubs"].values())//2),ensure_ascii=False))
+        raise SystemExit(0)
     all_games=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
     selected=[g for g in all_games if not a.club or a.club in (g["home_abbr"],g["away_abbr"])]
     refs=[]
