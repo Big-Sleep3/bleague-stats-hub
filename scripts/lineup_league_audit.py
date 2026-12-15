@@ -56,6 +56,14 @@ def run(games,out):
             if diag.get("pace_repaired_reference"):pace_repaired.append(diag["pace_repaired_reference"])
             s["pace_repaired_reference"]=bool(diag.get("pace_repaired_reference"))
             if diag.get("pace_reference_error"):s["pace_reference_error"]=diag["pace_reference_error"]
+            for k in ("pace_near_error","pace_low_error","pace_repaired_error"):
+                if diag.get(k):s[k]=diag[k]
+            if any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")) and not any(s[k] for k in ("pace_reference","pace_ft_reference","pace_tov_reference","pace_near_reference","pace_low_reference","pace_repaired_reference")) and (near or low):
+                try:
+                    pp=partial_pace(g,raw,(near+low)[0])
+                    if pp["accepted"]:pace_partial.append(pp)
+                    s["pace_partial_reference"]=bool(pp["accepted"])
+                except (ValueError,KeyError,TypeError) as err:s["pace_partial_error"]=str(err)
             if not any(s[k] for k in ("stable_export","near_clock_export","unbalanced_export","repaired_export")):
                 try:
                     if near or low:
