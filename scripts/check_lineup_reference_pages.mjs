@@ -3,6 +3,34 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const base=process.argv[2];
 if(!base)throw Error('Provide site root URL');
+function validateRating(r,label){
+ const fields=['off_poss','def_poss','pts','opp_pts'];
+ for(const k of fields)assert.ok(Number.isInteger(r[k])&&r[k]>=0,label+' '+k);
+ const o=r.off_poss?100*r.pts/r.off_poss:null,d=r.def_poss?100*r.opp_pts/r.def_poss:null;
+ assert.equal(r.off_rtg,o,label+' ORtg');assert.equal(r.def_rtg,d,label+' DRtg');
+ assert.equal(r.net_rtg,o===null||d===null?null:o-d,label+' NetRtg');
+}
+function validateSamples(data,club){
+ const keys=['off_poss','def_poss','pts','opp_pts'];
+ for(const entry of data.entries){
+  const s=entry.data,label=club+' '+s.scope;
+  for(const r of [...s.lineups,...s.groups])validateRating(r,label);
+  for(const size of [2,3,4]){
+   const rows=s.groups.filter(r=>r.size===size),factor=size===3?10:size===2?10:5;
+   for(const k of keys)assert.equal(rows.reduce((n,r)=>n+r[k],0),factor*s.lineups.reduce((n,r)=>n+r[k],0),label+' group conservation '+size+' '+k);
+  }
+  for(const r of s.onoff){
+   validateRating(r.on,label+' ON');validateRating(r.off,label+' OFF');
+   assert.equal(r.net_rtg_diff,r.on.net_rtg===null||r.off.net_rtg===null?null:r.on.net_rtg-r.off.net_rtg,label+' ON/OFF difference');
+   for(const k of keys)assert.equal(r.on[k],s.lineups.filter(l=>l.players.includes(r.player)).reduce((n,l)=>n+l[k],0),label+' ON counts '+k);
+  }
+  const coverage=s.clubs?.[club];
+  if(coverage?.included!==undefined){
+   assert.equal(s.lineups.reduce((n,r)=>n+r.off_poss+r.def_poss,0),coverage.included,label+' included possessions');
+   assert.equal(coverage.coverage,coverage.total?coverage.included/coverage.total:null,label+' coverage');
+  }
+ }
+}
 const browser=await chromium.launch({headless:true});
 let checked=0,tiers=0;
 try{
@@ -24,6 +52,7 @@ try{
   await p.locator('#tier').waitFor();
   const d=await p.locator('#hub-data').evaluate(e=>JSON.parse(e.textContent));
   assert.equal(d.club,club);assert.equal(d.covered,v.games);
+  validateSamples(d,club);
   const n=await p.locator('#tier option').count();assert.equal(n,d.entries.length);
   tiers+=n;await p.locator('#min').fill('0');
   for(let i=0;i<n;i++){
