@@ -1,9 +1,9 @@
 {
   "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
-  "total_players": 343,
-  "height_verified": 343,
-  "hand_verified": 340,
+  "total_players": 342,
+  "height_verified": 342,
+  "hand_verified": 339,
   "profiles": {
     "10258": {
       "height_cm": 201,
@@ -490,13 +490,6 @@
       "height_cm": 193,
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=33085"
-    },
-    "33095": {
-      "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=33095",
-      "hand": "R",
-      "hand_type": "shooting",
-      "hand_source": "https://www.basketball-reference.com/players/t/travire01.html"
     },
     "33097": {
       "height_cm": 201,
@@ -1844,5 +1837,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
     }
   },
-  "updated_at": "2026-12-13T05:10:36.418666+00:00"
+  "updated_at": "2026-12-15T10:45:35.565143+00:00"
 }
