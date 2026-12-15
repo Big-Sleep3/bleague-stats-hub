@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/rotation-heatmap-public-check.yml']
+    paths:
+      - '.github/workflows/rotation-heatmap-public-check.yml'
+      - 'rotation-heatmap.html'
+      - 'scripts/check_rotation_heatmap.mjs'
 permissions:
   contents: read
 jobs:
