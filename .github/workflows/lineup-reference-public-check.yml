@@ -21,6 +21,13 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Verify deployed snapshot before browser checks
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "https://big-sleep3.github.io/bleague-stats-hub/lineup-reference/manifest.json?verify=${{ github.run_id }}-$i" >/tmp/public-lineup-manifest.json && python -c 'import json; assert json.load(open("/tmp/public-lineup-manifest.json"))==json.load(open("lineup-reference/manifest.json"))'; then break; fi
+            sleep 5
+          done
+          python -c 'import json; assert json.load(open("/tmp/public-lineup-manifest.json"))==json.load(open("lineup-reference/manifest.json"))'
       - run: node scripts/check_lineup_player_conditions.mjs https://big-sleep3.github.io/bleague-stats-hub/
       - run: node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
         env:
