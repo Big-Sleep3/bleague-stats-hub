@@ -71,6 +71,26 @@ class PaceCoverageTests(unittest.TestCase):
         from lineup_reference_publish import assert_no_pace_regression
         assert_no_pace_regression({},{"pace":[{"games":["123"]}]},"信州")
 
+class PacePeriodCoverageTests(unittest.TestCase):
+    def setUp(self):
+        self.partial=lambda a,e: {"pace_partial":[{"games":["1"]}],"pace_partial_periods":{"1":{"accepted":[{"period":p} for p in a],"excluded":[{"period":p} for p in e]}}}
+        self.full={"pace_near":[{"games":["1"]}]}
+
+    def test_reject_loss_of_period(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        with self.assertRaises(ValueError):
+            assert_no_pace_regression(self.partial([1,2,3],[4]),self.partial([1,2],[3,4]),"信州")
+
+    def test_reject_full_to_partial(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        with self.assertRaises(ValueError):
+            assert_no_pace_regression(self.full,self.partial([1,2,3],[4]),"信州")
+
+    def test_accept_period_improvement(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        assert_no_pace_regression(self.partial([1,2],[3,4]),self.partial([1,2,3],[4]),"信州")
+        assert_no_pace_regression(self.partial([1,2],[3,4]),self.full,"信州")
+
 class HeatmapCoverageTests(unittest.TestCase):
     def test_full_regression_rejected(self):
         from lineup_heatmap_export import assert_rotation_coverage
