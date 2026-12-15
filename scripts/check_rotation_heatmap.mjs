@@ -40,7 +40,7 @@ try{
   await verifyCells(data.games);
   await p.selectOption('#sort','name');
   const alphabetical=await p.locator('#heat tr[data-player-id] th.name').allTextContents();
-  assert.deepEqual(alphabetical,[...alphabetical].sort((a,b)=>a.localeCompare(b)));
+  assert.deepEqual(alphabetical,await p.evaluate(values=>[...values].sort((a,b)=>a.localeCompare(b,document.documentElement.lang)),alphabetical));
   await verifyCells(data.games);
   await p.selectOption('#sort','min');
   const prefixes=partial.games.filter(g=>Object.values(g.clubs).includes(club));
