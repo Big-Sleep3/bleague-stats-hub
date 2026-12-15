@@ -116,9 +116,12 @@ try{
   await p.locator('#club option[value="'+club+'"]').waitFor({state:'attached'});
   await p.locator('#club').selectOption(club);
   await p.locator('#hiroshima-inline').waitFor({state:'visible'});
+  const iframe=p.locator('#hiroshima-inline-frame');
+  await p.waitForFunction(file=>document.querySelector('#hiroshima-inline-frame')?.getAttribute('src')?.startsWith('lineup-reference/'+file+'?run='),m.clubs[club].file);
+  // The production iframe is lazy-loaded and is below the fold on mobile.
+  await iframe.scrollIntoViewIfNeeded();
   const frame=p.frameLocator('#hiroshima-inline-frame');
-  await frame.locator('#hubTitle').waitFor();
-  await frame.locator('#hubTitle').filter({hasText:club}).waitFor();
+  await frame.locator('#hubTitle').filter({hasText:club}).waitFor({timeout:60000});
  }
  console.log(JSON.stringify({browser:'pass',club_pages:checked,tiers,source_run:m.source_run,site:base}));
 }finally{await browser.close()}
