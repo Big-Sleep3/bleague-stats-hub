@@ -1,0 +1,38 @@
+name: Validate incomplete game prefix PACE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-prefix-pace.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from tts_probe import fetch_v2
+          from lineup_prefix_reference import leading_period_reference
+          from lineup_partial_pace import prefix_pace
+          games=json.loads(Path('data/defense-games.json').read_text())['games'].values()
+          g=next(g for g in games if str(g['game_id'])=='506412')
+          raw=fetch_v2(g['game_id'])
+          p=leading_period_reference(g,raw)
+          d=prefix_pace(g,raw,p)
+          assert d['accepted'] and all(q['period'] in (1,2) for q in d['accepted'])
+          assert {3,4}<={q['period'] for q in d['excluded']}
+          Path('prefix-pace-reference.json').write_text(json.dumps(d,ensure_ascii=False))
+          print(json.dumps({k:v for k,v in d.items() if k!='lineups'},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prefix-pace-evidence
+          path: prefix-pace-reference.json
