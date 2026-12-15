@@ -27,7 +27,8 @@ function validateSamples(data,club){
   const coverage=s.clubs?.[club];
   if(coverage?.included!==undefined){
    assert.equal(s.lineups.reduce((n,r)=>n+r.off_poss+r.def_poss,0),coverage.included,label+' included possessions');
-   assert.equal(coverage.coverage,coverage.total?coverage.included/coverage.total:null,label+' coverage');
+   assert.ok(Number.isInteger(coverage.total)&&coverage.total>=coverage.included,label+' coverage denominator');
+   if(Object.hasOwn(coverage,'coverage'))assert.equal(coverage.coverage,coverage.total?coverage.included/coverage.total:null,label+' coverage');
   }
  }
 }
