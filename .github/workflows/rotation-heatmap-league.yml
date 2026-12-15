@@ -1,0 +1,33 @@
+name: League rotation heatmap audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rotation-heatmap-league.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rotation-heatmap-league
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/lineup_heatmap_export.py
+      - run: |
+          python - <<'PY'
+          import json
+          m=json.load(open('rotation-heatmap-data/manifest.json'))
+          assert len(m['clubs'])==26 and all(c['available']>0 for c in m['clubs'].values())
+          assert m['clubs']['広島']['available']==22
+          print(json.dumps(dict(clubs=26,games=sum(c['available'] for c in m['clubs'].values())//2,attempted=sum(c['attempted'] for c in m['clubs'].values())//2),ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotation-heatmap-league
+          path: rotation-heatmap-data/
