@@ -56,7 +56,7 @@ jobs:
         run: |
           python -m http.server 8765 >/tmp/minute-scoring-server.log 2>&1 &
           for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/minute-scoring.json >/dev/null; then break; fi; sleep 1; done
-          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
+          HEATMAP_ALL_CLUBS=1 HEATMAP_REQUIRE_FULL_SCORING=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
       - name: Commit verified scoring snapshot only
         run: |
           git config user.name 'github-actions[bot]'
