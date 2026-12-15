@@ -9,7 +9,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,3 +32,7 @@ jobs:
       - run: node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
         env:
           VERIFY_CURRENT_SNAPSHOT: '1'
+      - name: Verify all club heatmaps including incomplete-game prefixes
+        env:
+          HEATMAP_ALL_CLUBS: '1'
+        run: node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
