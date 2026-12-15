@@ -1,0 +1,24 @@
+name: Verify deployed rotation heatmap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rotation-heatmap-public-check.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify current public data and interface
+        run: |
+          curl -fsS 'https://big-sleep3.github.io/bleague-stats-hub/rotation-heatmap-data/manifest.json?verify=${{ github.run_id }}' >/tmp/public-heatmap-manifest.json
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import assert from "node:assert/strict";assert.deepEqual(JSON.parse(readFileSync("/tmp/public-heatmap-manifest.json")),JSON.parse(readFileSync("rotation-heatmap-data/manifest.json")))'
+          node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
