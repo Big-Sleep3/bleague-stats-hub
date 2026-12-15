@@ -7,7 +7,22 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
  const response=await p.request.get(base+'rotation-heatmap-data/manifest.json');assert.ok(response.ok());
  const manifest=await response.json();assert.equal(Object.keys(manifest.clubs).length,26);
- const waitCoverage=async(a,b)=>p.waitForFunction(([a,b])=>document.querySelector('#status').textContent.includes(a+' / '+b),[a,b]);
+ const waitCoverage=async(a,b)=>p.waitForFunction(([a,b])=>{const d=document.querySelector('#status').dataset;return d.included===String(a)&&d.attempted===String(b)},[a,b]);
+ async function verifyCells(games){
+  if(!games.length)return;
+  const lengths=Array.from({length:Math.max(...games.map(g=>g.lengths.length))},(_,i)=>i<4?600:300),denoms=lengths.map((_,q)=>games.filter(g=>g.lengths.length>q).length),expected={};
+  for(const g of games)for(const [id,bins] of Object.entries(g.bins)){
+   const v=expected[id]??=lengths.map(n=>Array(n/60).fill(0));
+   bins.forEach((q,i)=>q.forEach((sec,j)=>v[i][j]+=sec));
+  }
+  const actual=await p.locator('#heat tr[data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.dataset.playerId,[...row.querySelectorAll('[data-seconds]')].map(c=>Number(c.dataset.seconds))])));
+  assert.deepEqual(Object.keys(actual).sort(),Object.keys(expected).sort());
+  for(const [id,v] of Object.entries(expected)){
+   const flat=v.flatMap((q,i)=>q.map(sec=>sec/denoms[i]));
+   assert.equal(actual[id].length,flat.length);
+   flat.forEach((sec,i)=>assert.ok(Math.abs(actual[id][i]-sec)<1e-8,id+' minute '+i));
+  }
+ }
  const clubs=process.env.HEATMAP_ALL_CLUBS==='1'?Object.keys(manifest.clubs):['広島'];
  let checked=0;
  for(const club of clubs){
@@ -19,11 +34,17 @@ try{
   await waitCoverage(meta.available,meta.attempted);
   assert.ok(await p.locator('#heat tr').count()>2);
   assert.equal(await p.locator('#game option').count(),meta.available);
+  await verifyCells(data.games);
   const minuteSums=await p.locator('#heat tr').evaluateAll(rows=>{const out=[];for(const row of rows.slice(2)){Array.from(row.cells).slice(3).forEach((c,i)=>{out[i]=(out[i]||0)+Number(c.textContent||0)})}return out});
   assert.ok(minuteSums.length>=40&&minuteSums.every(v=>Math.abs(v-500)<=8),club+' all-minute occupancy');
-  for(const n of ['5','10']){const ids=new Set(data.official.slice(0,Number(n)).map(g=>g.id));await p.selectOption('#window',n);await waitCoverage(data.games.filter(g=>ids.has(g.id)).length,ids.size)}
+  for(const n of ['5','10']){const ids=new Set(data.official.slice(0,Number(n)).map(g=>g.id));await p.selectOption('#window',n);const selected=data.games.filter(g=>ids.has(g.id));await waitCoverage(selected.length,ids.size);await verifyCells(selected)}
   await p.selectOption('#window','game');await waitCoverage(1,1);
-  assert.ok(await p.locator('#timeline .stint').count()>=5);
+  const awaitedGame=await p.locator('#game').inputValue();
+  const current=data.games.find(g=>g.id===awaitedGame);
+  await verifyCells([current]);
+  const spans=await p.locator('#timeline [data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.dataset.playerId,[...r.querySelectorAll('.stint')].map(e=>[Number(e.dataset.period),Number(e.dataset.start),Number(e.dataset.end)])])));
+  assert.deepEqual(spans,current.intervals);
+  assert.equal(await p.locator('#timeline .timeline-axis span').count(),current.lengths.length);
   await p.selectOption('#unit','sec');assert.ok(await p.locator('#heat td.cell').count()>0);
   await p.click('#lang');assert.match(await p.locator('#status').textContent(),/Included games/);
   const d=await Promise.all([p.waitForEvent('download'),p.click('#csv')]);assert.match(d[0].suggestedFilename(),/rotation-heatmap/);
