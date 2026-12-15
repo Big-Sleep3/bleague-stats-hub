@@ -64,6 +64,12 @@ jobs:
           path: /tmp/lineup-repaired-pace
           run-id: '49370513599'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: hiroshima-partial-pace-evidence
+          path: /tmp/lineup-partial-pace
+          run-id: '49427514315'
+          github-token: ${{ github.token }}
       - name: Rebuild audited PACE scopes with independent RTG and PACE identifiers
         run: |
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
@@ -114,6 +120,18 @@ jobs:
           assert len({g for r in agg["rows"] if r["club"]=="広島" for g in r["games"]})==2
           Path('lineup-league-audit/repaired-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
           PY
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from lineup_pace_near_clock import PARTIAL_SCOPE
+          agg=json.loads(Path('/tmp/lineup-partial-pace/hiroshima-partial-pace-reference.json').read_text())
+          assert agg["scope"]==PARTIAL_SCOPE and agg["publishable"] is False and len(agg["games"])==3
+          assert sum(len(v["accepted"]) for v in agg["periods"].values())==8
+          base=json.loads(Path('lineup-league-audit/partial-reference.json').read_text())["games"]
+          eligible={str(g["game_id"]):{q["period"] for q in g["accepted"]} for g in base}
+          assert all({q["period"] for q in v["accepted"]}<=eligible[gid] for gid,v in agg["periods"].items())
+          Path('lineup-league-audit/partial-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          PY
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49355030689
       - run: npm install --no-save playwright
@@ -129,7 +147,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- lineup-reference/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish 192 separately validated league PACE reference games'
+          git commit -m 'Publish 192 complete and three partial PACE games'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             python -c 'import os,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from lineup_reference_refresh_gate import official_games; assert official_games(Path("."))[1] == os.environ["EXPECTED_DIGEST"]'
