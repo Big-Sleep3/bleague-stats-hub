@@ -71,5 +71,20 @@ class PaceCoverageTests(unittest.TestCase):
         from lineup_reference_publish import assert_no_pace_regression
         assert_no_pace_regression({},{"pace":[{"games":["123"]}]},"信州")
 
+class HeatmapCoverageTests(unittest.TestCase):
+    def test_full_regression_rejected(self):
+        from lineup_heatmap_export import assert_rotation_coverage
+        with self.assertRaises(ValueError):
+            assert_rotation_coverage({"1"},{"2"},{"3"},{"1","2"})
+
+    def test_partial_regression_rejected(self):
+        from lineup_heatmap_export import assert_rotation_coverage
+        with self.assertRaises(ValueError):
+            assert_rotation_coverage({"1"},{"2"},{"1","3"},set())
+
+    def test_partial_to_full_allowed(self):
+        from lineup_heatmap_export import assert_rotation_coverage
+        assert_rotation_coverage({"1"},{"2"},{"1","2","3"},set())
+
 if __name__=="__main__":
     unittest.main()
