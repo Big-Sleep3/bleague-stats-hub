@@ -62,7 +62,7 @@ jobs:
           curl -fsS http://127.0.0.1:8765/lineup-reference/manifest.json >/dev/null
           node scripts/check_lineup_reference_pages.mjs http://127.0.0.1:8765/
           node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
-          if [ "${{ steps.gate.outputs.refresh }}" = true ]; then HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/; fi
+          if [ "${{ steps.gate.outputs.refresh }}" = true ]; then HEATMAP_ALL_CLUBS=1 HEATMAP_REQUIRE_FULL_SCORING=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/; fi
       - name: Commit only validated beta snapshots
         if: steps.gate.outputs.refresh == 'true'
         env:
@@ -84,4 +84,4 @@ jobs:
         if: steps.gate.outputs.refresh == 'false'
         run: |
           node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
-          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
+          HEATMAP_ALL_CLUBS=1 HEATMAP_REQUIRE_FULL_SCORING=1 node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
