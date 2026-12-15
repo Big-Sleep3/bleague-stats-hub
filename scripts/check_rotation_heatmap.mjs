@@ -38,6 +38,11 @@ try{
   assert.ok(await p.locator('#heat tr').count()>2);
   assert.equal(await p.locator('#game option').count(),meta.available);
   await verifyCells(data.games);
+  await p.selectOption('#sort','name');
+  const alphabetical=await p.locator('#heat tr[data-player-id] th.name').allTextContents();
+  assert.deepEqual(alphabetical,[...alphabetical].sort((a,b)=>a.localeCompare(b)));
+  await verifyCells(data.games);
+  await p.selectOption('#sort','min');
   const prefixes=partial.games.filter(g=>Object.values(g.clubs).includes(club));
   if(prefixes.length){
    assert.ok(await p.locator('#partialSection').isVisible());
