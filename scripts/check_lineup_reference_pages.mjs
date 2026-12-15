@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 const base=process.argv[2];
 if(!base)throw Error('Provide site root URL');
 const browser=await chromium.launch({headless:true});
@@ -7,13 +8,17 @@ let checked=0,tiers=0;
 try{
  const p=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
- const response=await p.request.get(new URL('lineup-reference/manifest.json',base).href,{timeout:30000});
+ const expected=process.env.VERIFY_CURRENT_SNAPSHOT==='1'?JSON.parse(readFileSync('lineup-reference/manifest.json','utf8')):null;
+ const manifestUrl=new URL('lineup-reference/manifest.json',base);
+ if(expected)manifestUrl.searchParams.set('snapshot',expected.generated_at);
+ const response=await p.request.get(manifestUrl.href,{timeout:30000});
  assert.equal(response.status(),200);
  const m=await response.json();
  assert.equal(m.reference_only,true);assert.equal(Object.keys(m.clubs).length,26);
+ if(expected){assert.equal(m.generated_at,expected.generated_at,'Public snapshot generation mismatch');assert.deepEqual(m.clubs,expected.clubs,'Public coverage differs from main');}
  for(const [club,v] of Object.entries(m.clubs)){
   const root=new URL('lineup-reference/'+v.file,base);
-  root.searchParams.set('run',m.source_run);
+  root.searchParams.set('run',m.generated_at||m.source_run);
   const r=await p.goto(root.href,{timeout:30000});
   assert.equal(r.status(),200);
   await p.locator('#tier').waitFor();
