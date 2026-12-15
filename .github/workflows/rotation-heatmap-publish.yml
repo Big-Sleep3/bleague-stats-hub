@@ -46,6 +46,8 @@ jobs:
       - name: Validate heatmap UI with actual data
         run: |
           python -m http.server 8765 >/tmp/heatmap-server.log 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/manifest.json >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/rotation-heatmap-data/manifest.json >/dev/null
           node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/
       - name: Publish validated heatmap data
         run: |
