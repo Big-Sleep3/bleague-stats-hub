@@ -7,6 +7,7 @@ from io import StringIO
 from pathlib import Path
 from tts_probe import ROOT,fetch_v2
 from lineup_validate import audit as rotation_audit
+from lineup_minute_scoring import scoring_bins
 from possession_probe import audit as possession_audit
 from lineup_clean_periods import clean_period_reference
 from lineup_partial_pace import partial_pace,prefix_pace,aggregate_partial_pace
@@ -19,12 +20,15 @@ from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace
 def run(games,out):
     out.mkdir(parents=True,exist_ok=True)
     records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
+    scoring=[]
     for g in games:
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
         fresh=[]; near=[]; low=[]
         try:
             raw=fetch_v2(gid)
+            try:scoring.append(scoring_bins(g,raw));s['minute_scoring']=True
+            except ValueError as e:s['minute_scoring_error']=str(e)
             try:
                 with redirect_stdout(StringIO()):
                     rotation_audit(g,fresh,raw=raw,clock_diagnostics=near,unbalanced_clock_diagnostics=low)
@@ -141,6 +145,7 @@ def run(games,out):
                  partial_games=len(partial),partial_periods=sum(len(g["accepted"]) for g in partial),
                  partial_included=sum(g["included"] for g in partial),
                  covered_games=len(seen|partial_ids),club_coverage=club_coverage)
+    (out/"minute-scoring.json").write_text(json.dumps(scoring,ensure_ascii=False))
     (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
     print(json.dumps(summary,ensure_ascii=False),flush=True)
 
