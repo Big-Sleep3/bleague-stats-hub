@@ -83,7 +83,7 @@ def audit(game, verified=None, *, raw=None, clock_diagnostics=None, unbalanced_c
             observed={s:{pid:sum(sum(q) for q in b) for pid,b in players.items()} for s,players in bins.items()}
             candidate=reconstruct(starters,events,lengths,observed,{s:game[s]["box"]["PTS"] for s in seconds})
             clock_diagnostics.append(dict(game_id=game["game_id"],date=game.get("date"),
-                clubs={s:game.get(s+"_abbr") for s in seconds},lineups=candidate,lengths=lengths,
+                clubs={s:game.get(s+"_abbr") for s in seconds},lineups=candidate,lengths=lengths,bins=bins,intervals=rot["intervals"],
                 exact_box_match=rot["exact_box_match"],exact_period_match=not any(period_delta.values()),
                 period_seconds_delta=period_delta,seconds_delta=rot["seconds_delta"],
                 clock_basis="unmodified_official_pbp_integer_clock",publishable=False))
@@ -95,7 +95,7 @@ def audit(game, verified=None, *, raw=None, clock_diagnostics=None, unbalanced_c
             observed={s:{pid:sum(sum(q) for q in b) for pid,b in players.items()} for s,players in bins.items()}
             candidate=reconstruct(starters,events,lengths,observed,{s:game[s]["box"]["PTS"] for s in seconds})
             unbalanced_clock_diagnostics.append(dict(game_id=game["game_id"],date=game.get("date"),
-                clubs={s:game.get(s+"_abbr") for s in seconds},lineups=candidate,lengths=lengths,
+                clubs={s:game.get(s+"_abbr") for s in seconds},lineups=candidate,lengths=lengths,bins=bins,intervals=rot["intervals"],
                 exact_box_match=False,exact_period_match=False,
                 period_seconds_delta=period_delta,seconds_delta=rot["seconds_delta"],
                 box_clock_diagnostics=diagnostics,
