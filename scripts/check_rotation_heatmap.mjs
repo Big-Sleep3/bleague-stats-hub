@@ -13,6 +13,20 @@ try{
  const scoresResponse=await p.request.get(base+'rotation-heatmap-data/minute-scoring.json');
  const scores=scoresResponse.ok()?await scoresResponse.json():null;
  if(scores)assert.equal(scores.official_game_digest,manifest.official_game_digest);
+ if(process.env.HEATMAP_REQUIRE_FULL_SCORING==='1'){
+  assert.ok(scores,'Required scoring snapshot missing');
+  assert.equal(Object.keys(scores.games).length,Object.values(manifest.clubs).reduce((n,v)=>n+v.attempted,0)/2,'Official game scoring coverage');
+  const counts={};
+  for(const [id,g] of Object.entries(scores.games)){
+   assert.equal(String(g.game_id),id);assert.notEqual(g.clubs.home,g.clubs.away);
+   for(const side of ['home','away']){
+    const club=g.clubs[side];assert.ok(manifest.clubs[club]);counts[club]=(counts[club]||0)+1;
+    assert.equal(g.points[side].length,g.lengths.length);
+    g.points[side].forEach((q,i)=>{assert.equal(q.length,g.lengths[i]/60);assert.ok(q.every(v=>Number.isInteger(v)&&v>=0));});
+   }
+  }
+  for(const [club,meta] of Object.entries(manifest.clubs))assert.equal(counts[club],meta.attempted,club+' scoring coverage');
+ }
  const waitCoverage=async(a,b)=>p.waitForFunction(([a,b])=>{const d=document.querySelector('#status').dataset;return d.included===String(a)&&d.attempted===String(b)},[a,b]);
  async function verifyCells(games){
   if(!games.length)return;
@@ -47,6 +61,10 @@ try{
   await waitCoverage(meta.available,meta.attempted);
   assert.ok(await p.locator('#heat tr').count()>2);
   assert.equal(await p.locator('#game option').count(),meta.available);
+  if(process.env.HEATMAP_REQUIRE_FULL_SCORING==='1'){
+   for(const g of data.official){const s=scores.games[g.id];assert.ok(s,club+' missing score '+g.id);assert.ok(Object.values(s.clubs).includes(club));}
+   for(const g of data.games)assert.deepEqual(scores.games[g.id].lengths,g.lengths,club+' scoring clock mismatch '+g.id);
+  }
   await verifyCells(data.games);
   await p.selectOption('#sort','name');
   const alphabetical=await p.locator('#heat tr[data-player-id] th.name').allTextContents();
