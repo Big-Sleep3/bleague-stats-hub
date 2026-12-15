@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/lineup-reference-public-check.yml']
+    paths:
+      - '.github/workflows/lineup-reference-public-check.yml'
+      - 'scripts/check_lineup_reference_pages.mjs'
+      - 'scripts/check_lineup_player_conditions.mjs'
 permissions:
   contents: read
 jobs:
