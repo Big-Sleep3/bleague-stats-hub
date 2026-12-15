@@ -19,6 +19,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify current public data and interface
         run: |
-          curl -fsS 'https://big-sleep3.github.io/bleague-stats-hub/rotation-heatmap-data/manifest.json?verify=${{ github.run_id }}' >/tmp/public-heatmap-manifest.json
+          for i in $(seq 1 12); do
+            if curl -fsS "https://big-sleep3.github.io/bleague-stats-hub/rotation-heatmap-data/manifest.json?verify=${{ github.run_id }}-$i" >/tmp/public-heatmap-manifest.json && node --input-type=module -e 'import {readFileSync} from "node:fs";import assert from "node:assert/strict";assert.deepEqual(JSON.parse(readFileSync("/tmp/public-heatmap-manifest.json")),JSON.parse(readFileSync("rotation-heatmap-data/manifest.json")))'; then break; fi
+            sleep 5
+          done
           node --input-type=module -e 'import {readFileSync} from "node:fs";import assert from "node:assert/strict";assert.deepEqual(JSON.parse(readFileSync("/tmp/public-heatmap-manifest.json")),JSON.parse(readFileSync("rotation-heatmap-data/manifest.json")))'
-          node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
+          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
