@@ -10,6 +10,9 @@ try{
  const partialResponse=await p.request.get(base+'rotation-heatmap-data/partial.json');
  const partial=partialResponse.ok()?await partialResponse.json():{games:[]};
  if(partialResponse.ok())assert.equal(partial.official_game_digest,manifest.official_game_digest);
+ const scoresResponse=await p.request.get(base+'rotation-heatmap-data/minute-scoring.json');
+ const scores=scoresResponse.ok()?await scoresResponse.json():null;
+ if(scores)assert.equal(scores.official_game_digest,manifest.official_game_digest);
  const waitCoverage=async(a,b)=>p.waitForFunction(([a,b])=>{const d=document.querySelector('#status').dataset;return d.included===String(a)&&d.attempted===String(b)},[a,b]);
  async function verifyCells(games){
   if(!games.length)return;
@@ -18,6 +21,13 @@ try{
    const v=expected[id]??=lengths.map(n=>Array(n/60).fill(0));
    bins.forEach((q,i)=>q.forEach((sec,j)=>v[i][j]+=sec));
   }
+  const club=await p.locator('#club').inputValue();
+  const expectedPM=lengths.flatMap((n,q)=>Array.from({length:n/60},(_,m)=>{
+   const eligible=games.filter(g=>g.lengths.length>q&&scores?.games[g.id]&&JSON.stringify(scores.games[g.id].lengths)===JSON.stringify(g.lengths));
+   return eligible.length?eligible.reduce((v,g)=>{const s=scores.games[g.id],side=s.clubs.home===club?'home':'away',other=side==='home'?'away':'home';return v+s.points[side][q][m]-s.points[other][q][m]},0)/eligible.length:null;
+  }));
+  const actualPM=await p.locator('#minutePlusMinus [data-pm]').evaluateAll(c=>c.map(e=>e.dataset.pm===''?null:Number(e.dataset.pm)));
+  assert.deepEqual(actualPM,expectedPM);
   const actual=await p.locator('#heat tr[data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.dataset.playerId,[...row.querySelectorAll('[data-seconds]')].map(c=>Number(c.dataset.seconds))])));
   assert.deepEqual(Object.keys(actual).sort(),Object.keys(expected).sort());
   for(const [id,v] of Object.entries(expected)){
@@ -54,7 +64,7 @@ try{
     assert.deepEqual(cells,Object.fromEntries(Object.entries(g.bins[side]).map(([id,v])=>[id,v.flat()])));
    }
   }else assert.equal(await p.locator('#partialSection').isVisible(),false);
-  const minuteSums=await p.locator('#heat tr').evaluateAll(rows=>{const out=[];for(const row of rows.slice(2)){Array.from(row.cells).slice(3).forEach((c,i)=>{out[i]=(out[i]||0)+Number(c.textContent||0)})}return out});
+  const minuteSums=await p.locator('#heat tr').evaluateAll(rows=>{const out=[];for(const row of rows.slice(2).filter(row=>row.id!=='minutePlusMinus')){Array.from(row.cells).slice(3).forEach((c,i)=>{out[i]=(out[i]||0)+Number(c.textContent||0)})}return out});
   assert.ok(minuteSums.length>=40&&minuteSums.every(v=>Math.abs(v-500)<=8),club+' all-minute occupancy');
   for(const n of ['5','10']){const ids=new Set(data.official.slice(0,Number(n)).map(g=>g.id));await p.selectOption('#window',n);const selected=data.games.filter(g=>ids.has(g.id));await waitCoverage(selected.length,ids.size);await verifyCells(selected)}
   await p.selectOption('#window','game');await waitCoverage(1,1);
