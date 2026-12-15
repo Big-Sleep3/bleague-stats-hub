@@ -1,0 +1,53 @@
+name: Hiroshima clean-period PACE pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-partial-pace-hiroshima.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from contextlib import redirect_stdout
+          from io import StringIO
+          from tts_probe import fetch_v2
+          from lineup_validate import audit
+          from lineup_partial_pace import partial_pace,aggregate_partial_pace
+          ids={'506512','506530','506384'}
+          games=[g for g in json.loads(Path('data/defense-games.json').read_text())['games'].values() if str(g['game_id']) in ids]
+          assert len(games)==3 and all('広島' in (g['home_abbr'],g['away_abbr']) for g in games)
+          out=[];status=[]
+          for g in games:
+              try:
+                  raw=fetch_v2(g['game_id']);near=[];low=[]
+                  with redirect_stdout(StringIO()):
+                      try:audit(g,[],raw=raw,clock_diagnostics=near,unbalanced_clock_diagnostics=low)
+                      except ValueError:pass
+                      if not near and not low:raise ValueError('No independent game clock reference')
+                      d=partial_pace(g,raw,(near+low)[0])
+                  out.append(d)
+                  s={k:d[k] for k in ('game_id','accepted','excluded')}
+              except Exception as e:s=dict(game_id=str(g['game_id']),error=str(e))
+              status.append(s);print(json.dumps(s,ensure_ascii=False))
+          agg=aggregate_partial_pace(out)
+          Path('hiroshima-partial-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          Path('hiroshima-partial-pace-status.json').write_text(json.dumps(status,ensure_ascii=False))
+          print(json.dumps(dict(attempted=len(games),accepted_games=len(agg['games']),accepted_periods=sum(len(g['accepted']) for g in out),rows=len(agg['rows']),publishable=False)))
+          assert agg['games']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hiroshima-partial-pace-evidence
+          path: hiroshima-partial-pace-*.json
