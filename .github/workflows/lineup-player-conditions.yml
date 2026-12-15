@@ -34,6 +34,12 @@ jobs:
           path: lineup-league-audit
           run-id: '49427923808'
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: prefix-pace-evidence
+          path: /tmp/prefix-pace
+          run-id: '49431320730'
+          github-token: ${{ github.token }}
       - name: Verify current full audit and rebuild reference snapshots
         run: |
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
@@ -54,6 +60,34 @@ jobs:
           assert len(p['games'])==70 and p['publishable'] is False
           assert sum(len(v['accepted']) for k,v in p['periods'].items() if k in {'506512','506530','506384'})==8
           PY
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from lineup_partial_pace import aggregate_partial_pace
+          from lineup_pace_reference import rate
+          root=Path('lineup-league-audit')
+          path=root/'partial-clock-pace-reference.json'
+          base=json.loads(path.read_text())
+          raw=json.loads(Path('/tmp/prefix-pace/prefix-pace-reference.json').read_text())
+          extra=aggregate_partial_pace([raw])
+          assert extra['scope']==base['scope'] and extra['publishable'] is False and base['publishable'] is False
+          assert extra['games']==['506412'] and not set(extra['games'])&set(base['games'])
+          assert [q['period'] for q in raw['accepted']]==[1,2]
+          eligible=json.loads((root/'partial-reference.json').read_text())['games']
+          prior=next(g for g in eligible if str(g['game_id'])=='506412')
+          assert {q['period'] for q in raw['accepted']}<={q['period'] for q in prior['accepted']}
+          buckets={}
+          for row in base['rows']+extra['rows']:
+              key=(row['club'],tuple(row['players']))
+              b=buckets.setdefault(key,dict(club=row['club'],players=row['players'],size=row['size'],games=set(),seconds=0,off_poss=0,def_poss=0,zero_clock_ft_endings=0))
+              assert not b['games']&set(row['games'])
+              b['games'].update(row['games'])
+              for k in ('seconds','off_poss','def_poss','zero_clock_ft_endings'):b[k]+=row[k]
+          rows=[dict(b,games=sorted(b['games']),pace_per40=rate(b['seconds'],b['off_poss'],b['def_poss'])) for _,b in sorted(buckets.items())]
+          base.update(games=sorted(base['games']+extra['games']),rows=rows,periods={**base['periods'],**extra['periods']})
+          assert len(base['games'])==71 and len(base['periods'])==71
+          path.write_text(json.dumps(base,ensure_ascii=False))
+          PY
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49427923808
       - run: npm install --no-save playwright
@@ -71,7 +105,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- lineup-reference/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish 192 complete and 70 partial PACE games from a unified league audit'
+          git commit -m 'Publish 192 complete and 71 partial PACE games'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             python -c 'import os,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from lineup_reference_refresh_gate import official_games; assert official_games(Path("."))[1] == os.environ["EXPECTED_DIGEST"]'
