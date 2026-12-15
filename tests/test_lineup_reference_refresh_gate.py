@@ -57,5 +57,19 @@ class RefreshGateTests(unittest.TestCase):
         a=self.game;b=dict(a,game_id="2")
         self.assertEqual(inventory({"games":{"1":a,"2":b}}),inventory({"games":{"2":b,"1":a}}))
 
+class PaceCoverageTests(unittest.TestCase):
+    def test_missing_previously_audited_game(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        with self.assertRaisesRegex(ValueError,"123"):
+            assert_no_pace_regression({"pace_near":[{"games":["123","456"]}]},{"pace_partial":[{"games":["456"]}]},"信州")
+
+    def test_migration_between_scopes_allowed(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        assert_no_pace_regression({"pace_partial":[{"games":["123"]}]},{"pace_near":[{"games":["123","456"]}]},"信州")
+
+    def test_legacy_snapshot_without_pace(self):
+        from lineup_reference_publish import assert_no_pace_regression
+        assert_no_pace_regression({},{"pace":[{"games":["123"]}]},"信州")
+
 if __name__=="__main__":
     unittest.main()
