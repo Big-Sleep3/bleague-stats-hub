@@ -4,7 +4,7 @@ This is a partial-game diagnostic when whole-game rotation cannot be verified.
 from collections import Counter
 from tts_probe import integer,clock_seconds
 from lineup_adapter import normalize
-from rotation_core import rotation
+from rotation_core import rotation,minute_bins
 from lineup_core import reconstruct
 from lineup_clean_periods import clean_period_reference, SIDES
 
@@ -63,6 +63,12 @@ def leading_period_reference(game,raw):
             prefix_game=dict(game,**{s:dict(game[s],box=dict(game[s]["box"],PTS=points[s])) for s in SIDES})
             d=clean_period_reference(prefix_game,limited,ref)
             if not d["accepted"]:raise ValueError("No complete accepted leading quarter")
+            bins={s:{pid:minute_bins(spans,lengths) for pid,spans in rot["intervals"][s].items()} for s in SIDES}
+            for s in SIDES:
+                for q,n in enumerate(lengths):
+                    if any(sum(v[q][m] for v in bins[s].values())!=300 for m in range(n//60)):
+                        raise ValueError("Prefix minute occupancy mismatch")
+            d["prefix_rotation"]=dict(game_id=gid,clubs=ref["clubs"],lengths=lengths,bins=bins,intervals=rot["intervals"],lineups=lineups,period_seconds_delta=discrepancies,scope="leading_period_clock_reference_only",publishable=False,clock_basis=ref["clock_basis"])
             d["prefix_clock_deltas"]=discrepancies
             d["prefix_last_period"]=end
             d["prefix_rejected_attempts"]=failed
