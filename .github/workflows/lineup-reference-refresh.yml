@@ -47,6 +47,8 @@ jobs:
       - name: Verify all club pages before publication
         run: |
           python -m http.server 8765 >/tmp/lineup-refresh-server.log 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/lineup-reference/manifest.json >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/lineup-reference/manifest.json >/dev/null
           node scripts/check_lineup_reference_pages.mjs http://127.0.0.1:8765/
           node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
           if [ "${{ steps.gate.outputs.refresh }}" = true ]; then HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/; fi
@@ -69,4 +71,6 @@ jobs:
           exit 1
       - name: Verify deployed reference site
         if: steps.gate.outputs.refresh == 'false'
-        run: node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
+        run: |
+          node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
+          HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs https://big-sleep3.github.io/bleague-stats-hub/
