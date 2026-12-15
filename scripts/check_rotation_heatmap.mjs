@@ -7,6 +7,9 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
  const response=await p.request.get(base+'rotation-heatmap-data/manifest.json');assert.ok(response.ok());
  const manifest=await response.json();assert.equal(Object.keys(manifest.clubs).length,26);
+ const partialResponse=await p.request.get(base+'rotation-heatmap-data/partial.json');
+ const partial=partialResponse.ok()?await partialResponse.json():{games:[]};
+ if(partialResponse.ok())assert.equal(partial.official_game_digest,manifest.official_game_digest);
  const waitCoverage=async(a,b)=>p.waitForFunction(([a,b])=>{const d=document.querySelector('#status').dataset;return d.included===String(a)&&d.attempted===String(b)},[a,b]);
  async function verifyCells(games){
   if(!games.length)return;
@@ -35,6 +38,17 @@ try{
   assert.ok(await p.locator('#heat tr').count()>2);
   assert.equal(await p.locator('#game option').count(),meta.available);
   await verifyCells(data.games);
+  const prefixes=partial.games.filter(g=>Object.values(g.clubs).includes(club));
+  if(prefixes.length){
+   assert.ok(await p.locator('#partialSection').isVisible());
+   const tables=await p.locator('#partialTables table').count();assert.equal(tables,prefixes.length);
+   for(let i=0;i<prefixes.length;i++){
+    const g=prefixes[i],side=Object.keys(g.clubs).find(s=>g.clubs[s]===club);
+    assert.ok(!data.games.some(v=>v.id===g.game_id));
+    const cells=await p.locator('#partialTables table').nth(i).locator('tr[data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.dataset.playerId,[...r.querySelectorAll('[data-seconds]')].map(c=>Number(c.dataset.seconds))])));
+    assert.deepEqual(cells,Object.fromEntries(Object.entries(g.bins[side]).map(([id,v])=>[id,v.flat()])));
+   }
+  }else assert.equal(await p.locator('#partialSection').isVisible(),false);
   const minuteSums=await p.locator('#heat tr').evaluateAll(rows=>{const out=[];for(const row of rows.slice(2)){Array.from(row.cells).slice(3).forEach((c,i)=>{out[i]=(out[i]||0)+Number(c.textContent||0)})}return out});
   assert.ok(minuteSums.length>=40&&minuteSums.every(v=>Math.abs(v-500)<=8),club+' all-minute occupancy');
   for(const n of ['5','10']){const ids=new Set(data.official.slice(0,Number(n)).map(g=>g.id));await p.selectOption('#window',n);const selected=data.games.filter(g=>ids.has(g.id));await waitCoverage(selected.length,ids.size);await verifyCells(selected)}
