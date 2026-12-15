@@ -73,6 +73,30 @@ def partial_pace(game,raw,clock_ref):
     lineups={s:[dict(b,players=list(k),pace_per40=rate(b["seconds"],b["off_poss"],b["def_poss"])) for k,b in sorted(pooled[s].items())] for s in SIDES}
     return dict(game_id=gid,clubs=clock_ref["clubs"],scope=PARTIAL_SCOPE,publishable=False,accepted=[dict(period=q["period"],box_time_delta=q["box_time_delta"],duration_seconds=q["pace"]["duration_seconds"],possessions=q["pace"]["possessions"]) for q in out],excluded=rejected,lineups=lineups)
 
+def prefix_pace(game,raw,prefix):
+    """Only independently verified leading quarters; never normalize missing later substitutions."""
+    ref=prefix["prefix_rotation"]
+    gid=str(game["game_id"])
+    if str(ref["game_id"])!=gid or ref.get("scope")!="leading_period_clock_reference_only" or ref.get("publishable") is not False:
+        raise ValueError("Invalid prefix clock provenance")
+    end=prefix["prefix_last_period"]
+    if end!=len(ref["lengths"]) or end<1:raise ValueError("Invalid prefix extent")
+    rows=raw["PlayByPlays"]
+    periods=[integer(r.get("Period")) for r in rows]
+    if None in periods or not periods or end>=max(periods):raise ValueError("Not an incomplete-game prefix")
+    limited=dict(raw,PlayByPlays=[r for r,p in zip(rows,periods) if p<=end])
+    scores={s:0 for s in SIDES}
+    for p in range(1,end+1):
+        q=[r for r in limited["PlayByPlays"] if integer(r.get("Period"))==p]
+        points,_=box_period_checks(q,raw,p)
+        for s in SIDES:scores[s]+=points[s]
+    clipped=dict(game,**{s:dict(game[s],box=dict(game[s]["box"],PTS=scores[s])) for s in SIDES})
+    out=partial_pace(clipped,limited,ref)
+    if not {q["period"] for q in out["accepted"]}<={q["period"] for q in prefix["accepted"]}:
+        raise ValueError("PACE escaped independently accepted periods")
+    out["excluded"].extend(dict(period=p,reason="outside_independently_reconciled_prefix") for p in range(end+1,max(periods)+1))
+    return out
+
 def aggregate_partial_pace(games):
     accepted=[g for g in games if g["accepted"]]
     out=aggregate_clock_pace(accepted,PARTIAL_SCOPE)
