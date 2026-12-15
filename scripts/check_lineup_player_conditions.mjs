@@ -84,6 +84,12 @@ try{
    assert.equal(await page.locator('#paceTable tbody tr').count(),repaired.length,club+' repaired clock pace conditions');
    await page.locator('#paceScope').selectOption('strict');
   }
+  if(d.pace_partial){
+   await page.locator('#paceScope').selectOption('partial');
+   const partial=d.pace_partial.filter(r=>r.size===5&&matches(r));
+   assert.equal(await page.locator('#paceTable tbody tr').count(),partial.length,club+' partial PACE conditions');
+   await page.locator('#paceScope').selectOption('strict');
+  }
   await page.locator('#excludePlayer').selectOption(on);
   assert.equal(await page.locator('#table tbody tr').count(),0);
   await page.locator('#clearConditions').click();
