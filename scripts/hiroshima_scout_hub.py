@@ -25,7 +25,7 @@ def partial_dataset(game, club=CLUB):
         clubs={club:dict(games=[gid],included=game["included"],total=game["total"])},
         lineups=lineups,groups=groups,onoff=onoff,onoff_scope="player_present_in_included_sample_games")
 
-def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status, *, club=CLUB, filename="hiroshima-scout-hub.html", strict=None, pace=None, pace_ft=None, pace_tov=None, pace_near=None, pace_low=None, pace_repaired=None):
+def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status, *, club=CLUB, filename="hiroshima-scout-hub.html", strict=None, pace=None, pace_ft=None, pace_tov=None, pace_near=None, pace_low=None, pace_repaired=None, pace_partial=None):
     entries=[]
     seen=set()
     tiers=list(zip(refs,("基本参考値","BOX時間不整合","PBP順序補正"),("Near-clock reference","Unbalanced BOX","Repaired chronology"),(REFERENCE_SCOPE,UNBALANCED_SCOPE,REPAIRED_SCOPE),strict=True))
@@ -89,7 +89,13 @@ def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status
         if pace_repaired.get("scope")!=REPAIRED_PACE_SCOPE or pace_repaired.get("publishable") is not False or set(pace_repaired["games"])&set().union(*[set((p or {}).get("games",[])) for p in (pace,pace_ft,pace_tov,pace_near,pace_low)]):
             raise ValueError("Invalid or overlapping repaired PACE")
     repaired_rows=[r for r in (pace_repaired or {}).get("rows",[]) if r["club"]==club]
-    payload=json.dumps(dict(club=club,entries=entries,rotations=rotations,pace=pace_rows,pace_ft=ft_rows,pace_tov=tov_rows,pace_near=near_rows,pace_low=low_rows,pace_repaired=repaired_rows,attempted=len(status),covered=len(seen),
+    if pace_partial is not None:
+        from lineup_pace_near_clock import PARTIAL_SCOPE
+        if pace_partial.get("scope")!=PARTIAL_SCOPE or pace_partial.get("publishable") is not False or set(pace_partial["games"])&set().union(*[set((p or {}).get("games",[])) for p in (pace,pace_ft,pace_tov,pace_near,pace_low,pace_repaired)]):
+            raise ValueError("Invalid or overlapping partial PACE")
+    partial_rows=[r for r in (pace_partial or {}).get("rows",[]) if r["club"]==club]
+    partial_periods={gid:v for gid,v in (pace_partial or {}).get("periods",{}).items() if any(gid in r["games"] for r in partial_rows)}
+    payload=json.dumps(dict(club=club,entries=entries,rotations=rotations,pace=pace_rows,pace_ft=ft_rows,pace_tov=tov_rows,pace_near=near_rows,pace_low=low_rows,pace_repaired=repaired_rows,pace_partial=partial_rows,pace_partial_periods=partial_periods,attempted=len(status),covered=len(seen),
         names=dict(season=stats["season"],league=stats["league"],players=players)),ensure_ascii=False).replace("<","\\u003c")
     def replace(a,b):
         nonlocal viewer
@@ -101,7 +107,7 @@ def write_hub(out, refs, partial, stats, viewer, clock, unbalanced_clock, status
     replace('<section><label><span id="fileLabel">','<section id="manual" hidden><label><span id="fileLabel">')
     replace('<section><label><span id="clubLabel">','''<section><label><span id="tierLabel"></span> <select id="tier"></select></label><p id="overview"></p><p id="periodInfo"></p></section>
 <section><label><span id="clubLabel">''')
-    replace('</section></main>','''</section><section><h2 id="rotationTitle"></h2><label><span id="gameLabel"></span> <select id="rotationGame"></select></label><p id="rotationScope"></p><div class="scroll"><table id="rotationTable"></table></div><button id="rotationCsv">CSV</button></section><section id="paceSection"><h2>PACE · END ATTRIBUTION</h2><p id="paceNote"></p><label><span id="paceScopeLabel">PACE scope</span> <select id="paceScope"><option value="strict">Exact clock</option><option value="ft">Zero-second FT</option><option value="tov">Zero-second TOV</option><option value="near">Near-clock reference</option><option value="low">Unbalanced BOX reference</option><option value="repaired">Repaired chronology reference</option></select></label><label>Size <select id="paceSize"><option>5</option><option>4</option><option>3</option><option>2</option></select></label><label>MIN ≥ <input type="number" id="paceMin" min="0" value="5"></label><div class="scroll"><table id="paceTable"></table></div><button id="paceCsv">CSV</button></section></main>''')
+    replace('</section></main>','''</section><section><h2 id="rotationTitle"></h2><label><span id="gameLabel"></span> <select id="rotationGame"></select></label><p id="rotationScope"></p><div class="scroll"><table id="rotationTable"></table></div><button id="rotationCsv">CSV</button></section><section id="paceSection"><h2>PACE · END ATTRIBUTION</h2><p id="paceNote"></p><label><span id="paceScopeLabel">PACE scope</span> <select id="paceScope"><option value="strict">Exact clock</option><option value="ft">Zero-second FT</option><option value="tov">Zero-second TOV</option><option value="near">Near-clock reference</option><option value="low">Unbalanced BOX reference</option><option value="repaired">Repaired chronology reference</option><option value="partial">Accepted periods only</option></select></label><label>Size <select id="paceSize"><option>5</option><option>4</option><option>3</option><option>2</option></select></label><label>MIN ≥ <input type="number" id="paceMin" min="0" value="5"></label><div class="scroll"><table id="paceTable"></table></div><button id="paceCsv">CSV</button></section></main>''')
     replace('<script>\n"use strict";','<script type="application/json" id="hub-data">'+payload+'</script>\n<script>\n"use strict";')
     replace('"chronology_repaired_observed_stable_possessions_reference_only"].includes(d.scope)','"chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"].includes(d.scope)')
     replace(' const club=$("club").value,c=data.clubs[club];',' if(data.scope==="clean_period_only_incomplete_game_reference")$("warning").textContent=en?"PARTIAL GAME: only reconciled periods; excluded quarters are not represented. Never combine with full-game references.":"一部Q限定：照合済みQのみ。除外Qは集計に含まない。全試合ベース参考値と混ぜないでください。";\n const club=$("club").value,c=data.clubs[club];')
@@ -163,7 +169,7 @@ $("rotationCsv").onclick=()=>{
 };
 let paceRows=[];
 function paceRender(){
- const repaired=$("paceScope").value==="repaired",low=$("paceScope").value==="low",near=$("paceScope").value==="near",ft=$("paceScope").value==="ft",tov=$("paceScope").value==="tov",rows=(repaired?hub.pace_repaired:low?hub.pace_low:near?hub.pace_near:tov?hub.pace_tov:ft?hub.pace_ft:hub.pace)||[],size=Number($("paceSize").value),min=Math.max(0,Number($("paceMin").value)||0);
+ const partial=$("paceScope").value==="partial",repaired=$("paceScope").value==="repaired",low=$("paceScope").value==="low",near=$("paceScope").value==="near",ft=$("paceScope").value==="ft",tov=$("paceScope").value==="tov",rows=(partial?hub.pace_partial:repaired?hub.pace_repaired:low?hub.pace_low:near?hub.pace_near:tov?hub.pace_tov:ft?hub.pace_ft:hub.pace)||[],size=Number($("paceSize").value),min=Math.max(0,Number($("paceMin").value)||0);
  $("paceScopeLabel").textContent=en?"PACE scope":"PACE区分";
  $("paceScope").options[0].textContent=en?"Exact clock · positive exposure":"厳密時計・正の出場時間";
  $("paceScope").options[1].textContent=en?"Exact clock · zero-second FT buckets":"厳密時計・0秒FT別区分";
@@ -171,6 +177,7 @@ function paceRender(){
  $("paceScope").options[3].textContent=en?"Near-clock reference · ≤1s/player/period":"時計差参考値・各選手各Q最大1秒";
  $("paceScope").options[4].textContent=en?"Unbalanced BOX clock reference":"公式BOX時間合計不整合・時計参考値";
  $("paceScope").options[5].textContent=en?"Repaired PBP chronology reference":"PBP順序補正・時計参考値";
+ $("paceScope").options[6].textContent=en?"Accepted quarters only (partial games)":"検証済みQ限定・一部試合参考値";
  const [on,off]=activeConditions(),conditioned=on.length||off.length;
  let selected=rows.filter(r=>r.size===size);
  if(conditioned){
@@ -188,16 +195,17 @@ function paceRender(){
  if(near)$("paceNote").textContent=en?"Near-clock reference only: unmodified PBP clock, balanced official period totals, ≤1s difference per player/period. Known zero-second FT endings retained. Do not pool with exact-clock scopes.":"時計差参考値限定：未補正PBP時計、公式各Qチーム合計一致、各選手各Q最大1秒差。0秒FT保持。厳密時計区分と合算しない。";
  if(low)$("paceNote").textContent=en?"Unbalanced official BOX period totals; unmodified PBP clock, ≤1s difference per player/period, independently reconciled scores and POSS. Lower-confidence reference only; never pool with other scopes.":"公式BOXの各Qチーム時間合計に不整合あり。未補正PBP時計・各選手各Q最大1秒差。得点とPOSSを独立照合した低信頼度参考値。他区分と合算しない。";
  if(repaired)$("paceNote").textContent=en?"Documented PBP sequence repair, independently reconciled scoring and near-clock exposure. Reference only; never pool with other scopes.":"記録根拠のあるPBP順序補正・独立得点照合・各選手各Q最大1秒の時計差参考値。他区分と合算しない。";
+ if(partial){$("paceNote").textContent=en?"Partial games only. No full-game estimate. Listed quarters are eligible, not necessarily played by each lineup.":"一部Qのみ。試合全体の推計なし。記載Qは採用範囲であり、各組合せが全Qに出場した意味ではない。";for(const [gid,v] of Object.entries(hub.pace_partial_periods||{})){$("paceNote").textContent+=" · "+gid+": "+v.accepted.map(q=>"Q"+q.period).join("/")+" ("+(en?"excluded ":"除外 ")+v.excluded.map(q=>"Q"+q.period).join("/")+")";}}
  const t=$("paceTable");t.replaceChildren();
- const headers=["LINEUP","GP","MIN","OFF POSS","DEF POSS",...((ft||near||low||repaired)?["ZERO-SEC FT"]:tov?["ZERO-SEC TOV"]:[]),"PACE /40"];
+ const headers=["LINEUP","GP","MIN","OFF POSS","DEF POSS",...((ft||near||low||repaired||partial)?["ZERO-SEC FT"]:tov?["ZERO-SEC TOV"]:[]),"PACE /40"];
  const head=t.createTHead().insertRow(),body=t.createTBody();
  for(const h of headers){const th=document.createElement("th");th.textContent=h;head.append(th)}
  if(conditioned)$("paceNote").textContent+=" · ON: "+(conditionNames(on)||"—")+" · OFF: "+(conditionNames(off)||"—");
- paceRows=[["SCOPE","GAME IDS","ON REQUIRED","OFF REQUIRED",...headers]];
+ paceRows=[["SCOPE","GAME IDS","ON REQUIRED","OFF REQUIRED",...(partial?["ELIGIBLE PERIODS"]:[]),...headers]];
  for(const r of selected.filter(r=>r.seconds>=min*60).sort((a,b)=>b.seconds-a.seconds)){
-  const cells=[r.players.map(playerName).join(" / "),r.games.length,fmt(r.seconds/60),r.off_poss,r.def_poss,...((ft||near||low||repaired)?[r.zero_clock_ft_endings||0]:tov?[r.zero_clock_tov_endings||0]:[]),fmt(r.pace_per40)];
+  const cells=[r.players.map(playerName).join(" / "),r.games.length,fmt(r.seconds/60),r.off_poss,r.def_poss,...((ft||near||low||repaired||partial)?[r.zero_clock_ft_endings||0]:tov?[r.zero_clock_tov_endings||0]:[]),fmt(r.pace_per40)];
   const tr=body.insertRow();for(const v of cells)tr.insertCell().textContent=v;
-  paceRows.push([repaired?"repaired_chronology_near_clock_end_attribution_reference":low?"unbalanced_box_clock_end_attribution_reference":near?"near_clock_end_attribution_reference":tov?"exact_clock_zero_second_offensive_foul_reference":ft?"exact_clock_end_attribution_with_zero_second_ft_buckets_reference":"possession_end_attributed_per40_exact_clock_reference",r.games.join(" / "),conditionNames(on),conditionNames(off),...cells]);
+  paceRows.push([partial?"clean_period_end_attribution_pace_reference":repaired?"repaired_chronology_near_clock_end_attribution_reference":low?"unbalanced_box_clock_end_attribution_reference":near?"near_clock_end_attribution_reference":tov?"exact_clock_zero_second_offensive_foul_reference":ft?"exact_clock_end_attribution_with_zero_second_ft_buckets_reference":"possession_end_attributed_per40_exact_clock_reference",r.games.join(" / "),conditionNames(on),conditionNames(off),...(partial?[r.games.map(g=>g+":"+(hub.pace_partial_periods[g]?.accepted||[]).map(q=>"Q"+q.period).join("/")).join(" | ")]:[]),...cells]);
  }
  $("paceCsv").disabled=paceRows.length<2;
 }
@@ -205,11 +213,11 @@ $("paceScope").onchange=paceRender;$("paceSize").onchange=paceRender;$("paceMin"
 $("paceCsv").onclick=()=>{
  const safe=v=>{let s=String(v);if(/^[=+@\-\t\r]/.test(s)&&!/^[-+]?\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const url=URL.createObjectURL(new Blob(["\uFEFF",paceRows.map(r=>r.map(safe).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download=$("paceScope").value==="repaired"?"lineup-repaired-clock-pace-reference.csv":$("paceScope").value==="low"?"lineup-unbalanced-clock-pace-reference.csv":$("paceScope").value==="near"?"lineup-near-clock-pace-reference.csv":$("paceScope").value==="tov"?"lineup-tov-bucket-pace-reference.csv":$("paceScope").value==="ft"?"lineup-ft-bucket-pace-reference.csv":"lineup-exact-clock-pace-reference.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement("a");a.href=url;a.download=$("paceScope").value==="partial"?"lineup-partial-period-pace-reference.csv":$("paceScope").value==="repaired"?"lineup-repaired-clock-pace-reference.csv":$("paceScope").value==="low"?"lineup-unbalanced-clock-pace-reference.csv":$("paceScope").value==="near"?"lineup-near-clock-pace-reference.csv":$("paceScope").value==="tov"?"lineup-tov-bucket-pace-reference.csv":$("paceScope").value==="ft"?"lineup-ft-bucket-pace-reference.csv":"lineup-exact-clock-pace-reference.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $("tier").onchange=selectTier;
 $("lang").onclick=()=>{en=!en;tierOptions();selectTier();rotationRender();paceRender()};
-if(!hub.pace.length){for(const [v,k] of [["ft","pace_ft"],["tov","pace_tov"],["near","pace_near"],["low","pace_low"],["repaired","pace_repaired"]])if(hub[k]?.length){$("paceScope").value=v;break}}
+if(!hub.pace.length){for(const [v,k] of [["ft","pace_ft"],["tov","pace_tov"],["near","pace_near"],["low","pace_low"],["repaired","pace_repaired"],["partial","pace_partial"]])if(hub[k]?.length){$("paceScope").value=v;break}}
 tierOptions();selectTier();rotationRender();paceRender();
 $("playerConditions").addEventListener("change",()=>{rotationRender();paceRender()});
 $("clearConditions").addEventListener("click",()=>{rotationRender();paceRender()});
