@@ -53,6 +53,7 @@ jobs:
           python scripts/lineup_league_audit.py
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_heatmap_export.py --audit-dir lineup-league-audit
+          PYTHONPATH=scripts python -c 'import json;from pathlib import Path;from lineup_minute_scoring import write_snapshot;write_snapshot(Path("."),json.load(open("lineup-league-audit/minute-scoring.json")),Path("rotation-heatmap-data/minute-scoring.json"))'
           python scripts/lineup_reference_publish.py lineup-league-audit '${{ steps.gate.outputs.digest }}' '${{ github.run_id }}'
       - name: Verify all club pages before publication
         run: |
