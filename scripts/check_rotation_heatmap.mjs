@@ -74,12 +74,21 @@ try{
   const prefixes=partial.games.filter(g=>Object.values(g.clubs).includes(club));
   if(prefixes.length){
    assert.ok(await p.locator('#partialSection').isVisible());
-   const tables=await p.locator('#partialTables table').count();assert.equal(tables,prefixes.length);
+   const tables=await p.locator('#partialTables table:not([data-score-only])').count();assert.equal(tables,prefixes.length);
    for(let i=0;i<prefixes.length;i++){
     const g=prefixes[i],side=Object.keys(g.clubs).find(s=>g.clubs[s]===club);
     assert.ok(!data.games.some(v=>v.id===g.game_id));
-    const cells=await p.locator('#partialTables table').nth(i).locator('tr[data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.dataset.playerId,[...r.querySelectorAll('[data-seconds]')].map(c=>Number(c.dataset.seconds))])));
+    const cells=await p.locator('#partialTables table:not([data-score-only])').nth(i).locator('tr[data-player-id]').evaluateAll(rows=>Object.fromEntries(rows.map(r=>[r.dataset.playerId,[...r.querySelectorAll('[data-seconds]')].map(c=>Number(c.dataset.seconds))])));
     assert.deepEqual(cells,Object.fromEntries(Object.entries(g.bins[side]).map(([id,v])=>[id,v.flat()])));
+    const s=scores?.games[g.game_id],valid=s&&s.clubs[side]===club&&g.lengths.every((n,q)=>s.lengths[q]===n);
+    const other=side==='home'?'away':'home';
+    const expected=valid?s.points[side].slice(0,g.lengths.length).flatMap((q,i)=>q.map((v,j)=>v-s.points[other][i][j])):g.lengths.flatMap(n=>Array(n/60).fill(null));
+    const actual=await p.locator('[data-partial-pm="'+g.game_id+'"] [data-pm]').evaluateAll(es=>es.map(e=>e.dataset.pm===''?null:Number(e.dataset.pm)));
+    assert.deepEqual(actual,expected);
+    const tail=valid?s.points[side].slice(g.lengths.length).flatMap((q,i)=>q.map((v,j)=>v-s.points[other][i+g.lengths.length][j])):[];
+    const actualTail=await p.locator('[data-score-only="'+g.game_id+'"] [data-pm]').evaluateAll(es=>es.map(e=>Number(e.dataset.pm)));
+    assert.deepEqual(actualTail,tail);
+
    }
   }else assert.equal(await p.locator('#partialSection').isVisible(),false);
   const minuteSums=await p.locator('#heat tr').evaluateAll(rows=>{const out=[];for(const row of rows.slice(2).filter(row=>row.id!=='minutePlusMinus')){Array.from(row.cells).slice(3).forEach((c,i)=>{out[i]=(out[i]||0)+Number(c.textContent||0)})}return out});

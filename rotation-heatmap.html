@@ -32,6 +32,24 @@ function renderPartial(){
    const row=table.insertRow();row.dataset.playerId=id;cell(row,'th',name(id),'name');cell(row,'td',fmt(sum(bins.flat())));
    for(const sec of bins.flat()){const e=cell(row,'td',sec?Math.round(sec/60*100):'','cell');e.dataset.seconds=String(sec);e.style.background=sec?'color-mix(in srgb,var(--team) '+Math.round(15+85*sec/60)+'%,white)':'#f1f2f4';e.title=sec+' / 60s'}
   }
+  const score=scoringData?.official_game_digest===manifest.official_game_digest?scoringData.games?.[g.game_id]:null;
+  const valid=score&&score.clubs[side]===data.club&&g.lengths.every((n,q)=>score.lengths[q]===n);
+  const pm=table.insertRow();pm.dataset.partialPm=g.game_id;cell(pm,'th','TEAM ±','name');cell(pm,'td','');
+  for(let q=0;q<g.lengths.length;q++)for(let m=0;m<g.lengths[q]/60;m++){
+   const v=valid?score.points[side][q][m]-score.points[side==='home'?'away':'home'][q][m]:null;
+   const e=cell(pm,'td',v===null?'—':(v>0?'+':'')+v,'cell');e.dataset.pm=v===null?'':String(v);
+   e.style.background=v>0?'#d6efdc':v<0?'#fbe0df':'#f1f2f4';e.style.color=v>0?'#14532d':v<0?'#991b1b':'#545b63';
+  }
+  if(valid&&score.lengths.length>g.lengths.length){
+   const note=document.createElement('p');note.className='note';note.textContent=tr('以下は出場時間未復元のQの得失点差のみ（出場選手との対応は未検証）。','Score margins only for periods without verified rotations; player associations are not verified.');root.append(note);
+   const wrap=document.createElement('div');wrap.className='scroll';root.append(wrap);
+   const t=document.createElement('table');t.dataset.scoreOnly=g.game_id;wrap.append(t);
+   const head=t.insertRow(),axis=t.insertRow(),row=t.insertRow();cell(head,'th',tr('得失点差のみ','Score only'),'name');cell(axis,'th','','name');cell(row,'th','TEAM ±','name');
+   for(let q=g.lengths.length;q<score.lengths.length;q++){
+    const n=score.lengths[q]/60;const th=cell(head,'th',q<4?'Q'+(q+1):'OT'+(q-3));th.colSpan=n;
+    for(let m=0;m<n;m++){cell(axis,'th',n-m);const v=score.points[side][q][m]-score.points[side==='home'?'away':'home'][q][m];const e=cell(row,'td',(v>0?'+':'')+v,'cell');e.dataset.pm=String(v);e.style.background=v>0?'#d6efdc':v<0?'#fbe0df':'#f1f2f4';e.style.color=v>0?'#14532d':v<0?'#991b1b':'#545b63';}
+   }
+  }
  }
 }
 function render(){labels();if(!data)return;$('pmNote').textContent='';renderPartial();const col=colors[$('club').value];const color=col?.verified&&/^#[0-9a-f]{6}$/i.test(col.primary)?col.primary:'#C5A231';document.documentElement.style.setProperty('--team',color);$('legend').replaceChildren();for(let i=0;i<=4;i++){const box=document.createElement('i');box.style.background=i?color+' '+'' :'#f1f2f4';box.style.opacity=i?String(.18+.82*i/4):'1';$('legend').append(box)}$('legend').append(' 0% → 100%');
