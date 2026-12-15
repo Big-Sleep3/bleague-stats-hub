@@ -44,7 +44,12 @@ def prepare(root,src,digest,run_id):
         repaired_ids={str(g) for r in d.get("pace_repaired",[]) for g in r["games"]}
         partial_ids={str(g) for r in d.get("pace_partial",[]) for g in r["games"]}
         periods=d.get("pace_partial_periods",{})
-        if set(periods)!=partial_ids or any(not v["accepted"] or not v["excluded"] or {q["period"] for q in v["accepted"]}&{q["period"] for q in v["excluded"]} for v in periods.values()):raise ValueError("Invalid partial PACE period inventory")
+        if set(periods)!=partial_ids:raise ValueError("Invalid period PACE game inventory")
+        for gid,v in periods.items():
+            accepted=[q["period"] for q in v["accepted"]];excluded=[q["period"] for q in v["excluded"]];all_periods=accepted+excluded
+            if not accepted or any(type(p) is not int or p<1 for p in all_periods) or len(set(all_periods))!=len(all_periods) or set(all_periods)!=set(range(1,max(all_periods)+1)) or max(all_periods)<4:
+                raise ValueError("Invalid period PACE inventory: "+gid)
+            if any(q["duration_seconds"]!=(600 if q["period"]<=4 else 300) for q in v["accepted"]):raise ValueError("Invalid period PACE duration")
         scopes=[pace_ids,ft_ids,tov_ids,near_ids,low_ids,repaired_ids,partial_ids]
         if sum(map(len,scopes))!=len(set().union(*scopes)) or not set().union(*scopes)<=expected[club]:raise ValueError("Incorrect PACE scope inventory")
         if any((r["pace_per40"] is None)!=(r["seconds"]==0) for r in d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])+d.get("pace_partial",[])):raise ValueError("Invalid zero-exposure PACE")
