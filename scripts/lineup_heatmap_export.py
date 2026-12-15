@@ -83,6 +83,27 @@ def write_partial(games,refs,digest,dest):
     (dest/"partial.json").write_text(json.dumps(dict(official_game_digest=digest,games=list(out.values())),ensure_ascii=False,separators=(",",":")))
     return out
 
+def assert_rotation_coverage(old_full,old_partial,new_full,new_partial):
+    missing_full=set(old_full)-set(new_full)
+    missing_partial=set(old_partial)-(set(new_full)|set(new_partial))
+    if missing_full or missing_partial:
+        raise ValueError("Previously audited rotation coverage lost: full="+str(sorted(missing_full))+" partial="+str(sorted(missing_partial)))
+
+def existing_coverage(dest):
+    if not (dest/"manifest.json").exists():return set(),set()
+    manifest=json.loads((dest/"manifest.json").read_text())
+    full=set()
+    for club,v in manifest["clubs"].items():
+        data=json.loads((dest/v["file"]).read_text())
+        if data["club"]!=club or len(data["games"])!=v["available"]:raise ValueError("Invalid prior heatmap snapshot")
+        full.update(str(g["id"]) for g in data["games"])
+    partial=set()
+    if (dest/"partial.json").exists():
+        data=json.loads((dest/"partial.json").read_text())
+        if data["official_game_digest"]!=manifest["official_game_digest"]:raise ValueError("Prior partial heatmap digest mismatch")
+        partial={str(g["game_id"]) for g in data["games"]}
+    return full,partial
+
 def build_from_audit(root,source,dest):
     _,digest=official_games(root)
     games=list(json.loads((root/"data/defense-games.json").read_text())["games"].values())
@@ -98,9 +119,12 @@ def build_from_audit(root,source,dest):
                 if checked!=refs[gid]:raise ValueError("Conflicting clock evidence")
             else:refs[gid]=checked
     if not refs:raise ValueError("No validated audited rotations")
-    m=build(games,list(refs.values()),digest,dest)
     partial=json.loads((source/"partial-reference.json").read_text())["games"]
-    write_partial(games,[g["prefix_rotation"] for g in partial if g.get("prefix_rotation") and str(g["game_id"]) not in refs],digest,dest)
+    prefixes=[g["prefix_rotation"] for g in partial if g.get("prefix_rotation") and str(g["game_id"]) not in refs]
+    old_full,old_partial=existing_coverage(dest)
+    assert_rotation_coverage(old_full,old_partial,refs,{str(p["game_id"]) for p in prefixes})
+    m=build(games,list(refs.values()),digest,dest)
+    write_partial(games,prefixes,digest,dest)
     return m
 
 if __name__=="__main__":
