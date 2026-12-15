@@ -35,18 +35,21 @@ def prepare(root,src,digest,run_id):
                 raise ValueError("Mixed or invalid reference scopes")
             if set(map(str,v["clubs"][club]["games"]))!=ids:raise ValueError("Scope inventory mismatch")
             seen.update(ids)
-        if seen!=expected[club] or any(r["club"]!=club for r in d["pace"]+d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])):raise ValueError("Incorrect club evidence")
+        if seen!=expected[club] or any(r["club"]!=club for r in d["pace"]+d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])+d.get("pace_partial",[])):raise ValueError("Incorrect club evidence")
         pace_ids={str(g) for r in d["pace"] for g in r["games"]}
         ft_ids={str(g) for r in d.get("pace_ft",[]) for g in r["games"]}
         tov_ids={str(g) for r in d.get("pace_tov",[]) for g in r["games"]}
         near_ids={str(g) for r in d.get("pace_near",[]) for g in r["games"]}
         low_ids={str(g) for r in d.get("pace_low",[]) for g in r["games"]}
         repaired_ids={str(g) for r in d.get("pace_repaired",[]) for g in r["games"]}
-        scopes=[pace_ids,ft_ids,tov_ids,near_ids,low_ids,repaired_ids]
+        partial_ids={str(g) for r in d.get("pace_partial",[]) for g in r["games"]}
+        periods=d.get("pace_partial_periods",{})
+        if set(periods)!=partial_ids or any(not v["accepted"] or not v["excluded"] or {q["period"] for q in v["accepted"]}&{q["period"] for q in v["excluded"]} for v in periods.values()):raise ValueError("Invalid partial PACE period inventory")
+        scopes=[pace_ids,ft_ids,tov_ids,near_ids,low_ids,repaired_ids,partial_ids]
         if sum(map(len,scopes))!=len(set().union(*scopes)) or not set().union(*scopes)<=expected[club]:raise ValueError("Incorrect PACE scope inventory")
-        if any((r["pace_per40"] is None)!=(r["seconds"]==0) for r in d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])):raise ValueError("Invalid zero-exposure PACE")
+        if any((r["pace_per40"] is None)!=(r["seconds"]==0) for r in d.get("pace_ft",[])+d.get("pace_tov",[])+d.get("pace_near",[])+d.get("pace_low",[])+d.get("pace_repaired",[])+d.get("pace_partial",[])):raise ValueError("Invalid zero-exposure PACE")
         staged.append((dest/file,h))
-        manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=len(pace_ids),pace_ft_games=len(ft_ids),pace_tov_games=len(tov_ids),pace_near_games=len(near_ids),pace_low_games=len(low_ids),pace_repaired_games=len(repaired_ids))
+        manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=len(pace_ids),pace_ft_games=len(ft_ids),pace_tov_games=len(tov_ids),pace_near_games=len(near_ids),pace_low_games=len(low_ids),pace_repaired_games=len(repaired_ids),pace_partial_games=len(partial_ids),pace_partial_periods=sum(len(v["accepted"]) for v in periods.values()))
     for file,h in staged:file.write_text(h)
     (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
     print("Validated reference beta snapshot:",len(official),"games,",len(staged),"clubs")
