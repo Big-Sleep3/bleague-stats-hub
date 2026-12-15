@@ -42,12 +42,14 @@ jobs:
           python -m unittest discover -s tests -p 'test_lineup_pace_near_clock.py' -v
           python scripts/lineup_league_audit.py
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
+          python scripts/lineup_heatmap_export.py --audit-dir lineup-league-audit
           python scripts/lineup_reference_publish.py lineup-league-audit '${{ steps.gate.outputs.digest }}' '${{ github.run_id }}'
       - name: Verify all club pages before publication
         run: |
           python -m http.server 8765 >/tmp/lineup-refresh-server.log 2>&1 &
           node scripts/check_lineup_reference_pages.mjs http://127.0.0.1:8765/
           node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
+          if [ "${{ steps.gate.outputs.refresh }}" = true ]; then HEATMAP_ALL_CLUBS=1 node scripts/check_rotation_heatmap.mjs http://127.0.0.1:8765/; fi
       - name: Commit only validated beta snapshots
         if: steps.gate.outputs.refresh == 'true'
         env:
@@ -55,7 +57,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- lineup-reference/
+          git add -- lineup-reference/ rotation-heatmap-data/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Refresh audited lineup reference beta snapshots'
           for attempt in 1 2 3 4; do
