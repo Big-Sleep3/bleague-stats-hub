@@ -32,113 +32,37 @@ jobs:
         with:
           name: lineup-league-evidence
           path: lineup-league-audit
-          run-id: '49355030689'
+          run-id: '49427923808'
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: pace-zero-clock-evidence
-          path: lineup-league-audit
-          run-id: '49362153541'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: last-pace-game-evidence
-          path: /tmp/lineup-last-pace
-          run-id: '49365003236'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: league-near-pace-evidence
-          path: /tmp/lineup-near-pace
-          run-id: '49367350781'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: league-unbalanced-pace-evidence
-          path: /tmp/lineup-low-pace
-          run-id: '49369319136'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: repaired-clock-pace-evidence
-          path: /tmp/lineup-repaired-pace
-          run-id: '49370513599'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: hiroshima-partial-pace-evidence
-          path: /tmp/lineup-partial-pace
-          run-id: '49427514315'
-          github-token: ${{ github.token }}
-      - name: Rebuild audited PACE scopes with independent RTG and PACE identifiers
+      - name: Verify current full audit and rebuild reference snapshots
         run: |
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
-          DIGEST=$(python -c 'import sys,json,subprocess;sys.path.insert(0,"scripts");from lineup_reference_refresh_gate import inventory;print(inventory(json.loads(subprocess.check_output(["git","show","7cb1f6982fa46fbaf2bd6f71257d3a9e4cf442e5:data/defense-games.json"],text=True)))[1])')
+          DIGEST=$(python -c 'import sys,json,subprocess;sys.path.insert(0,"scripts");from lineup_reference_refresh_gate import inventory;print(inventory(json.loads(subprocess.check_output(["git","show","2df30c6ce14e79f6174bab844cf71d4769d6976f:data/defense-games.json"],text=True)))[1])')
           echo "EXPECTED_DIGEST=$DIGEST" >> "$GITHUB_ENV"
           PYTHONPATH=scripts python - <<'PY'
           import json
           from pathlib import Path
-          from lineup_zero_tov_reference import aggregate_tov_buckets
-          ref=json.loads(Path('/tmp/lineup-last-pace/last-pace-tov-reference.json').read_text())
-          assert ref["game_id"]=="506472" and ref["zero_clock_endings"]==1
-          agg=aggregate_tov_buckets([ref])
-          assert sum(r["zero_clock_tov_endings"] for r in agg["rows"] if r["size"]==5)==1
-          Path('lineup-league-audit/pace-tov-bucket-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
-          PY
-          PYTHONPATH=scripts python - <<'PY'
-          import json
-          from pathlib import Path
-          from lineup_pace_near_clock import SCOPE
-          agg=json.loads(Path('/tmp/lineup-near-pace/near-clock-pace-reference.json').read_text())
-          assert agg["scope"]==SCOPE and agg["publishable"] is False and len(agg["games"])==105
-          base=json.loads(Path('lineup-league-audit/near-clock-ratings.json').read_text())
-          assert set(agg["games"])<=set(base["games"])
-          assert len({g for r in agg["rows"] if r["club"]=="広島" for g in r["games"]})==11
-          assert len({r["club"] for r in agg["rows"]})==26
-          Path('lineup-league-audit/near-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
-          PY
-          PYTHONPATH=scripts python - <<'PY'
-          import json
-          from pathlib import Path
-          from lineup_pace_near_clock import UNBALANCED_SCOPE
-          agg=json.loads(Path('/tmp/lineup-low-pace/unbalanced-clock-pace-reference.json').read_text())
-          assert agg["scope"]==UNBALANCED_SCOPE and agg["publishable"] is False and len(agg["games"])==57
-          base=json.loads(Path('lineup-league-audit/unbalanced-box-ratings.json').read_text())
-          assert set(agg["games"])<=set(base["games"])
-          assert len({g for r in agg["rows"] if r["club"]=="広島" for g in r["games"]})==6
-          assert len({r["club"] for r in agg["rows"]})==26
-          Path('lineup-league-audit/unbalanced-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
-          PY
-          PYTHONPATH=scripts python - <<'PY'
-          import json
-          from pathlib import Path
-          from lineup_pace_near_clock import REPAIRED_SCOPE
-          agg=json.loads(Path('/tmp/lineup-repaired-pace/repaired-clock-pace-reference.json').read_text())
-          assert agg["scope"]==REPAIRED_SCOPE and agg["publishable"] is False and len(agg["games"])==4
-          base=json.loads(Path('lineup-league-audit/repaired-ratings.json').read_text())
-          assert set(agg["games"])<=set(base["games"])
-          assert len({g for r in agg["rows"] if r["club"]=="広島" for g in r["games"]})==2
-          Path('lineup-league-audit/repaired-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
-          PY
-          PYTHONPATH=scripts python - <<'PY'
-          import json
-          from pathlib import Path
-          from lineup_pace_near_clock import PARTIAL_SCOPE
-          agg=json.loads(Path('/tmp/lineup-partial-pace/hiroshima-partial-pace-reference.json').read_text())
-          assert agg["scope"]==PARTIAL_SCOPE and agg["publishable"] is False and len(agg["games"])==3
-          assert sum(len(v["accepted"]) for v in agg["periods"].values())==8
-          base=json.loads(Path('lineup-league-audit/partial-reference.json').read_text())["games"]
-          eligible={str(g["game_id"]):{q["period"] for q in g["accepted"]} for g in base}
-          assert all({q["period"] for q in v["accepted"]}<=eligible[gid] for gid,v in agg["periods"].items())
-          Path('lineup-league-audit/partial-clock-pace-reference.json').write_text(json.dumps(agg,ensure_ascii=False))
+          from lineup_reference_refresh_gate import official_games
+          import os
+          root=Path('lineup-league-audit')
+          s=json.loads((root/'summary.json').read_text())
+          assert s['attempted']==s['covered_games']==279 and s['clubs']==26
+          counts={'pace_reference_games':11,'pace_ft_reference_games':14,'pace_tov_reference_games':1,'pace_near_reference_games':105,'pace_low_reference_games':57,'pace_repaired_reference_games':4,'pace_partial_reference_games':70}
+          assert all(s[k]==v for k,v in counts.items()),s
+          assert sum(counts.values())==262
+          p=json.loads((root/'partial-clock-pace-reference.json').read_text())
+          assert len(p['games'])==70 and p['publishable'] is False
+          assert sum(len(v['accepted']) for k,v in p['periods'].items() if k in {'506512','506530','506384'})==8
           PY
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
-          python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49355030689
+          python scripts/lineup_reference_publish.py lineup-league-audit "$DIGEST" 49427923808
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Verify player conditions across RTG, rotation and PACE before publishing
         run: |
           python -m http.server 8765 >/tmp/conditions-server.log 2>&1 &
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:8765/lineup-reference/manifest.json >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:8765/lineup-reference/manifest.json >/dev/null
           node scripts/check_lineup_player_conditions.mjs http://127.0.0.1:8765/
           node scripts/check_lineup_reference_pages.mjs http://127.0.0.1:8765/
       - name: Commit only validated reference beta pages
@@ -147,7 +71,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- lineup-reference/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish 192 complete and three partial PACE games'
+          git commit -m 'Publish 192 complete and 70 partial PACE games from a unified league audit'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             python -c 'import os,sys; from pathlib import Path; sys.path.insert(0,"scripts"); from lineup_reference_refresh_gate import official_games; assert official_games(Path("."))[1] == os.environ["EXPECTED_DIGEST"]'
