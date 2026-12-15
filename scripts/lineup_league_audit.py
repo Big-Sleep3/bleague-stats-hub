@@ -9,7 +9,7 @@ from tts_probe import ROOT,fetch_v2
 from lineup_validate import audit as rotation_audit
 from possession_probe import audit as possession_audit
 from lineup_clean_periods import clean_period_reference
-from lineup_partial_pace import partial_pace,aggregate_partial_pace
+from lineup_partial_pace import partial_pace,prefix_pace,aggregate_partial_pace
 from lineup_sample_aggregate import aggregate
 from lineup_pace_reference import aggregate_pace
 from lineup_pace_zero_clock import aggregate_ft_buckets
@@ -64,9 +64,9 @@ def run(games,out):
                         from lineup_prefix_reference import leading_period_reference
                         p=leading_period_reference(g,raw)
                     if p.get("accepted"):partial.append(p)
-                    if p.get("accepted") and (near or low):
+                    if p.get("accepted") and (near or low or p.get("prefix_rotation")):
                         try:
-                            pp=partial_pace(g,raw,(near+low)[0])
+                            pp=partial_pace(g,raw,(near+low)[0]) if near or low else prefix_pace(g,raw,p)
                             if pp["accepted"]:pace_partial.append(pp)
                             s["pace_partial_reference"]=bool(pp["accepted"])
                         except (ValueError,KeyError,TypeError) as err:s["pace_partial_error"]=str(err)
