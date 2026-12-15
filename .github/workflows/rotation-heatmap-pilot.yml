@@ -1,0 +1,29 @@
+name: Hiroshima rotation heatmap pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rotation-heatmap-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/lineup_heatmap_export.py --club 広島
+      - run: |
+          python - <<'PY'
+          import json
+          m=json.load(open('rotation-heatmap-data/manifest.json'))
+          assert m['clubs']['広島']['available']==m['clubs']['広島']['attempted']==22,m['clubs']['広島']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rotation-heatmap-hiroshima
+          path: rotation-heatmap-data/
