@@ -18,6 +18,19 @@ def assert_no_pace_regression(previous,current,club):
     missing=pace_game_ids(previous)-pace_game_ids(current)
     if missing:
         raise ValueError("Previously audited PACE games missing for "+club+": "+",".join(sorted(missing)))
+    # A full-game scope is stronger than a period-only scope. A change in
+    # method must not silently remove previously accepted periods.
+    old_periods=previous.get("pace_partial_periods",{})
+    new_periods=current.get("pace_partial_periods",{})
+    for gid,v in new_periods.items():
+        if gid in pace_game_ids(previous) and gid not in old_periods:
+            if v.get("excluded"):
+                raise ValueError("Full-game PACE downgraded to incomplete periods for "+club+": "+gid)
+        if gid in old_periods:
+            old_q={q["period"] for q in old_periods[gid]["accepted"]}
+            new_q={q["period"] for q in v["accepted"]}
+            if not old_q<=new_q:
+                raise ValueError("Previously audited PACE periods missing for "+club+": "+gid)
 
 def prepare(root,src,digest,run_id):
     official,current=official_games(root)
