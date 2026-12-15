@@ -23,3 +23,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/check_lineup_player_conditions.mjs https://big-sleep3.github.io/bleague-stats-hub/
       - run: node scripts/check_lineup_reference_pages.mjs https://big-sleep3.github.io/bleague-stats-hub/
+        env:
+          VERIFY_CURRENT_SNAPSHOT: '1'
