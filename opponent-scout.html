@@ -32,7 +32,24 @@ function row(p){return [String(p.number??''),playerName(p),p.pos||'',fmt(mins(p.
 function measures(p){return {3:mins(p.MINPG),4:num(p.PPG),7:num(p['3FG%']),9:num(p['FT%']),10:num(p.ORPG),11:defValue(p),12:num(p.APG),13:num(p.TOPG)}}
 function computeBench(){bench={};for(const k of [3,4,7,9,10,11,12,13]){for(const group of k===11?['BLK','STL']:['all']){const vals=data.players.filter(p=>num(p.G)>0).map(p=>k===11?num(p[group==='BLK'?'BSPG':'STPG']):measures(p)[k]).filter(v=>v!==null);if(vals.length)bench[k+':'+group]=vals.reduce((a,b)=>a+b,0)/vals.length}}}
 function color(p,i){if($('colors').value!=='on')return '';const v=measures(p)[i],b=bench[i+':'+(i===11?getDef(p):'all')];return v==null||b==null?'':v>b?'hi':v<b?'lo':''}
-let gameBoxes=[];
+let gameBoxes=[],boxSeason=null;
+// A complete set of official game boxes can precede the league roster feed.
+// Replace displayed averages only while the player feed is behind.
+function applyBoxSeason(s){
+ if(!s||!s.players||!Array.isArray(s.games)||!s.games.length||new Set(s.games).size!==s.games.length)return;
+ const team=data.basic.find(t=>t.abbr===s.club), ps=data.players.filter(p=>p.club===s.club);
+ if(!team||team.gp>s.games.length||!ps.length||ps.length!==Object.keys(s.players).length)return;
+ const fields=['G','MINPG','PPG','FGMPG','FGAPG','3FGMPG','3FGAPG','3FG%','FTMPG','FTAPG','FT%','ORPG','APG','TOPG','STPG','BSPG'];
+ let behind=false;
+ for(const p of ps){
+  const a=s.players[id(p)];
+  if(!a||!Number.isInteger(a.G)||a.G<1||a.G>s.games.length||p.G>a.G||fields.some(k=>!Number.isFinite(a[k])||a[k]<0))return;
+  if(p.G<a.G)behind=true;
+ }
+ if(!behind)return;
+ for(const p of ps)for(const k of fields)p[k]=s.players[id(p)][k];
+ boxSeason=s;
+}
 function showGame(){
  const team=$('club').value, panel=$('gameBox'), line=$('gameLine'), link=$('gameLink');
  const g=gameBoxes.find(x=>x.home_abbr===team||x.away_abbr===team);
@@ -52,7 +69,9 @@ clubRows=data.players.filter(p=>p.club===$('club').value).sort((a,b)=>(num(a.num
 $('player').replaceChildren(...clubRows.map(p=>new Option('#'+p.number+' '+playerName(p),id(p))));if(clubRows.some(p=>id(p)===previous))$('player').value=previous;
 showGame();const head=document.createElement('tr');headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;head.append(th)});$('scout').tHead.replaceChildren(head);
 const body=$('scout').tBodies[0];body.replaceChildren();clubRows.forEach((p,j)=>{const r=body.insertRow();if(num(p.G)<5)r.className='small-sample';rows[j].forEach((v,i)=>{const td=r.insertCell();td.className=color(p,i);td.textContent=v;if(i===1){const bio=document.createElement('small');bio.className='scout-bio';bio.textContent=bioLabel(p);const profile=profiles[id(p)]||{};bio.title=tr('Height / dominant hand (R right, L left, B both). * = documented shooting hand.','身長 / 利き手（右・左・両）。*＝シュートの利き手として確認。')+(profile.hand_source?' '+profile.hand_source:'');td.append(bio)}if(i===11)td.title=getDef(p);})});
-$('meta').textContent=tr('Players with current HUB records: ','HUB今季データ掲載選手：')+clubRows.length+' · '+(data.updated?.players||'—');
+$('meta').textContent=boxSeason&&boxSeason.club===$('club').value?
+ boxSeason.through+' · '+boxSeason.games.length+tr(' games · Official BOX averages per appearance','試合 · 公式BOX再集計（選手ごとの出場試合平均）')+' · '+boxSeason.ppg+' PPG':
+ tr('Players with current HUB records: ','HUB今季データ掲載選手：')+clubRows.length+' · '+(data.updated?.players||'—');
 $('notice').textContent=tr('Current-season HUB records only; not a complete roster guarantee. Gold number = fewer than 5 games (provisional). Previous-season replacements are not loaded.','今季HUB掲載データのみ。全登録選手を保証しません。背番号の金色＝5試合未満（暫定）。昨季補完は未反映です。');
 $('notes').replaceChildren();for(const p of clubRows){const line=document.createElement('p');line.textContent='#'+p.number+' '+playerName(p)+' · '+data.season+' · GP '+(p.G??'—')+' · '+getDef(p);$('notes').append(line)}const note=document.createElement('p');note.textContent=tr('Red = above, blue = below the unweighted mean of available current-season player per-game values; STL and BLK are each compared with their own league-wide player mean. No quality judgment. DEF TYPE is the higher per-game value of STL or BLK, with STL on ties; if only one is available it is used. Missing figures stay blank. Height and hand beside names are display-only and excluded from exports. * indicates a documented shooting hand rather than general handedness.','赤＝今季掲載選手の1試合平均値の単純平均より上、青＝下。STLとBLKはそれぞれリーグ全選手の同指標平均と比較。良否ではない。DEF TYPEは1試合平均STL・BLKの大きい方（同値ならSTL、片方のみ取得済みならその指標）。欠損値は空欄。名前横の身長・利き手は画面表示専用で、コピー・出力には含みません。*はシュートの利き手として確認した情報です。');$('notes').append(note);document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!rows.length)}
 function selected(one){if(!one)return rows.map((r,i)=>({r,p:clubRows[i]}));const i=clubRows.findIndex(p=>id(p)===$('player').value);return i<0?[]:[{r:rows[i],p:clubRows[i]}]}
@@ -89,7 +108,7 @@ async function img(one,copy){const c=makeCanvas(one);try{if(copy){if(!navigator.
 function csv(){const quote=v=>'"'+String(v).replace(/^[=+@\-]/,"'$&").replace(/"/g,'""')+'"';download(new Blob(['\ufeff'+[headers,...rows].map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),filename(false,'csv'))}
 $('club').addEventListener('change',render);$('colors').addEventListener('change',render);$('lang').addEventListener('change',()=>{document.documentElement.lang=$('lang').value;try{localStorage.setItem('stats-hub-language',$('lang').value)}catch{}render()});$('copyAll').onclick=()=>copyText(false);$('copyOne').onclick=()=>copyText(true);$('copyImg').onclick=()=>img(false,true);$('copyOneImg').onclick=()=>img(true,true);$('png').onclick=()=>img(false,false);$('onePng').onclick=()=>img(true,false);$('csv').onclick=csv;
 document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);$('notice').textContent='Loading STATS HUB data…';
-async function init(){try{const response=await fetch('data/stats.json',{cache:'no-cache'});if(!response.ok)throw Error('Stats HTTP '+response.status);data=await response.json();if(data.season!=='2026-27'||!Array.isArray(data.basic)||!Array.isArray(data.players)||data.basic.length!==26)throw Error('Unexpected data schema or season');try{const n=await fetch('data/player-names-en.json',{cache:'no-cache'});if(n.ok)english=(await n.json()).names||{}}catch{}try{const b=await fetch('data/player-scout-profiles.json',{cache:'no-cache'});if(b.ok){const v=await b.json();if(v.season===data.season)profiles=v.profiles||{}}}catch{}computeBench();render();fetch("data/scout-game-boxes.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{if(d.season===data.season&&Array.isArray(d.games)){gameBoxes=d.games;showGame()}}).catch(()=>{})}catch(e){$('notice').textContent='Unable to load verified HUB data / データ取得失敗: '+e.message}}
+async function init(){try{const response=await fetch('data/stats.json',{cache:'no-cache'});if(!response.ok)throw Error('Stats HTTP '+response.status);data=await response.json();if(data.season!=='2026-27'||!Array.isArray(data.basic)||!Array.isArray(data.players)||data.basic.length!==26)throw Error('Unexpected data schema or season');try{const n=await fetch('data/player-names-en.json',{cache:'no-cache'});if(n.ok)english=(await n.json()).names||{}}catch{}try{const b=await fetch('data/player-scout-profiles.json',{cache:'no-cache'});if(b.ok){const v=await b.json();if(v.season===data.season)profiles=v.profiles||{}}}catch{}try{const r=await fetch("data/scout-game-boxes.json",{cache:"no-store"});if(r.ok){const d=await r.json();if(d.season===data.season&&Array.isArray(d.games)){gameBoxes=d.games;applyBoxSeason(d.boxSeason)}}}catch{}computeBench();render()}catch(e){$('notice').textContent='Unable to load verified HUB data / データ取得失敗: '+e.message}}
 try{$('lang').value=localStorage.getItem('stats-hub-language')==='en'?'en':'ja';document.documentElement.lang=$('lang').value}catch{}
 init();
 </script></body></html>
