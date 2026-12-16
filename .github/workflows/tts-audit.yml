@@ -6,14 +6,18 @@ on:
   push:
     paths:
       - scripts/tts_probe.py
+      - scripts/tts_intervals.py
       - tests/test_tts_probe.py
       - .github/workflows/tts-audit.yml
 permissions:
   contents: read
+concurrency:
+  group: tts-official-audit
+  cancel-in-progress: false
 jobs:
   tts-audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +26,12 @@ jobs:
       - name: Test conservative event parser
         run: python -m unittest discover -s tests -p test_tts_probe.py -v
       - name: Audit representative games covering all 26 clubs
-        run: python scripts/tts_probe.py --max-games 16
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            python scripts/tts_probe.py --max-games 16
+          else
+            python scripts/tts_probe.py --season
+          fi
       - name: Preserve diagnostic result
         if: always()
         uses: actions/upload-artifact@v4

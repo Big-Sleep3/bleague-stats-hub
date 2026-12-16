@@ -14,6 +14,10 @@ import time
 import urllib.request
 from collections import Counter
 from pathlib import Path
+if __package__:
+    from .tts_intervals import reverse_audit, coverage
+else:
+    from tts_intervals import reverse_audit, coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 FGA_CODES = {1, 2, 3, 4, 5, 6}
@@ -316,8 +320,11 @@ def audit_game(fixture, raw):
     # Neither version is published as a league metric without fuller audit.
     chronological_sample = sample_intervals(pbp, ordering="clock")
     sample = chronological_sample
+    score = scoring_event_reconstruction(pbp, fixture)
+    box_ok = score.get("shot_box_matches") and score.get("final_score_matches")
+    intervals = reverse_audit(pbp, sample, bool(box_ok))
     return {"game_id": gid, "date": fixture["date"], "events": len(pbp),
-            "verified_fga": shots, "clutch_clock_audit": {**clutch_clock_audit(pbp), "score_progression": score_progression_audit(pbp, fixture), "scoring_reconstruction": scoring_event_reconstruction(pbp, fixture)}, "sample_count": len(sample),
+            "verified_fga": shots, "clutch_clock_audit": {**clutch_clock_audit(pbp), "score_progression": score_progression_audit(pbp, fixture), "scoring_reconstruction": score}, "interval_audit": intervals, "sample_count": len(sample),
             "raw_order_sample_count": len(event_order_sample),
             "raw_order_error": raw_order_error,
             "source_event_clock_order": "quarter / clock desc / event No",
@@ -337,6 +344,7 @@ def audit_game(fixture, raw):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-games", type=int, default=3)
+    parser.add_argument("--season", action="store_true", help="Audit every cached finished fixture")
     parser.add_argument("--output", default="data/tts-diagnostics.json")
     args = parser.parse_args()
     cache = json.loads((ROOT / "data/defense-games.json").read_text(encoding="utf-8"))
@@ -344,7 +352,7 @@ def main():
     # while covering all 26 clubs when possible. Prefer unseen clubs first.
     available = sorted(cache["games"].values(), key=lambda g: (g.get("date", ""), g["game_id"]), reverse=True)
     fixtures, seen = [], set()
-    cap = max(0, min(args.max_games, 26))
+    cap = len(available) if args.season else max(0, min(args.max_games, 26))
     while available and len(fixtures) < cap:
         best = max(range(len(available)), key=lambda i: (
             len({available[i]["home_abbr"], available[i]["away_abbr"]} - seen),
@@ -359,18 +367,25 @@ def main():
         except Exception as exc:
             results.append({"game_id": game["game_id"], "status": "rejected",
                             "error": str(exc)[:250], "publishable": False})
+        if (i+1) % 16 == 0 or i+1 == len(fixtures):
+            progress = coverage(fixtures[:i+1], results)
+            print("TTS coverage", i+1, json.dumps({k:v for k,v in progress.items() if k != "clubs"}), flush=True)
         if i < len(fixtures) - 1:
             time.sleep(1.1)
-    output = {"schema": 1, "purpose": "non_publication_validation",
+    summary = coverage(fixtures, results)
+    output = {"interval_coverage": summary, "schema": 1, "purpose": "non_publication_validation",
               "description": "Event-clock experimental sample only. Does not cover all shots or official impactmetrics TTS.",
               "sampled_clubs": sorted(seen),
               "games": results}
     target = ROOT / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(output, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print("TTS clubs", json.dumps(summary["clubs"], ensure_ascii=False))
     print(json.dumps({"games": len(results), "rejected": sum(x["status"] == "rejected" for x in results),
                       "sampled_clubs": len(seen),
                       "clutch_clock_audits": [{"game_id": x["game_id"], **x["clutch_clock_audit"]}
-                          for x in results if "clutch_clock_audit" in x]}, ensure_ascii=False))
+                          for x in results[:16] if "clutch_clock_audit" in x]}, ensure_ascii=False))
+    if any(x["status"] == "rejected" for x in results) or summary["reasons"].get("box_mismatch") or not results:
+        raise SystemExit("Incomplete TTS audit. See diagnostics.")
 if __name__ == "__main__":
     main()

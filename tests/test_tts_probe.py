@@ -1,11 +1,45 @@
 """Synthetic guards for Time-to-Shot diagnostic PBP collector."""
 import unittest
+from scripts.tts_intervals import reverse_audit, coverage
 from scripts.tts_probe import clock_seconds, sample_intervals, verified_shots, audit_game, clutch_clock_audit
 
 def e(no, code, rest, side=1, period=1):
     return {"No":no,"ActionCD1":code,"RestTime":rest,"HomeAway":side,"Period":period}
 
 class TimeToShotProbeTests(unittest.TestCase):
+    def test_reverse_seconds_and_box(self):
+        rows=[e(1,9,"09:50"),e(2,1,"09:35"),e(3,5,"09:21",2)]
+        forward=sample_intervals(rows)
+        got=reverse_audit(rows,forward,True)
+        self.assertEqual(got["by_side"]["home"],{"matched_dreb":1})
+        self.assertEqual(got["by_side"]["away"],{"made_fg_inbound":1})
+        self.assertFalse(got["publishable"])
+        forward[0]["seconds"]+=1
+        self.assertEqual(reverse_audit(rows,forward,True)["by_side"]["home"],{"forward_disagreement":1})
+        self.assertEqual(reverse_audit(rows,forward,False)["by_side"]["home"],{"box_mismatch":1})
+
+    def test_reverse_ambiguity(self):
+        for rows,reason in [
+            ([e(1,9,"09:50"),e(2,1,"09:50")],"same_clock_shot"),
+            ([e(1,10,"09:50"),e(2,1,"09:35")],"invalid_interval"),
+            ([e(1,9,"09:50"),e(1,1,"09:40")],"duplicate_shot_no"),
+            ([e(1,9,"00:03"),e(2,1,"09:58",period=2)],"period_start"),
+            ([e(1,9,"09:50"),e(2,22,"09:47"),e(3,1,"09:40")],"prior_action_22")]:
+            self.assertEqual(reverse_audit(rows,sample_intervals(rows),True)["by_side"]["home"],{reason:1})
+        with self.assertRaises(ValueError):
+            reverse_audit([e(1,1,"05:01",period=5)],[],True)
+
+    def test_defense_mirrors_offense_including_rejected_games(self):
+        fixture={"game_id":"1","home_abbr":"A","away_abbr":"B","home":{"box":{"FGA":1}},"away":{"box":{"FGA":0}}}
+        rows=[e(1,14,"09:50"),e(2,1,"09:43")]
+        result={"game_id":"1","interval_audit":reverse_audit(rows,sample_intervals(rows),True)}
+        report=coverage([fixture],[result])
+        self.assertEqual(report["clubs"]["A"]["offense"],{"matched_steal":1})
+        self.assertEqual(report["clubs"]["B"]["defense"],report["clubs"]["A"]["offense"])
+        self.assertEqual(coverage([fixture],[{"game_id":"1"}])["reasons"],{"rejected_game":1})
+        fixture["home"]["box"]["FGA"]=2
+        with self.assertRaises(ValueError):
+            coverage([fixture],[result])
     def test_clock(self):
         self.assertEqual(clock_seconds("09:48"),588)
         self.assertIsNone(clock_seconds("10:99"))
