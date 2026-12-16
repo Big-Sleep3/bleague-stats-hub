@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,3 +54,40 @@ jobs:
           name: scout-box
           path: box.json
           retention-days: 2
+      - name: Reconcile season player lines for the visiting club
+        run: |
+          python - <<'PY'
+          from scripts.tts_probe import fetch_v2, scoring_event_reconstruction
+          from scripts.update_defense import normalize_game, now_jst
+          import time,json
+          latest=json.load(open("data/scout-game-boxes.json"))["games"]
+          cache=json.load(open("data/defense-games.json"))["games"]
+          for g in latest:
+              cache.setdefault(g["game_id"],g)
+          key=str(json.load(open("box.json"))["Summaries"][0]["ScheduleKey"])
+          if key not in cache:
+              print("No matching season schedule")
+              exit()
+          club=cache[key]["away_abbr"]
+          games=[]
+          for g in sorted(cache.values(),key=lambda g:g["date"]):
+              if club not in (g["home_abbr"],g["away_abbr"]):continue
+              time.sleep(1.1)
+              raw=fetch_v2(g["game_id"])
+              verified=normalize_game(raw,g,now_jst())
+              side="Home" if club==g["home_abbr"] else "Away"
+              rows=[r for r in raw[side+"Boxscores"] if r["PeriodCategory"]==18]
+              total,=[r for r in rows if r["Category"]==3]
+              assert total["Point"]==verified[side.lower()]["box"]["PTS"]
+              for k in "Point PT2M PT2A PT3M PT3A FTM FTA RB_OFF RB_DEF AS TO ST BS".split():
+                  assert sum(r[k] or 0 for r in rows if r["Category"] in (1,2))==total[k],(g["game_id"],k)
+              games.append(dict(game_id=g["game_id"],date=g["date"],pts=total["Point"],rows=[r for r in rows if r["Category"]==1]))
+          print(club,len(games),sum(g["pts"] for g in games))
+          json.dump(games,open("season-box.json","w"),ensure_ascii=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: season-box
+          path: season-box.json
+          retention-days: 2
+          if-no-files-found: ignore
