@@ -49,7 +49,46 @@
     }).catch(()=>({}));
     return namesPromise;
   }
-  function verifiedName(p,map){const id=String(p?.url||'').match(/[?&]PlayerID=(\d+)/)?.[1];return id?map[id]||'':''}
+  // 2026-27 opening snapshot only. Name source: https://www.bleague.jp/roster_detail/?PlayerID={id}
+  // The club key identifies the PDF row, not a player's current registration.
+  const openingNames = new Map([
+    ['秋田ノーザンハピネッツ|リード・トラビス', ['33095', 'Reid Travis']],
+    ['茨城ロボッツ|中村 功平', ['18845', 'Kohei Nakamura']],
+    ['茨城ロボッツ|久岡 幸太郎', ['18478', 'Kotaro Hisaoka']],
+    ['茨城ロボッツ|平尾 充庸', ['8561', 'Atsunobu Hirao']],
+    ['宇都宮ブレックス|田臥 勇太', ['8650', 'Yuta Tabuse']],
+    ['宇都宮ブレックス|石川 裕大', ['51000425', 'Yudai Ishikawa']],
+    ['アルティーリ千葉|ブランドン・アシュリー', ['51000189', 'Brandon Ashley']],
+    ['アルティーリ千葉|エヴァンス ルーク', ['9418', 'Luke Evans']],
+    ['千葉ジェッツ|菅野 ブルース', ['51000431', 'Bruce Kanno']],
+    ['千葉ジェッツ|ネイト・ウィリアムズ', ['51000641', 'Nate Williams']],
+    ['千葉ジェッツ|ルーク・メイ', ['51000374', 'Luke Maye']],
+    ['東京サンロッカーズ|ラウリー・アルキンズ', ['51000515', 'Rawle Alkins']],
+    ['東京サンロッカーズ|大森 康瑛', ['55000162', 'Kouei Omori']],
+    ['川崎ブレイブサンダース|伊久江 ロイ英輝', ['51000491', 'Roy Hideki Igwe']],
+    ['横浜ビー・コルセアーズ|兪 龍海', ['5100000025', 'Tatsumi Yu']],
+    ['横浜ビー・コルセアーズ|谷口 光貴', ['8488', 'Hiroki Taniguchi']],
+    ['富山グラウジーズ|水戸 健史', ['8501', 'Takeshi Mito']],
+    ['シーホース三河|西田 公陽', ['51000362', 'Koyo Nishida']],
+    ['名古屋ダイヤモンドドルフィンズ|今西 優斗', ['51000222', 'Yuto Imanishi']],
+    ['滋賀レイクス|田中 流嘉州', ['51000590', 'Lucas Tanaka']],
+    ['大阪エヴェッサ|青木 保憲', ['15817', 'Yasunori Aoki']],
+    ['大阪エヴェッサ|合田 怜', ['8690', 'Rei Goda']],
+    ['大阪エヴェッサ|ダモンテ・ドッド', ['43452', 'Damonte Dodd']],
+    ['神戸ストークス|ジェイレン・マクダニエルズ', ['51000636', 'Jalen McDaniels']],
+    ['島根スサノオマジック|ジェームズ・マイケル・マカドゥ', ['32992', 'James Michael McAdoo']],
+    ['長崎ヴェルカ|大友 隆太郎', ['10872', 'Ryutaro Otomo']],
+    ['長崎ヴェルカ|岩下 准平', ['51000586', 'Junpei Iwashita']],
+    ['琉球ゴールデンキングス|平良 宗龍', ['55000079', 'Shutatsu Taira']],
+    ['琉球ゴールデンキングス|グラント・ジェレット', ['18430', 'Grant Jerrett']]
+  ]);
+  function verifiedName(p,map){
+    const id=String(p?.url||'').match(/[?&]PlayerID=(\d+)/)?.[1];
+    if(id && map[id])return map[id];
+    if(p?.category!=='B.PREMIER'||p.contract?.sourceType!=='league'||p.openingStatus==='post_opening')return '';
+    const entry=openingNames.get(p.club+'|'+p.name);
+    return entry&&(!id||id===entry[0])?entry[1]:'';
+  }
   const baseNote='B.LEAGUE公式 2026-27開幕時点。オプション年は保証年を意味しない。';
   function note(raw,lang){if(lang!=='en'||!raw)return raw;
     return notes[raw]||null;
