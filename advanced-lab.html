@@ -120,6 +120,8 @@ const ui={
 ja:{desc:"公式取得値と、公式平均値から計算した派生指標を比較する実験版。選手タブで『シュート構成』のみ表示も可能。",search:"クラブ・選手を検索",team:"クラブ アドバンスドスタッツ",player:"選手 アドバンスドスタッツ",legend:"数値の種類・解釈",note:"公式: B.LEAGUE掲載値。算出*: 公式の1試合平均（小数丸め）から再計算した参考値で、正確な通算値と一致するとは限りません。2P Ratio*=2PA÷FGA、3P Ratio*=3PA÷FGA（試投構成比）。2P・3P・FT得点比率*=各得点を［2×2PM＋3×3PM＋FTM］で割った割合（丸められた平均値による概算）。シュート構成バーは2PAと3PAの比率を視覚化し、合計100%となるよう両試投の合計で正規化。0試投・欠損は — 。2P Ratioと3P Ratioは公式の小数丸めにより合計が100%と前後する場合があります。TOV%* は TOV÷(FGA＋0.44×FTA＋TOV) によるBOX上の概算。",rows:"件",upd:"公式掲載",got:"実データ取得"},
 en:{desc:"Official and derived statistics. Choose Shot Profile on the player tab to compare shot frequency and scoring mix.",search:"Search clubs or players",team:"Team Advanced Stats",player:"Player Advanced Stats",legend:"Data quality and definitions",note:"Official: B.LEAGUE published stats. Derived*: calculated from rounded per-game averages, so exact season totals may differ. 2P Ratio*=2PA/FGA and 3P Ratio*=3PA/FGA (attempt frequency). 2P/3P/FT Scoring%*=2×2PM, 3×3PM and FTM divided by their summed approximate points. Shot Mix bar normalizes 2PA+3PA to 100%. Zero attempts or missing data show —. Attempt ratios may sum slightly above/below 100% due to rounding. TOV%* is estimated as TOV/(FGA+0.44×FTA+TOV).",rows:"rows",upd:"Official posting",got:"Actual retrieval"}};
 const teamNamesEn={"滋賀":"Shiga","名古屋D":"Nagoya D","東京SR":"Sunrockers Shibuya","仙台":"Sendai","群馬":"Gunma","京都":"Kyoto","琉球":"Ryukyu","三遠":"San-en","大阪":"Osaka","長崎":"Nagasaki","北海道":"Hokkaido","広島":"Hiroshima","横浜BC":"Yokohama BC","神戸":"Kobe","佐賀":"Saga","富山":"Toyama","島根":"Shimane","宇都宮":"Utsunomiya","A東京":"Alvark Tokyo","秋田":"Akita","茨城":"Ibaraki","信州":"Shinshu","千葉J":"Chiba Jets","三河":"Mikawa","川崎":"Kawasaki","A千葉":"Altiri Chiba"};
+try{state.lang=localStorage.getItem("stats-hub-language")==="en"?"en":"ja"}catch{}
+document.documentElement.lang=state.lang;
 const teamLabel=(name,lang)=>lang==="en"?(teamNamesEn[name]||name):name;
 function makeRows(d){
  const basic=new Map(d.basic.map(x=>[x.abbr,x]));
@@ -308,7 +310,7 @@ window.addEventListener("hashchange",()=>{
 });
 $("query").addEventListener("input",e=>{state.query=e.target.value;render()});
 $("metric").onchange=e=>{state.sort=e.target.value;state.desc=true;render()};
-$("langBtn").onclick=()=>{state.lang=state.lang==="ja"?"en":"ja";render()};
+$("langBtn").onclick=()=>{state.lang=state.lang==="ja"?"en":"ja";try{localStorage.setItem("stats-hub-language",state.lang)}catch{}render()};
 $("csvBtn").onclick=()=>{const columns=shownColumns(),table=rows();const esc=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
  const lines=[columns.map(c=>esc(c[state.lang==="ja"?1:2])).join(",")];
  for(const r of table)lines.push(columns.map(c=>esc(fmt(c[0]==="label"?(state.lang==="ja"?r.labelJa:r.labelEn):c[0]==="club"?(state.lang==="ja"?r.clubJa:r.clubEn):c[0]==="abbr"?(state.lang==="ja"?r.abbrJa:r.abbrEn):c[3]==="mix"&&r.shotmix?("2P "+r.shotmix.two.toFixed(1)+"% / 3P "+r.shotmix.three.toFixed(1)+"%"):r[c[0]],c[3]))).join(","));

@@ -57,82 +57,82 @@ tr:hover td{background:#f5fafb}
 body{font-family:"Hiragino Kaku Gothic StdN","ヒラギノ角ゴ StdN","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}button,input,select,textarea,table{font-family:inherit}table,td,th,input{font-variant-numeric:tabular-nums}h1{font-family:"Barlow Condensed","Hiragino Kaku Gothic StdN","Hiragino Sans",sans-serif;font-weight:800;letter-spacing:.015em}#hubGlobalNav{font-family:"Hiragino Kaku Gothic StdN","Hiragino Sans",Meiryo,sans-serif}
 h1,h1 span{font-family:"Barlow Condensed","Arial Narrow","Hiragino Sans",sans-serif!important;font-weight:800!important}h1{font-size:clamp(32px,4vw,52px);letter-spacing:.025em} </style>
 <link rel="stylesheet" href="../hub-nav.css?v=20261201"><script defer src="../hub-nav.js?v=20261201"></script>
-</head><body>
+<script src="./display-language.js?v=20261216"></script></head><body>
 <header><small>DATA & RECRUITING / 2026–27 / EXPERIMENTAL MODEL</small>
 <h1 id="title">選手年俸シナリオ・ラボ</h1>
 <p id="subtitle">公開成績・クラブ総報酬・過去の人件費から仮想的に配分。実年俸ではない。</p></header>
 <main>
-<div class="toolbar"><a href="./index.html">← 契約HUB</a><a href="./salary.html">クラブ報酬・キャップ</a>
+<div class="toolbar"><a href="./index.html"><span data-ja="← 契約HUB" data-en="← Contract Hub">← 契約HUB</span></a><a href="./salary.html"><span data-ja="クラブ報酬・キャップ" data-en="Club compensation / cap">クラブ報酬・キャップ</span></a>
 <button type="button" id="ja">日本語</button><button type="button" id="en">English</button>
 <span id="status" class="status" role="status">公式データを読み込み中…</span></div>
 <div id="disclaimer" class="warning">実年俸を示すものではない未検証シナリオ。過去の人件費は選手以外のスタッフ分も含む。</div>
 <section class="section">
-<h2>MODEL ASSUMPTIONS — 配分条件</h2>
+<h2><span data-ja="MODEL ASSUMPTIONS — 配分条件" data-en="MODEL ASSUMPTIONS">MODEL ASSUMPTIONS — 配分条件</span></h2>
 <div class="controls">
-<label>仮定する選手配分比率 <span id="poolLabel">84%</span>
+<label><span data-ja="仮定する選手配分比率" data-en="Assumed player allocation share">仮定する選手配分比率</span> <span id="poolLabel">84%</span>
 <input id="pool" type="range" min="65" max="95" value="84" step="1"></label>
 <label style="flex-direction:row;align-items:center;gap:8px;font-size:13px">
-<input id="historical" type="checkbox" checked> 過去のトップチーム人件費で微調整</label>
+<input id="historical" type="checkbox" checked> <span data-ja="過去のトップチーム人件費で微調整" data-en="Adjust slightly using prior top-team payroll">過去のトップチーム人件費で微調整</span></label>
 </div>
-<div class="hint">2026-27クラブみなし報酬総額 × 仮定の配分比率 × 過去の人件費補正を、選手の出場時間・得点・効率などで按分。補正幅は最大±6%。2023-24・2024-25・2025-26の3季の公式人件費を参照。過去の人件費自体を選手の給与とみなしていない。</div>
+<div class="hint"><span data-ja="2026-27クラブみなし報酬総額 × 仮定の配分比率 × 過去の人件費補正を、選手の出場時間・得点・効率などで按分。補正幅は最大±6%。2023-24・2024-25・2025-26の3季の公式人件費を参照。過去の人件費自体を選手の給与とみなしていない。" data-en="Allocate the 2026–27 club fixed compensation × assumed allocation share × historical payroll adjustment using minutes, scoring and efficiency. Adjustment capped at ±6%, based on official 2023–24, 2024–25 and 2025–26 payroll. Historical payroll is not treated as player salary.">2026-27クラブみなし報酬総額 × 仮定の配分比率 × 過去の人件費補正を、選手の出場時間・得点・効率などで按分。補正幅は最大±6%。2023-24・2024-25・2025-26の3季の公式人件費を参照。過去の人件費自体を選手の給与とみなしていない。</span></div>
 <div class="summary">
-<div class="stat"><strong id="activeCount">—</strong><span>モデル対象（開幕時点・掲載継続）</span></div>
-<div class="stat"><strong id="matchedCount">—</strong><span>現行成績を照合できた人数</span></div>
-<div class="stat"><strong id="visibleCount">—</strong><span>現在の表示件数</span></div>
+<div class="stat"><strong id="activeCount">—</strong><span><span data-ja="モデル対象（開幕時点・掲載継続）" data-en="Model cohort (opening roster, still listed)">モデル対象（開幕時点・掲載継続）</span></span></div>
+<div class="stat"><strong id="matchedCount">—</strong><span><span data-ja="現行成績を照合できた人数" data-en="Players with matched current stats">現行成績を照合できた人数</span></span></div>
+<div class="stat"><strong id="visibleCount">—</strong><span><span data-ja="現在の表示件数" data-en="Displayed records">現在の表示件数</span></span></div>
 </div>
-<p class="hint">PO/TOと年俸は直接対応しない。登録抹消済み5人の年額配分は対象外。B.ONE・B.NEXTは今回の試作対象外。</p>
+<p class="hint"><span data-ja="PO/TOと年俸は直接対応しない。登録抹消済み5人の年額配分は対象外。B.ONE・B.NEXTは今回の試作対象外。" data-en="PO/TO does not determine salary. Five deregistered opening-roster players are excluded. B.ONE and B.NEXT are outside this prototype.">PO/TOと年俸は直接対応しない。登録抹消済み5人の年額配分は対象外。B.ONE・B.NEXTは今回の試作対象外。</span></p>
 </section>
 <section class="section">
 <div class="detail-top">
-<div><h2>選手別の仮想配分シナリオ</h2><p class="hint">金額は円表示。レンジ幅は恣意的な不確実性設定で、統計的な信頼区間ではない。</p></div>
-<button type="button" id="export" class="button">シナリオCSV ↓</button>
+<div><h2><span data-ja="選手別の仮想配分シナリオ" data-en="Hypothetical player allocations">選手別の仮想配分シナリオ</span></h2><p class="hint"><span data-ja="金額は円表示。レンジ幅は恣意的な不確実性設定で、統計的な信頼区間ではない。" data-en="Amounts in JPY. Ranges are assumed uncertainty bands, not statistical confidence intervals.">金額は円表示。レンジ幅は恣意的な不確実性設定で、統計的な信頼区間ではない。</span></p></div>
+<button type="button" id="export" class="button"><span data-ja="シナリオCSV ↓" data-en="Scenario CSV ↓">シナリオCSV ↓</span></button>
 </div>
 <div class="controls">
-<label>クラブ<select id="club"><option value="">全26クラブ</option></select></label>
-<label>選手<input type="search" id="search" placeholder="選手名で検索"></label>
-<label>順位の基準<select id="sort"><option value="high">シナリオ中心額</option><option value="ppg">PPG</option><option value="minpg">MIN/G</option></select></label>
-<label>順序<select id="direction"><option value="desc">↓ 高い順</option><option value="asc">↑ 低い順</option></select></label>
+<label><span data-ja="クラブ" data-en="Club">クラブ</span><select id="club"><option value="" data-ja="全26クラブ" data-en="All 26 clubs">全26クラブ</option></select></label>
+<label><span data-ja="選手" data-en="Player">選手</span><input type="search" id="search" placeholder="選手名で検索"></label>
+<label><span data-ja="順位の基準" data-en="Sort by">順位の基準</span><select id="sort"><option value="high" data-ja="シナリオ中心額" data-en="Scenario midpoint">シナリオ中心額</option><option value="ppg">PPG</option><option value="minpg">MIN/G</option></select></label>
+<label><span data-ja="順序" data-en="Direction">順序</span><select id="direction"><option value="desc" data-ja="↓ 高い順" data-en="↓ High to low">↓ 高い順</option><option value="asc" data-ja="↑ 低い順" data-en="↑ Low to high">↑ 低い順</option></select></label>
 </div>
-<div class="scroll"><table><thead><tr><th>選手</th><th>クラブ</th><th>GP</th><th>MIN/G</th><th>PTS/G</th><th>推定ではないモデル配分レンジ</th><th>25-26人件費</th></tr></thead><tbody id="rows"><tr><td colspan="7">読み込み中…</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th><span data-ja="選手" data-en="Player">選手</span></th><th><span data-ja="クラブ" data-en="Club">クラブ</span></th><th>GP</th><th>MIN/G</th><th>PTS/G</th><th><span data-ja="推定ではないモデル配分レンジ" data-en="Model allocation range (not actual pay)">推定ではないモデル配分レンジ</span></th><th><span data-ja="25-26人件費" data-en="25–26 payroll">25-26人件費</span></th></tr></thead><tbody id="rows"><tr><td colspan="7">読み込み中…</td></tr></tbody></table></div>
 </section>
 <section class="section">
-<h2 id="detailHeading">選手別のシナリオ内訳</h2>
+<h2 id="detailHeading"><span data-ja="選手別のシナリオ内訳" data-en="Player scenario breakdown">選手別のシナリオ内訳</span></h2>
 <div id="detailName" style="font-weight:850;font-size:17px">—</div>
 <p id="detailStats" class="hint">—</p>
 <div class="detail-top">
-<div><div class="hint">MODEL MIDPOINT / 仮想中心額</div><div class="money" id="center">—</div></div>
-<div><div class="hint">UNVERIFIED RANGE / 仮想レンジ</div><div class="range" id="range">—</div></div>
+<div><div class="hint"><span data-ja="MODEL MIDPOINT / 仮想中心額" data-en="MODEL MIDPOINT">MODEL MIDPOINT / 仮想中心額</span></div><div class="money" id="center">—</div></div>
+<div><div class="hint"><span data-ja="UNVERIFIED RANGE / 仮想レンジ" data-en="UNVERIFIED RANGE">UNVERIFIED RANGE / 仮想レンジ</span></div><div class="range" id="range">—</div></div>
 </div>
 <p id="confidence" class="hint"></p>
 <div class="finance">
-<div><small>2026-27 みなし報酬総額（選手契約など）</small><strong id="cap">—</strong></div>
-<div><small>2025-26 トップチーム人件費</small><strong id="history25">—</strong></div>
-<div><small>2024-25 トップチーム人件費</small><strong id="history24">—</strong></div>
-<div><small>2023-24 トップチーム人件費</small><strong id="history23">—</strong></div>
+<div><small><span data-ja="2026-27 みなし報酬総額（選手契約など）" data-en="2026–27 fixed compensation (player contracts, etc.)">2026-27 みなし報酬総額（選手契約など）</span></small><strong id="cap">—</strong></div>
+<div><small><span data-ja="2025-26 トップチーム人件費" data-en="2025–26 top-team payroll">2025-26 トップチーム人件費</span></small><strong id="history25">—</strong></div>
+<div><small><span data-ja="2024-25 トップチーム人件費" data-en="2024–25 top-team payroll">2024-25 トップチーム人件費</span></small><strong id="history24">—</strong></div>
+<div><small><span data-ja="2023-24 トップチーム人件費" data-en="2023–24 top-team payroll">2023-24 トップチーム人件費</span></small><strong id="history23">—</strong></div>
 </div>
-<p class="hint">過去人件費による補正：<strong id="impact">—</strong>（前年とその前の実績から最大±6%の小幅調整）</p>
+<p class="hint"><span data-ja="過去人件費による補正：" data-en="Historical payroll adjustment:">過去人件費による補正：</span><strong id="impact">—</strong><span data-ja="（前年とその前の実績から最大±6%の小幅調整）" data-en="(small adjustment, capped at ±6%, using previous payroll figures)">（前年とその前の実績から最大±6%の小幅調整）</span></p>
 <div class="divider"></div>
-<h2 style="font-size:16px">手入力の仮想条件（公式・SNSの事実として保存しない）</h2>
+<h2 style="font-size:16px"><span data-ja="手入力の仮想条件（公式・SNSの事実として保存しない）" data-en="Manual hypothetical inputs (not saved as official or social-media facts)">手入力の仮想条件（公式・SNSの事実として保存しない）</span></h2>
 <div class="controls">
 <label>Career scenario<select id="career">
-<option value="none">未設定・加点なし</option>
-<option value="domestic">国内主要実績があると仮定</option>
-<option value="national">代表歴があると仮定</option>
-<option value="international">欧州・海外主要実績があると仮定</option>
-<option value="nba">NBA級実績があると仮定</option>
+<option value="none" data-ja="未設定・加点なし" data-en="Not set / no adjustment">未設定・加点なし</option>
+<option value="domestic" data-ja="国内主要実績があると仮定" data-en="Assume major domestic achievements">国内主要実績があると仮定</option>
+<option value="national" data-ja="代表歴があると仮定" data-en="Assume national team experience">代表歴があると仮定</option>
+<option value="international" data-ja="欧州・海外主要実績があると仮定" data-en="Assume major overseas experience">欧州・海外主要実績があると仮定</option>
+<option value="nba" data-ja="NBA級実績があると仮定" data-en="Assume NBA-level achievements">NBA級実績があると仮定</option>
 </select></label>
 <label>SNS follower scenario<input type="number" min="0" max="999999999" step="1" id="followers" placeholder="未入力（実測していない）"></label>
 </div>
-<p class="hint">キャリア・SNSは未収集。上の値は選んだ選手にだけ適用する仮想ケースで、実際のキャリア歴やフォロワー数を表すものではない。競技能力と商業価値を混同しないため、SNS補正は最大+6%。</p>
+<p class="hint"><span data-ja="キャリア・SNSは未収集。上の値は選んだ選手にだけ適用する仮想ケースで、実際のキャリア歴やフォロワー数を表すものではない。競技能力と商業価値を混同しないため、SNS補正は最大+6%。" data-en="Career and social data have not been collected. Inputs apply only to the selected player and do not represent actual experience or follower counts. Social adjustment is capped at +6% to distinguish commercial value from performance.">キャリア・SNSは未収集。上の値は選んだ選手にだけ適用する仮想ケースで、実際のキャリア歴やフォロワー数を表すものではない。競技能力と商業価値を混同しないため、SNS補正は最大+6%。</span></p>
 <div class="divider"></div>
-<h2 style="font-size:16px">公式データの出典</h2>
+<h2 style="font-size:16px"><span data-ja="公式データの出典" data-en="Official data sources">公式データの出典</span></h2>
 <div class="sources">
-<a id="sourceNew" href="https://www.bleague.jp/files/user/2026-27_salary.pdf" target="_blank" rel="noopener">2026-27 クラブみなし報酬総額</a>
-<a id="sourceOld" href="https://www.bleague.jp/files/user/about/pdf/financial_settlement_2025.pdf" target="_blank" rel="noopener">過去シーズン・トップチーム人件費</a>
-<a href="https://www.bleague.jp/about/management/" target="_blank" rel="noopener">B.LEAGUE経営情報</a>
+<a id="sourceNew" href="https://www.bleague.jp/files/user/2026-27_salary.pdf" target="_blank" rel="noopener"><span data-ja="2026-27 クラブみなし報酬総額" data-en="2026–27 club fixed compensation">2026-27 クラブみなし報酬総額</span></a>
+<a id="sourceOld" href="https://www.bleague.jp/files/user/about/pdf/financial_settlement_2025.pdf" target="_blank" rel="noopener"><span data-ja="過去シーズン・トップチーム人件費" data-en="Historical top-team payroll">過去シーズン・トップチーム人件費</span></a>
+<a href="https://www.bleague.jp/about/management/" target="_blank" rel="noopener"><span data-ja="B.LEAGUE経営情報" data-en="B.LEAGUE financial information">B.LEAGUE経営情報</span></a>
 </div>
-<p class="hint">年度末が3月・6月・12月と異なるクラブがあるため、前年同士の比較にも注意。2026-27の個人給与は未公開。</p>
+<p class="hint"><span data-ja="年度末が3月・6月・12月と異なるクラブがあるため、前年同士の比較にも注意。2026-27の個人給与は未公開。" data-en="Fiscal year ends differ (March, June or December). Compare historical figures with caution. Individual 2026–27 pay is not public.">年度末が3月・6月・12月と異なるクラブがあるため、前年同士の比較にも注意。2026-27の個人給与は未公開。</span></p>
 </section>
 </main>
-<script src="./salary-model.js?v=20261201" defer></script>
+<script src="./salary-model.js?v=20261216-language" defer></script>
 </body></html>

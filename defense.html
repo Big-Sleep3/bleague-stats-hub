@@ -97,6 +97,7 @@ fields.forEach(function(f){f.push(fieldGroup(f[0]))});
 var data=null,lang="ja",mode="avg",order="opp_oreb_pct",sortDirection="asc",filter="",group="all",period="season";
 var enNames={"信州":"Shinshu","千葉J":"Chiba Jets","A東京":"Alvark Tokyo","東京SR":"Sunrockers","群馬":"Gunma","宇都宮":"Utsunomiya","三遠":"San-en","三河":"Mikawa","名古屋D":"Nagoya D","京都":"Kyoto","琉球":"Ryukyu","広島":"Hiroshima","島根":"Shimane","長崎":"Nagasaki","北海道":"Hokkaido","仙台":"Sendai","秋田":"Akita","茨城":"Ibaraki","富山":"Toyama","川崎":"Kawasaki","横浜BC":"Yokohama","A千葉":"Altiri Chiba","滋賀":"Shiga","大阪":"Osaka","神戸":"Kobe","佐賀":"Saga"};
 function el(id){return document.getElementById(id)}
+try{lang=localStorage.getItem("stats-hub-language")==="en"?"en":"ja"}catch{}
 function t(ja,en){return lang==="ja"?ja:en}
 function name(r){return lang==="ja"?r.name:(enNames[r.abbr]||r.abbr)}
 function fName(f){return f[lang==="ja"?1:2]}
@@ -155,7 +156,7 @@ if(!tbody.children.length){var r=document.createElement("tr"),td=cell("td",t("�
 function saveCSV(){if(!data)return;var lines=[[t("順位","Rank"),t("クラブ","Club"),"Verified GP","Expected GP"].concat(fields.map(fName))];visible().forEach(function(r){lines.push([r._defenseRank||"",name(r),periodGP(r),r.expected_gp].concat(fields.map(function(f){var v=value(r,f[0]);return v==null?"":(f[3]==="pct"?v*100:v).toFixed(2)})))});
 var csv="\uFEFF"+lines.map(function(row){return row.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
 var url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="bleague-defense-2026-27.csv";a.click();URL.revokeObjectURL(url)}
-el("ja").addEventListener("click",function(){lang="ja";render()});el("en").addEventListener("click",function(){lang="en";render()});
+el("ja").addEventListener("click",function(){lang="ja";try{localStorage.setItem("stats-hub-language",lang)}catch{}render()});el("en").addEventListener("click",function(){lang="en";try{localStorage.setItem("stats-hub-language",lang)}catch{}render()});
 el("avg").addEventListener("click",function(){mode="avg";render()});el("total").addEventListener("click",function(){mode="total";render()});
 el("sort").addEventListener("change",function(e){order=e.target.value;sortDirection=defaultDirection(order);if(group!=="all")group=fields.find(function(f){return f[0]===order})[5];render()});el("direction").addEventListener("change",function(e){sortDirection=e.target.value;render()});el("period").addEventListener("change",function(e){period=e.target.value;render()});el("group").addEventListener("change",function(e){group=e.target.value;render()});el("search").addEventListener("input",function(e){filter=e.target.value;render()});el("export").addEventListener("click",saveCSV);
 render();fetch("data/defense.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(function(d){if(!Array.isArray(d.clubs)||d.clubs.length!==26)throw Error("Expected 26 clubs");data=d;render()}).catch(function(e){el("health").textContent="N/A";el("summary").textContent=t("公式DEFENSEデータの取得に失敗","Could not verify official defense data");console.error(e)});

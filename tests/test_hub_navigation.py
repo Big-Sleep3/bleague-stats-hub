@@ -77,6 +77,46 @@ class HubNavigationTests(unittest.TestCase):
             self.assertFalse(errors, errors)
             browser.close()
 
+    def test_contract_language_persists_and_labels_follow_filters(self):
+        from playwright.sync_api import sync_playwright, expect
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 1450, "height": 900})
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(self.base() + "contracts/index.html")
+            page.locator("#results .name").first.wait_for(timeout=20000)
+            page.locator("#club").select_option("レバンガ北海道")
+            page.locator("#en").click()
+            expect(page.locator("#heading")).to_have_text("Player Contract Database")
+            expect(page.locator("#club option:checked")).to_have_text("Levanga Hokkaido")
+            self.assertEqual(page.locator("#club").input_value(), "レバンガ北海道")
+            expect(page.locator("#term option[value='2027']")).to_have_text("Ends 2026-27")
+            # Search is language-independent, and verified English names are primary.
+            page.locator("#query").fill("Keisei Tominaga")
+            expect(page.locator("#results .name")).to_have_text("Keisei Tominaga")
+            page.locator("#results .name").click()
+            expect(page.locator("#detail h2")).to_have_text("Keisei Tominaga")
+            expect(page.locator("#detail .drawer-head")).to_contain_text("Levanga Hokkaido")
+            page.locator("#close").click()
+            page.locator("#ja").click()
+            expect(page.locator("#results .name")).to_have_text("富永 啓生")
+            page.locator("#en").click()
+            page.goto(self.base() + "contracts/salary.html")
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+            expect(page.locator("#rows")).to_contain_text("Shinshu Brave Warriors")
+            expect(page.locator("#scenarioLink")).to_have_text("Player Salary Scenario Lab")
+            page.goto(self.base() + "contracts/salary-estimate.html")
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+            expect(page.locator("#rows")).to_contain_text("Keisei Tominaga")
+            page.goto(self.base() + "index.html#advanced")
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+            page.goto(self.base() + "recruiting/sources.html")
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+            expect(page.locator("h1")).to_have_text("Official leagues, statistics and film sources")
+            self.assertFalse(errors, errors)
+            browser.close()
+
     def test_win_loss_takeaways_render(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:

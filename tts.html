@@ -24,7 +24,7 @@ const $=id=>document.getElementById(id);
 const PUBLISHED=[["overall","Overall","Overall","time"],["dead","Off Dead Ball","Off Dead Ball","time"],["dead_share","Dead Ball %","Dead Ball %","pct"],["dreb","After DREB","After DREB","time"],["dreb_share","DREB %","DREB %","pct"],["steal","After Steal","After Steal","time"],["steal_share","Steal %","Steal %","pct"],["first","1st Shot Total","1st Shot Total","time"],["first_share","1st Shot %","1st Shot %","pct"],["oreb","After OREB","After OREB","time"],["oreb_share","OREB %","OREB %","pct"]];
 const OWN=PUBLISHED;
 const names={'北海道':'Hokkaido','仙台':'Sendai','秋田':'Akita','茨城':'Ibaraki','宇都宮':'Utsunomiya','群馬':'Gunma','A千葉':'Altiri Chiba','千葉J':'Chiba Jets','A東京':'Alvark Tokyo','東京SR':'Sunrockers Tokyo','川崎':'Kawasaki','横浜BC':'Yokohama BC','富山':'Toyama','信州':'Shinshu','三遠':'San-en','三河':'Mikawa','名古屋D':'Nagoya D','滋賀':'Shiga','京都':'Kyoto','大阪':'Osaka','神戸':'Kobe','島根':'Shimane','広島':'Hiroshima','長崎':'Nagasaki','佐賀':'Saga','琉球':'Ryukyu'};
-let data=null,reference=null,mode='pbp',side='offense',lang='ja',sort='overall',ascending=true,search='';
+let data=null,reference=null,mode='pbp',side='offense',lang='ja',sort='overall',ascending=true,search='';try{lang=localStorage.getItem('stats-hub-language')==='en'?'en':'ja'}catch{}
 function officialMetric(row,key){
  let label=key,share=false;
  if(key.endsWith('_share')){label=key.slice(0,-6);share=true}
@@ -88,7 +88,7 @@ $('verifiedMode').onclick=()=>{mode='pbp';render()};
 $('off').onclick=()=>{side='offense';render()};$('def').onclick=()=>{side='defense';render()};
 $('metric').onchange=e=>{sort=e.target.value;ascending=true;render()};$('direction').onclick=()=>{ascending=!ascending;render()};
 $('search').oninput=e=>{search=e.target.value;render()};
-$('lang').onclick=()=>{lang=lang==='ja'?'en':'ja';render();window.dispatchEvent(new Event('hub-nav-refresh'))};
+$('lang').onclick=()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem('stats-hub-language',lang)}catch{}render();window.dispatchEvent(new Event('hub-nav-refresh'))};
 $('csv').onclick=()=>{const headers=[...$('head').querySelectorAll('th')].map(x=>x.textContent);const lines=[headers,...[...$('body tr'),...$('foot tr')].map(tr=>[...tr.cells].map(td=>td.textContent))];const text='\uFEFF'+lines.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='BPREMIER_TTS_'+(mode==='reference'?'impactmetrics':'verified')+'_'+side+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
 Promise.allSettled([
  fetch('./data/tts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}),

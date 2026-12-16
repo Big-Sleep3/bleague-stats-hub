@@ -506,7 +506,7 @@ Object.assign(EN_TEXT,{
 });
 const textCache=new WeakMap();
 let language='ja';
-try { language=localStorage.getItem('bpremler-language')==='en'?'en':'ja'; } catch (_) {}
+try { language=(localStorage.getItem('stats-hub-language')||localStorage.getItem('bpremler-language'))==='en'?'en':'ja'; } catch (_) {}
 function findEnglishClub(value) {
  const v=String(value||'').trim();
  if(EN_CLUBS[v])return EN_CLUBS[v];
@@ -645,7 +645,7 @@ function translatePage(){
 function setLanguage(l){
  if(l!== 'ja' && l!=='en')return;
  language=l;
- try{localStorage.setItem('bpremler-language',l);}catch(_){}
+ try{localStorage.setItem('stats-hub-language',l);}catch(_){}
  render();
 }
 document.getElementById('langJa').addEventListener('click',()=>setLanguage('ja'));

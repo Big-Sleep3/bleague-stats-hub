@@ -2,13 +2,14 @@
 /* Illustrative allocation scenario, NOT actual or independently verified pay. */
 const $=s=>document.querySelector(s);
 let official=null,stats=null,history=null,players=[],language="ja",club="",query="",order="high",dir="desc";
+try{language=(localStorage.getItem("stats-hub-language")||localStorage.getItem("bcontract-lang"))==="en"?"en":"ja"}catch{}
 let assumedShare=.84,useHistory=true,activeKey="",career="none",followers="";
 const text=(ja,en)=>language==="ja"?ja:en;
 const norm=s=>String(s||"").normalize("NFKC").replace(/[\s　・･.-]/g,"").toLowerCase();
 const safeNum=v=>v===null||v===undefined||v===""?null:Number.isFinite(Number(v))?Number(v):null;
 const cap=(v,a,b)=>Math.min(b,Math.max(a,v));
-const jpy=x=>Number.isFinite(x)?new Intl.NumberFormat("ja-JP",{maximumFractionDigits:0}).format(Math.round(x/1000000)*1000000)+"円":"—";
-const oku=x=>Number.isFinite(x)?(x/100000).toFixed(2)+"億円":"—";
+const jpy=x=>Number.isFinite(x)?text("", "¥")+new Intl.NumberFormat(language==="ja"?"ja-JP":"en-US",{maximumFractionDigits:0}).format(Math.round(x/1000000)*1000000)+text("円",""):"—";
+const oku=x=>Number.isFinite(x)?(x/100000).toFixed(2)+text("億円"," x ¥100M"):"—";
 const mins=s=>{const m=String(s||"").match(/^(\d+):(\d\d)$/);return m?Number(m[1])+Number(m[2])/60:null};
 const val=(s,k)=>Math.max(0,safeNum(s&&s[k])||0);
 function performance(p){
@@ -77,7 +78,7 @@ function compute(){
 }
 function ordered(){
  const list=compute().filter(p=>(!club||p.abbr===club)&&(!query||
-     (p.name+" "+(p.stat?.name_en||"")+" "+p.club).toLowerCase().includes(query.toLowerCase())));
+     (p.name+" "+(p.verifiedNameEn||"")+" "+p.club+" "+ContractDisplay.club(p.club,"en")).toLowerCase().includes(query.toLowerCase())));
  list.sort((a,b)=>{
    const av=order==="ppg"?a.perf.ppg:order==="minpg"?a.perf.minpg:a.center;
    const bv=order==="ppg"?b.perf.ppg:order==="minpg"?b.perf.minpg:b.center;
@@ -88,8 +89,17 @@ function ordered(){
 function el(tag,str,cls){
  const e=document.createElement(tag);e.textContent=str;if(cls)e.className=cls;return e;
 }
+function words(){
+ document.documentElement.lang=language;
+ document.querySelectorAll("[data-ja][data-en]").forEach(e=>e.textContent=e.dataset[language]);
+ $("#search").placeholder=text("選手名で検索","Search player name");$("#followers").placeholder=text("未入力（実測していない）","Not entered (unmeasured)");
+ for(const id of ["ja","en"])$("#"+id).setAttribute("aria-pressed",String(language===id));
+ for(const o of $("#club").options)if(o.value&&stats){const t=stats.advanced.find(x=>x.abbr===o.value);if(t)o.textContent=ContractDisplay.club(t.name,language)}
+ $("#title").textContent=text("選手年俸シナリオ・ラボ","Player Salary Scenario Lab");
+ $("#subtitle").textContent=text("公開成績・クラブ総報酬・過去の人件費から仮想的に配分。実年俸ではない。","Hypothetical allocation from performance and club budgets, not actual wages.");
+}
 function render(){
- if(!official)return;
+ words();if(!official)return;
  const every=compute(),list=ordered();
  const current=every.find(x=>x.key===activeKey)||every[0];
  if(!current)return;
@@ -97,11 +107,11 @@ function render(){
  $("#rows").replaceChildren();
  for(const p of list){
    const tr=document.createElement("tr");if(p.key===activeKey)tr.className="selected";
-   const first=document.createElement("td"),btn=el("button",p.name,"player-link");
+   const first=document.createElement("td"),btn=el("button",ContractDisplay.player(p,language),"player-link");
    btn.type="button";btn.addEventListener("click",()=>{activeKey=p.key;career="none";followers="";render()});
-   first.append(btn,el("div",p.stat?.name_en||"","subtle"));tr.append(first);
-   [p.club,p.perf.gp||"—",p.perf.minpg==null?"—":p.perf.minpg.toFixed(1),
-    p.perf.ppg==null?"—":p.perf.ppg.toFixed(1),jpy(p.low)+" ～ "+jpy(p.high),
+   first.append(btn,el("div",ContractDisplay.secondary(p,language),"subtle"));tr.append(first);
+   [ContractDisplay.club(p.club,language),p.perf.gp||"—",p.perf.minpg==null?"—":p.perf.minpg.toFixed(1),
+    p.perf.ppg==null?"—":p.perf.ppg.toFixed(1),jpy(p.low)+text(" ～ "," – ")+jpy(p.high),
     oku(hist(p.abbr).y25)].forEach(v=>tr.appendChild(el("td",v)));
    $("#rows").appendChild(tr);
  }
@@ -110,9 +120,9 @@ function render(){
  $("#activeCount").textContent=every.length;
  $("#matchedCount").textContent=every.filter(p=>p.perf.verified).length;
  $("#poolLabel").textContent=Math.round(assumedShare*100)+"%";
- $("#detailName").textContent=current.name+" · "+current.club;
+ $("#detailName").textContent=ContractDisplay.player(current,language)+" · "+ContractDisplay.club(current.club,language);
  $("#center").textContent=jpy(current.center);
- $("#range").textContent=jpy(current.low)+" ～ "+jpy(current.high);
+ $("#range").textContent=jpy(current.low)+text(" ～ "," – ")+jpy(current.high);
  $("#detailStats").textContent=current.perf.verified
   ?("GP "+current.perf.gp+" / MIN "+current.perf.minpg.toFixed(1)+" / PTS "+current.perf.ppg.toFixed(1)+
       " / REB "+current.perf.rpg.toFixed(1)+" / AST "+current.perf.apg.toFixed(1))
@@ -160,6 +170,7 @@ function start(){
  ]).then(async responses=>{
    if(responses.some(r=>!r.ok))throw Error("Required official data source missing");
    [official,stats,history]=await Promise.all(responses.map(r=>r.json()));
+   const englishNames=await ContractDisplay.names();
    if(official.players.length!==719||official.salary.length!==51||
       stats.advanced.length!==26||history.clubCoverage["2025-26"]!==26)
        throw Error("Incomplete source coverage");
@@ -170,7 +181,7 @@ function start(){
    players=official.players.filter(x=>x.category==="B.PREMIER").map(p=>{
      const abbr=clubMap.get(norm(p.club));
      return {...p,key:norm(p.club)+"|"+norm(p.name)+"|"+p.number,abbr,
-        stat:statMap.get(abbr+"|"+norm(p.name))||null,capThousand:teamBudgets.get(norm(p.club))||null};
+        verifiedNameEn:ContractDisplay.verifiedName(statMap.get(abbr+"|"+norm(p.name)),englishNames),stat:statMap.get(abbr+"|"+norm(p.name))||null,capThousand:teamBudgets.get(norm(p.club))||null};
    });
    if(players.length!==350||new Set(players.map(x=>x.abbr)).size!==26)
      throw Error("Expected 350 B.PREMIER players in 26 clubs");
@@ -188,7 +199,7 @@ $("#sort").addEventListener("change",e=>{order=e.target.value;render()});
 $("#direction").addEventListener("change",e=>{dir=e.target.value;render()});
 $("#career").addEventListener("change",e=>{career=e.target.value;render()});
 $("#followers").addEventListener("input",e=>{followers=String(e.target.value).replace(/[^\d]/g,"").slice(0,9);render()});
-$("#ja").addEventListener("click",()=>{language="ja";render()});
-$("#en").addEventListener("click",()=>{language="en";render()});
+$("#ja").addEventListener("click",()=>{language="ja";try{localStorage.setItem("stats-hub-language",language)}catch{}render()});
+$("#en").addEventListener("click",()=>{language="en";try{localStorage.setItem("stats-hub-language",language)}catch{}render()});
 $("#export").addEventListener("click",csv);
-start();
+words();start();
