@@ -18,7 +18,7 @@ body{font-family:"Hiragino Kaku Gothic StdN","ヒラギノ角ゴ StdN","Hiragino
 h1,h1 span{font-family:"Barlow Condensed","Arial Narrow","Hiragino Sans",sans-serif!important;font-weight:800!important}h1{font-size:clamp(32px,4vw,52px);letter-spacing:.025em} 
 /* Shared page geometry */
 body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;max-width:1480px;margin:0 auto;padding:32px 24px 70px}body>header.hub-page-mast{padding:0!important;background:#0F0F13!important;color:white;border-bottom:4px solid #C5A231} .hub-page-mast-inner{box-sizing:border-box;max-width:1480px;margin:auto;padding:16px 24px;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.hub-page-mast-inner strong{font-size:20px;color:white}.hub-page-mast-inner small{display:block;color:#d8c998!important;font-size:11px;letter-spacing:.1em}.hub-page-mast-inner>span{color:#d8c998;font-size:13px;font-weight:700}body>main h1{margin:8px 0 12px;line-height:1.1}body>header.mast>.wrap,body>header.mast>.mast-inner,body>header>.shell.head{box-sizing:border-box;max-width:1480px;margin:auto;padding:16px 24px;min-height:80px} @media(max-width:600px){body>main,body>main.wrapmain,body>main.shell{padding:24px 14px 50px}.hub-page-mast-inner{padding:12px 14px;min-height:72px}}
-</style></head><body><header class="hub-page-mast"><div class="hub-page-mast-inner"><div><strong>◈ BASKETBALL STATS LAB</strong><small>UNOFFICIAL SCOUTING DASHBOARD</small></div><span>2026–27 · B.PREMIER</span></div></header><main><p class="intro">B.PREMIER 2026–27 · TEAM SCOUTING</p><h1>TIME TO SHOT <span style="color:#0d797f">/ B.PREMIER</span></h1><p id="intro" class="intro"></p><div class="source-select" aria-label="TTS data source"><button id="referenceMode">ImpactMetrics 掲載値</button><button id="verifiedMode">公式PBP 自前検証</button></div><div class="controls"><button id="off" class="active">OFFENSE</button><button id="def">DEFENSE</button><select id="metric" aria-label="Sort metric"></select><button id="direction">↑ 小さい順</button><input id="search" placeholder="クラブ名で検索"><button id="lang">English</button><button id="csv">CSV ↓</button></div><p id="status" class="notice"></p><div class="key"><span><i class="swatch blue"></i><span id="blueText">平均より長い／割合が高い</span></span><span><i class="swatch red"></i><span id="redText">平均より短い／割合が低い</span></span><span id="meaning">※良し悪しではなく、プレースタイルの違い</span></div><section class="panel"><div class="panelbar"><strong id="heading">OFFENSE — TIME TO SHOT</strong><span id="count"></span></div><div class="scroller"><table><thead id="head"></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table></div></section><p id="method" class="info"></p><p id="source" class="info"></p><p class="info"><a href="https://impactmetrics.jp/bleague/teams?tab=tts&amp;season=2026&amp;league=B.PREMIER&amp;game_class=1" target="_blank" rel="noopener">ImpactMetrics B.LEAGUE Time to Shot</a> · <a href="https://impactmetrics.jp/methodology/teams-time-to-shot" target="_blank" rel="noopener">ImpactMetrics Methodology</a> · <a href="https://www.bleague.jp/game_detail/" target="_blank" rel="noopener">B.LEAGUE official games</a></p></main><script src="./hub-nav.js?v=20261210-brand3" defer></script><script>
+</style></head><body><header class="hub-page-mast"><div class="hub-page-mast-inner"><div><strong>◈ BASKETBALL STATS LAB</strong><small>UNOFFICIAL SCOUTING DASHBOARD</small></div><span>2026–27 · B.PREMIER</span></div></header><main><p class="intro">B.PREMIER 2026–27 · TEAM SCOUTING</p><h1>TIME TO SHOT <span style="color:#0d797f">/ B.PREMIER</span></h1><p id="intro" class="intro"></p><div class="source-select" aria-label="TTS data source"><button id="referenceMode">ImpactMetrics 掲載値</button><button id="verifiedMode">公式PBP 自前検証</button></div><div class="controls"><button id="off" class="active">OFFENSE</button><button id="def">DEFENSE</button><select id="metric" aria-label="Sort metric"></select><button id="direction">↑ 小さい順</button><input id="search" placeholder="クラブ名で検索"><button id="lang">English</button><button id="csv">CSV ↓</button></div><p id="status" class="notice"></p><div class="key"><span><i class="swatch blue"></i><span id="blueText">平均より長い／割合が高い</span></span><span><i class="swatch red"></i><span id="redText">平均より短い／割合が低い</span></span><span id="meaning">※良し悪しではなく、プレースタイルの違い</span></div><section class="panel"><div class="panelbar"><strong id="heading">OFFENSE — TIME TO SHOT</strong><span id="count"></span></div><div class="scroller"><table><thead id="head"></thead><tbody id="body"></tbody><tfoot id="foot"></tfoot></table></div></section><details class="info"><summary id="guideTitle"></summary><p id="guideBody"></p></details><p id="method" class="info"></p><p id="source" class="info"></p><p class="info"><a href="https://impactmetrics.jp/bleague/teams?tab=tts&amp;season=2026&amp;league=B.PREMIER&amp;game_class=1" target="_blank" rel="noopener">ImpactMetrics B.LEAGUE Time to Shot</a> · <a href="https://impactmetrics.jp/methodology/teams-time-to-shot" target="_blank" rel="noopener">ImpactMetrics Methodology</a> · <a href="https://www.bleague.jp/game_detail/" target="_blank" rel="noopener">B.LEAGUE official games</a></p></main><script src="./hub-nav.js?v=20261210-brand3" defer></script><script>
 "use strict";
 const $=id=>document.getElementById(id);
 const PUBLISHED=[["overall","Overall","Overall","time"],["dead","Off Dead Ball","Off Dead Ball","time"],["dead_share","Dead Ball %","Dead Ball %","pct"],["dreb","After DREB","After DREB","time"],["dreb_share","DREB %","DREB %","pct"],["steal","After Steal","After Steal","time"],["steal_share","Steal %","Steal %","pct"],["first","1st Shot Total","1st Shot Total","time"],["first_share","1st Shot %","1st Shot %","pct"],["oreb","After OREB","After OREB","time"],["oreb_share","OREB %","OREB %","pct"]];
@@ -30,19 +30,43 @@ function officialMetric(row,key){
  if(key.endsWith('_share')){label=key.slice(0,-6);share=true}
  const x=row?.[side]?.[label];if(!x||x.verified!==true)return null;
  if(share)return Number.isInteger(x.attempts)&&Number.isInteger(x.total_attempts)&&x.total_attempts>0&&x.attempts>=0&&x.attempts<=x.total_attempts?100*x.attempts/x.total_attempts:null;
- return Number.isFinite(x.total_seconds)&&Number.isInteger(x.attempts)&&x.attempts>0?x.total_seconds/x.attempts:null
+ return Number.isFinite(x.total_seconds)&&x.total_seconds>=0&&Number.isInteger(x.attempts)&&x.attempts>0?x.total_seconds/x.attempts:null
 }
 function valid(row,key){
  if(mode==='reference'){const n=reference?.[side]?.[row.abbr]?.[key];return typeof n==='number'&&Number.isFinite(n)?n:null}
  return officialMetric(row,key)
 }
+function completeLeague(rows){
+ return Array.isArray(rows)&&rows.length===26&&new Set(rows.map(r=>r?.abbr)).size===26&&rows.every(r=>Object.hasOwn(names,r?.abbr))
+}
 function average(key){
  const rows=data?.clubs||[];
- if(mode==='reference'){const a=rows.map(r=>valid(r,key)).filter(Number.isFinite);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
- const isShare=key.endsWith('_share'),base=isShare?key.slice(0,-6):key;
- const values=rows.map(r=>r?.[side]?.[base]).filter(x=>x?.verified===true);
- if(isShare){const a=values.filter(x=>Number.isInteger(x.attempts)&&Number.isInteger(x.total_attempts)&&x.total_attempts>0&&x.attempts<=x.total_attempts);const n=a.reduce((s,x)=>s+x.attempts,0),d=a.reduce((s,x)=>s+x.total_attempts,0);return d?100*n/d:null}
- const a=values.filter(x=>Number.isFinite(x.total_seconds)&&Number.isInteger(x.attempts)&&x.attempts>0);const n=a.reduce((s,x)=>s+x.total_seconds,0),d=a.reduce((s,x)=>s+x.attempts,0);return d?n/d:null
+ if(!completeLeague(rows))return null;
+ if(mode==='reference'){
+  const a=rows.map(r=>valid(r,key));
+  return a.every(Number.isFinite)?a.reduce((x,y)=>x+y,0)/a.length:null
+ }
+ const share=key.endsWith('_share'),base=share?key.slice(0,-6):key;
+ // Every shot taken must also be counted as a shot allowed.
+ function totals(direction){
+  let seconds=0,attempts=0,total=0;
+  for(const row of rows){
+   const x=row[direction]?.[base];
+   if(x?.verified!==true||!Number.isSafeInteger(x.attempts)||x.attempts<0)return null;
+   if(share){
+    if(!Number.isSafeInteger(x.total_attempts)||x.total_attempts<=0||x.attempts>x.total_attempts)return null;
+    total+=x.total_attempts;
+   }else{
+    if(!Number.isFinite(x.total_seconds)||x.total_seconds<0||(!x.attempts&&x.total_seconds!==0))return null;
+    seconds+=x.total_seconds;
+   }
+   attempts+=x.attempts;
+  }
+  return {seconds,attempts,total}
+ }
+ const a=totals('offense'),b=totals('defense');
+ if(!a||!b||a.attempts!==b.attempts||a.total!==b.total||Math.abs(a.seconds-b.seconds)>1e-6)return null;
+ return share?100*a.attempts/a.total:a.attempts?a.seconds/a.attempts:null
 }
 const isPercent=k=>k.endsWith('_share');
 const fmt=(n,key)=>n===null||!Number.isFinite(n)?'—':n.toFixed(1)+(isPercent(key)?'%':'');
@@ -53,6 +77,8 @@ function render(){
  $('verifiedMode').textContent=ja?'公式PBP 自前検証':'Own official-PBP audit';
  $('referenceMode').classList.toggle('active',mode==='reference');$('verifiedMode').classList.toggle('active',mode==='pbp');
  $('intro').textContent=ja?'攻撃開始からシュートまでの秒数。26クラブ・OFFENSE / DEFENSE比較。':'Seconds from play start to shot, offense and defense across 26 clubs.';
+ $('guideTitle').textContent=ja?'起点と割合の読み方':'How to read shot times and shares';
+ $('guideBody').textContent=ja?'OFFENSEは自チーム、DEFENSEは相手の試投。1st Shotはデッドボール、守備リバウンド、スティールからの最初のシュート。After OREBは攻撃リバウンドを取るたびに時計を起算し直す。%は対象試投に占める割合。':'OFFENSE tracks your shots and DEFENSE tracks shots allowed. First shots follow a dead ball, defensive rebound or steal. After OREB restarts the clock at each offensive rebound. Percentages show the share of attempts in each category.';
  $('off').classList.toggle('active',side==='offense');$('def').classList.toggle('active',side==='defense');
  $('lang').textContent=ja?'English':'日本語';$('search').placeholder=ja?'クラブ名で検索':'Search club';
  $('heading').textContent=side.toUpperCase()+' — TIME TO SHOT';$('direction').textContent=(ascending?'↑ ':'↓ ')+(ja?(ascending?'小さい順':'大きい順'):(ascending?'Low first':'High first'));
@@ -79,7 +105,7 @@ function render(){
   $('method').textContent=ja?'下段は取得できた26クラブの単純平均。各クラブの対象FGA本数が非公開のため、シュート本数で加重した厳密なリーグ平均ではない。色は平均との差のみを示し、優劣は表さない。':'Bottom row is an unweighted average of 26 clubs. Upstream shot counts are not published, so it is not the exact shot-weighted league average. Colors show differences, not quality.';
  }else{
   $('status').textContent=ready?(ja?'公式PBPから検証済みの数値のみ表示中。':'Verified official-PBP-derived values only.'):(ja?'公式PBPを使った全試投のTTS検証は未完了。未検証値は — のまま。':'Full-coverage PBP validation is incomplete. Unknown values remain —.');
-  $('method').textContent=ja?'検証済みショットまでの総秒数÷対象試投数。リーグ平均は全クラブの総秒数÷総試投数で加重。':'Verified total shot-seconds / shot attempts. League mean is weighted by all validated attempts.';
+  $('method').textContent=ja?'検証済みショットまでの総秒数÷対象試投数。リーグ平均は26クラブ分の検証が済み、攻守の合計が一致した項目だけを試投数で加重。':'Verified total shot-seconds / shot attempts. The weighted league mean requires verified data for all 26 clubs and matching offensive and defensive totals.';
   $('source').textContent=(ja?'自前集計の更新：':'Own PBP audit updated: ')+(data?.updated_at||'—');
  }
 }
@@ -94,7 +120,7 @@ Promise.allSettled([
  fetch('./data/tts.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}),
  fetch('./data/tts-impactmetrics.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
 ]).then(results=>{
- if(results[0].status==='fulfilled'&&results[0].value.clubs?.length===26)data=results[0].value;
+ if(results[0].status==='fulfilled'&&results[0].value?.schema===1&&results[0].value.season==='2026-27'&&completeLeague(results[0].value.clubs))data=results[0].value;
  if(results[1].status==='fulfilled'){const r=results[1].value;if(r.schema===1&&r.season==='2026-27'&&Object.keys(r.offense||{}).length===26&&Object.keys(r.defense||{}).length===26){reference=r;mode='reference'}}
  render()
 });render();
