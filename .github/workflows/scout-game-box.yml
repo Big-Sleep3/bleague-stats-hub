@@ -1,0 +1,56 @@
+name: Verify opponent scout game box
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: B.PREMIER ScheduleKey
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scout-game-box.yml']
+permissions:
+  contents: read
+concurrency:
+  group: scout-game-box
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0 beautifulsoup4==4.14.2
+      - name: Check official fixed box and shot counts
+        env:
+          KEY: ${{ inputs.game || '506662' }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from scripts.tts_probe import fetch_v2, scoring_event_reconstruction
+          from scripts.update_defense import normalize_game, now_jst, club
+          key = os.environ["KEY"]
+          assert re.fullmatch(r"[0-9]{6}",key)
+          raw = fetch_v2(key)
+          header = raw["Game"]
+          fixture = {"game_id": key}
+          for side in ("home","away"):
+              prefix = side.title()+"Team"
+              fixture[side+"_abbr"] = club(header.get(prefix+"NameJ")) or club(header.get(prefix+"ShortNameJ"))
+              assert fixture[side+"_abbr"]
+              fixture[side+"_score"] = int(header[prefix+"Score"])
+          result = normalize_game(raw,fixture,now_jst())
+          check = scoring_event_reconstruction(raw["PlayByPlays"],result)
+          assert check["shot_box_matches"] and check["final_score_matches"]
+          print(json.dumps(result,ensure_ascii=False))
+          with open("box.json","w") as f:
+              json.dump({k:v for k,v in raw.items() if isinstance(v,list) and any(s in k.lower() for s in ["summary","summaries","box","stat","playbyplay","score"])},f,ensure_ascii=False)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-box
+          path: box.json
+          retention-days: 2
