@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,18 @@ jobs:
             const page=await browser.newPage({viewport:{width:1440,height:900}});
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
+            // Hold rotation data until a club without exact BOX coverage is selected.
+            let release;
+            const pending=new Promise(resolve=>{release=resolve});
+            await page.route('**/rotation-verified.json',async route=>{await pending;await route.continue()});
+            await page.goto('http://localhost:8765/lineup-preview.html',{waitUntil:'domcontentloaded'});
+            await page.selectOption('#club','広島');
+            const received=page.waitForResponse(r=>r.url().endsWith('/rotation-verified.json'));
+            release();
+            await (await received).finished();
+            await page.waitForFunction(()=>games.length>0);
+            assert.equal(await page.inputValue('#club'),'広島');
+            await page.unroute('**/rotation-verified.json');
             await page.goto('http://localhost:8765/lineup-preview.html');
             await page.waitForFunction(()=>document.querySelector('#lineups').rows.length>1);
             for(const id of ['lineups','onoff','roles','profile']) assert.ok(await page.locator('#'+id+' tr').count()>1,id);
