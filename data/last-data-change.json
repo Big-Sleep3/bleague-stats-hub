@@ -1,11 +1,11 @@
 {
-  "revision": 77,
-  "changed_at": "2026-12-15 09:28 JST",
+  "revision": 78,
+  "changed_at": "2026-12-16 18:00 JST",
   "changed_kinds": [
-    "players"
+    "basic"
   ],
   "official_updated": {
-    "players": "2026-12-15 09:28 JST (detail page values; official time not supplied)"
+    "basic": "2026-12-13 21:29 JST"
   },
   "history": [
     {
@@ -825,6 +825,16 @@
       "official_updated": {
         "players": "2026-12-15 09:28 JST (detail page values; official time not supplied)"
       }
+    },
+    {
+      "revision": 78,
+      "changed_at": "2026-12-16 18:00 JST",
+      "changed_kinds": [
+        "basic"
+      ],
+      "official_updated": {
+        "basic": "2026-12-13 21:29 JST"
+      }
     }
   ],
   "row_counts": {
@@ -834,7 +844,7 @@
   },
   "signature": {
     "advanced": "6be42f0faa56decbb6a37bb455c24b54da239ae18d712d5daac97c044c22a2d2",
-    "basic": "8c81fd829a370687d90415e2fb6c0050acf96dd891b8f308d2dcdd1fd5d05c44",
+    "basic": "1b6a185cbea8e9d5abdf9af79b61bdadcb1c324cac4cdc02a473453ef1f00155",
     "players": "439b3214051bb2cb4ed12cbe46a8319cd8f824ea50f75090e0e5b944f2887d70"
   },
   "notes": "A revision means official numeric stats changed, not merely that a check ran."
