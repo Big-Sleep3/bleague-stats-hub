@@ -341,11 +341,34 @@ def audit_game(fixture, raw):
             "status": "diagnostic_reordered" if raw_order_error else ("diagnostic_clock_gaps" if issues else "diagnostic_only"),
             "publishable": False}
 
+def audit_snapshot(game, raw):
+    """Recheck the latest fixed BOX without modifying the defense cache."""
+    from scripts.update_defense import normalize_game, now_jst
+    latest = normalize_game(raw, game, now_jst())
+    changes = {}
+    for side in ("home", "away"):
+        if latest[side+"_id"] != game[side+"_id"]:
+            raise ValueError("Official team ID changed")
+        for key in ("FGA", "FGM", "3PA", "3PM", "FTA", "FTM", "PTS"):
+            before, after = game[side]["box"][key], latest[side]["box"][key]
+            if before != after:
+                changes[side+"_"+key] = [before, after]
+    if changes:
+        print("Official BOX revisions", game["game_id"], changes, flush=True)
+    result = audit_game(latest, raw)
+    result["box_revisions"] = changes
+    result["box_fga"] = {side: latest[side]["box"]["FGA"] for side in ("home", "away")}
+    if not result["interval_audit"]["box_ok"]:
+        print("PBP/BOX mismatch", game["game_id"], result["clutch_clock_audit"]["scoring_reconstruction"]["shot_box_checks"], flush=True)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-games", type=int, default=3)
     parser.add_argument("--season", action="store_true", help="Audit every cached finished fixture")
     parser.add_argument("--output", default="data/tts-diagnostics.json")
+    parser.add_argument("--current-box", action="store_true", help="Validate the fixed BOX from the same revision as the PBP")
     args = parser.parse_args()
     cache = json.loads((ROOT / "data/defense-games.json").read_text(encoding="utf-8"))
     # Prioritize the latest official finished games on each daily audit,
@@ -363,8 +386,14 @@ def main():
     results = []
     for i, game in enumerate(fixtures):
         try:
-            results.append(audit_game(game, fetch_v2(game["game_id"])))
+            raw = fetch_v2(game["game_id"])
+            if i == 0:
+                for code in (84, 85, 14):
+                    examples = [str(x.get("PlayText", ""))[:70] for x in raw["PlayByPlays"] if integer(x.get("ActionCD1")) == code]
+                    print("PBP action", code, examples[:3], flush=True)
+            results.append(audit_snapshot(game, raw) if args.current_box else audit_game(game, raw))
         except Exception as exc:
+            print("Rejected", game["game_id"], str(exc)[:250], flush=True)
             results.append({"game_id": game["game_id"], "status": "rejected",
                             "error": str(exc)[:250], "publishable": False})
         if (i+1) % 16 == 0 or i+1 == len(fixtures):

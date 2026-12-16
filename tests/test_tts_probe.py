@@ -31,7 +31,7 @@ class TimeToShotProbeTests(unittest.TestCase):
 
     def test_defense_mirrors_offense_including_rejected_games(self):
         fixture={"game_id":"1","home_abbr":"A","away_abbr":"B","home":{"box":{"FGA":1}},"away":{"box":{"FGA":0}}}
-        rows=[e(1,14,"09:50"),e(2,1,"09:43")]
+        rows=[e(0,13,"09:50",2),e(1,14,"09:50"),e(2,1,"09:43")]
         result={"game_id":"1","interval_audit":reverse_audit(rows,sample_intervals(rows),True)}
         report=coverage([fixture],[result])
         self.assertEqual(report["clubs"]["A"]["offense"],{"matched_steal":1})
@@ -40,6 +40,20 @@ class TimeToShotProbeTests(unittest.TestCase):
         fixture["home"]["box"]["FGA"]=2
         with self.assertRaises(ValueError):
             coverage([fixture],[result])
+    def test_unpaired_or_wrong_team_steal(self):
+        rows=[e(1,14,"09:50"),e(2,1,"09:43")]
+        for reason in ("unpaired_steal","ambiguous_turnover"):
+            self.assertEqual(reverse_audit(rows,sample_intervals(rows),True)["by_side"]["home"],{reason:1})
+            rows.insert(0,e(0,13,"09:50",1))
+
+    def test_current_attempts_replace_stale_denominator(self):
+        fixture={"game_id":"1","home_abbr":"A","away_abbr":"B","home":{"box":{"FGA":2}},"away":{"box":{"FGA":0}}}
+        rows=[e(1,9,"09:50"),e(2,1,"09:43")]
+        result={"game_id":"1","interval_audit":reverse_audit(rows,sample_intervals(rows),True),
+                "box_fga":{"home":1,"away":0}}
+        self.assertEqual(coverage([fixture],[result])["fga"],1)
+        self.assertEqual(fixture["home"]["box"]["FGA"],2)
+
     def test_clock(self):
         self.assertEqual(clock_seconds("09:48"),588)
         self.assertIsNone(clock_seconds("10:99"))

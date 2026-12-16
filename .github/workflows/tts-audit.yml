@@ -23,14 +23,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install dependencies for the shared official BOX validator
+        run: python -m pip install playwright==1.56.0 beautifulsoup4==4.14.2
       - name: Test conservative event parser
         run: python -m unittest discover -s tests -p test_tts_probe.py -v
-      - name: Audit representative games covering all 26 clubs
+      - name: Check official PBP against the corresponding fixed BOX
         run: |
           if [ "${{ github.event_name }}" = schedule ]; then
-            python scripts/tts_probe.py --max-games 16
+            python -m scripts.tts_probe --current-box --max-games 16
           else
-            python scripts/tts_probe.py --season
+            python -m scripts.tts_probe --current-box --season
           fi
       - name: Preserve diagnostic result
         if: always()

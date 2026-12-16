@@ -58,7 +58,18 @@ def reverse_audit(pbp, forward, box_ok):
             return "prior_action_" + str(action)
         if side != owner or ids[key] != 1:
             return "ambiguous_start"
-        if len(groups[q, start]) != 1:
+        # A live-ball turnover and the opponent's steal often share a clock.
+        # Require both records and no other control event at this timestamp.
+        if action == 14:
+            if sorted(groups[q, start]) != [13, 14]:
+                return "unpaired_steal"
+            k = j - 1
+            while k >= 0 and rows[k][3] in admin:
+                k -= 1
+            if (k < 0 or rows[k][:2] != (q, start) or rows[k][3] != 13
+                    or not rows[k][4] or rows[k][4] == owner):
+                return "ambiguous_turnover"
+        elif len(groups[q, start]) != 1:
             return "same_clock_start"
         elapsed = t - start
         if not 0 < elapsed <= (14 if action == 10 else 24):
@@ -90,7 +101,7 @@ def coverage(fixtures, results):
         if audit and audit["box_ok"]:
             accepted.update((game["home_abbr"], game["away_abbr"]))
         for side, opponent in (("home", "away"), ("away", "home")):
-            expected = game[side]["box"]["FGA"]
+            expected = result.get("box_fga", {}).get(side, game[side]["box"]["FGA"])
             counts = audit["by_side"][side] if audit else {"rejected_game": expected}
             if sum(counts.values()) != expected:
                 raise ValueError("TTS audit does not account for all FGA")
