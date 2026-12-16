@@ -59,6 +59,8 @@ try{
   const data=await response.json();assert.equal(data.club,club);assert.equal(data.games.length,meta.available);assert.equal(data.official.length,meta.attempted);
   await p.goto(base+'rotation-heatmap.html?club='+encodeURIComponent(club));
   await waitCoverage(meta.available,meta.attempted);
+  // Locale is shared across pages; restore Japanese before testing the JA→EN toggle.
+  if(await p.locator('html').getAttribute('lang')==='en')await p.click('#lang');
   assert.ok(await p.locator('#heat tr').count()>2);
   assert.equal(await p.locator('#game option').count(),meta.available);
   if(process.env.HEATMAP_REQUIRE_FULL_SCORING==='1'){
