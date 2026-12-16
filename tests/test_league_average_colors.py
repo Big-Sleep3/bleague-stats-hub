@@ -130,15 +130,33 @@ class LeagueAverageColorTests(unittest.TestCase):
             page.evaluate("""() => {
                 reference=null; mode='pbp';
                 data={schema:1,updated_at:null,clubs:Array.from({length:26},(_,i)=>({
-                    abbr:'S'+i,name:'Synthetic '+i,
+                    abbr:Object.keys(names)[i],name:'Synthetic '+i,
                     offense:{overall:{verified:true,total_seconds:(i+1)*10,attempts:10}},
                     defense:null
                 }))};
                 render();
             }""")
             self.assertEqual(page.locator("#body tr").count(),26)
+            # OFF alone cannot establish a league-wide benchmark.
+            def assert_no_benchmark():
+                self.assertEqual(page.locator("#body td.metric-above,#body td.metric-below").count(),0)
+                self.assertEqual(page.locator("#foot td").nth(2).inner_text(),"—")
+            assert_no_benchmark()
+            page.evaluate("""() => {
+                data.clubs.forEach((row,i)=>{
+                    row.defense={overall:{verified:true,total_seconds:(26-i)*10,attempts:10}};
+                });
+                data.clubs[0].defense.overall.total_seconds++;
+                render();
+            }""")
+            assert_no_benchmark()
+            page.evaluate("() => {data.clubs[0].defense.overall.total_seconds--;data.clubs[0].defense.overall.verified=false;render()}")
+            assert_no_benchmark()
+            page.evaluate("() => {data.clubs[0].defense.overall.verified=true;render()}")
             self.assertGreater(page.locator("#body td.metric-above").count(),0)
             self.assertGreater(page.locator("#body td.metric-below").count(),0)
+            self.assertIn("13.5",page.locator("#foot").inner_text())
+            page.locator("#def").click()
             self.assertIn("13.5",page.locator("#foot").inner_text())
             self.assertEqual(page.locator("#body td.metric-above").first.evaluate(
                 "(e) => getComputedStyle(e).backgroundColor"),"rgb(228, 243, 252)")
