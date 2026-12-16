@@ -199,7 +199,19 @@ def main():
     out=Path("hiroshima-priority")
     out.mkdir(exist_ok=True)
     club="広島"
-    games=[g for g in json.loads((ROOT/"data/defense-games.json").read_text())["games"].values()
+    # The fixed official scout BOX can arrive before the defense cache.
+    # Prefer the defense cache when both contain the same game.
+    game_cache=json.loads((ROOT/"data/defense-games.json").read_text())["games"]
+    scout_path=ROOT/"data/scout-game-boxes.json"
+    if scout_path.exists():
+        scout=json.loads(scout_path.read_text())
+        if scout.get("season")=="2026-27":
+            for g in scout.get("games",[]):
+                if club in (g.get("home_abbr"),g.get("away_abbr")) and g.get("game_id") and all(
+                    isinstance(g.get(s,{}).get("box",{}).get("PTS"),int)
+                    and g[s]["box"]["PTS"]==g.get(s+"_score") for s in ("home","away")):
+                    game_cache.setdefault(str(g["game_id"]),g)
+    games=[g for g in game_cache.values()
            if club in (g.get("home_abbr"),g.get("away_abbr"))]
     games.sort(key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
     assert games
