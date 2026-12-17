@@ -38,6 +38,7 @@
     "https://www.sunrockers.jp/news/detail/id=23461",
     "https://www.sunrockers.jp/news/detail/id=23462",
     "https://www.susanoo-m.com/news/detail/id=21211",
+    "https://www.utsunomiyabrex.com/news/detail/id=27396",
     "https://www.velca.jp/news/detail/id=50952",
     "https://www.velca.jp/news/detail/id=50955",
     "https://www.velca.jp/news/detail/id=51103",
@@ -323,6 +324,13 @@
       "url": "https://www.89ers.jp/news/detail/id=21760",
       "source": "club_official",
       "firstSeen": "2026-12-16"
+    },
+    {
+      "club": "宇都宮",
+      "title": "2026/12/17 【選手】#26 エルジー・ギル選手 新規契約 TEAM",
+      "url": "https://www.utsunomiyabrex.com/news/detail/id=27396",
+      "source": "club_official",
+      "firstSeen": "2026-12-17"
     }
   ],
   "faDigests": {
