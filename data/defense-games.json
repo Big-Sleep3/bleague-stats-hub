@@ -2233,6 +2233,102 @@
       "away_abbr": "滋賀",
       "home_score": 89,
       "away_score": 68
+    },
+    "506659": {
+      "game_id": "506659",
+      "date": "2026-12-16",
+      "home_abbr": "仙台",
+      "away_abbr": "北海道",
+      "home_score": 115,
+      "away_score": 78
+    },
+    "506660": {
+      "game_id": "506660",
+      "date": "2026-12-16",
+      "home_abbr": "千葉J",
+      "away_abbr": "名古屋D",
+      "home_score": 78,
+      "away_score": 101
+    },
+    "506661": {
+      "game_id": "506661",
+      "date": "2026-12-16",
+      "home_abbr": "東京SR",
+      "away_abbr": "佐賀",
+      "home_score": 94,
+      "away_score": 86
+    },
+    "506662": {
+      "game_id": "506662",
+      "date": "2026-12-16",
+      "home_abbr": "横浜BC",
+      "away_abbr": "広島",
+      "home_score": 63,
+      "away_score": 81
+    },
+    "506663": {
+      "game_id": "506663",
+      "date": "2026-12-16",
+      "home_abbr": "三遠",
+      "away_abbr": "秋田",
+      "home_score": 99,
+      "away_score": 78
+    },
+    "506665": {
+      "game_id": "506665",
+      "date": "2026-12-16",
+      "home_abbr": "滋賀",
+      "away_abbr": "茨城",
+      "home_score": 89,
+      "away_score": 88
+    },
+    "506667": {
+      "game_id": "506667",
+      "date": "2026-12-16",
+      "home_abbr": "大阪",
+      "away_abbr": "富山",
+      "home_score": 99,
+      "away_score": 95
+    },
+    "506668": {
+      "game_id": "506668",
+      "date": "2026-12-16",
+      "home_abbr": "神戸",
+      "away_abbr": "島根",
+      "home_score": 65,
+      "away_score": 79
+    },
+    "506669": {
+      "game_id": "506669",
+      "date": "2026-12-16",
+      "home_abbr": "長崎",
+      "away_abbr": "A千葉",
+      "home_score": 92,
+      "away_score": 88
+    },
+    "506666": {
+      "game_id": "506666",
+      "date": "2026-12-16",
+      "home_abbr": "京都",
+      "away_abbr": "群馬",
+      "home_score": 58,
+      "away_score": 76
+    },
+    "506664": {
+      "game_id": "506664",
+      "date": "2026-12-16",
+      "home_abbr": "三河",
+      "away_abbr": "A東京",
+      "home_score": 77,
+      "away_score": 93
+    },
+    "506670": {
+      "game_id": "506670",
+      "date": "2026-12-16",
+      "home_abbr": "琉球",
+      "away_abbr": "宇都宮",
+      "home_score": 72,
+      "away_score": 70
     }
   },
   "games": {
@@ -15906,6 +16002,594 @@
       "retrieved_at": "2026-12-14 17:59 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506658&tab=4"
+    },
+    "506659": {
+      "game_id": "506659",
+      "date": "2026-12-16",
+      "home_abbr": "仙台",
+      "away_abbr": "北海道",
+      "home_score": 115,
+      "away_score": 78,
+      "home_id": "692",
+      "away_id": "702",
+      "home": {
+        "box": {
+          "FGM": 41,
+          "FGA": 72,
+          "3PM": 14,
+          "3PA": 31,
+          "FTM": 19,
+          "FTA": 21,
+          "PTS": 115,
+          "TOV": 8,
+          "OREB": 9,
+          "PITP": 48,
+          "SECOND_CHANCE_PTS": 10,
+          "FAST_BREAK_PTS": 16,
+          "PTS_OFF_TOV": 18
+        },
+        "dreb": 35
+      },
+      "away": {
+        "box": {
+          "FGM": 25,
+          "FGA": 75,
+          "3PM": 8,
+          "3PA": 34,
+          "FTM": 20,
+          "FTA": 29,
+          "PTS": 78,
+          "TOV": 9,
+          "OREB": 18,
+          "PITP": 26,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 6,
+          "PTS_OFF_TOV": 4
+        },
+        "dreb": 23
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506659&tab=4"
+    },
+    "506660": {
+      "game_id": "506660",
+      "date": "2026-12-16",
+      "home_abbr": "千葉J",
+      "away_abbr": "名古屋D",
+      "home_score": 78,
+      "away_score": 101,
+      "home_id": "704",
+      "away_id": "729",
+      "home": {
+        "box": {
+          "FGM": 31,
+          "FGA": 66,
+          "3PM": 7,
+          "3PA": 25,
+          "FTM": 9,
+          "FTA": 14,
+          "PTS": 78,
+          "TOV": 16,
+          "OREB": 9,
+          "PITP": 38,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 2,
+          "PTS_OFF_TOV": 11
+        },
+        "dreb": 22
+      },
+      "away": {
+        "box": {
+          "FGM": 42,
+          "FGA": 74,
+          "3PM": 9,
+          "3PA": 30,
+          "FTM": 8,
+          "FTA": 11,
+          "PTS": 101,
+          "TOV": 10,
+          "OREB": 11,
+          "PITP": 64,
+          "SECOND_CHANCE_PTS": 12,
+          "FAST_BREAK_PTS": 20,
+          "PTS_OFF_TOV": 18
+        },
+        "dreb": 27
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506660&tab=4"
+    },
+    "506661": {
+      "game_id": "506661",
+      "date": "2026-12-16",
+      "home_abbr": "東京SR",
+      "away_abbr": "佐賀",
+      "home_score": 94,
+      "away_score": 86,
+      "home_id": "726",
+      "away_id": "1638",
+      "home": {
+        "box": {
+          "FGM": 39,
+          "FGA": 75,
+          "3PM": 10,
+          "3PA": 33,
+          "FTM": 6,
+          "FTA": 11,
+          "PTS": 94,
+          "TOV": 15,
+          "OREB": 17,
+          "PITP": 58,
+          "SECOND_CHANCE_PTS": 15,
+          "FAST_BREAK_PTS": 14,
+          "PTS_OFF_TOV": 20
+        },
+        "dreb": 28
+      },
+      "away": {
+        "box": {
+          "FGM": 33,
+          "FGA": 67,
+          "3PM": 13,
+          "3PA": 28,
+          "FTM": 7,
+          "FTA": 7,
+          "PTS": 86,
+          "TOV": 11,
+          "OREB": 6,
+          "PITP": 34,
+          "SECOND_CHANCE_PTS": 9,
+          "FAST_BREAK_PTS": 19,
+          "PTS_OFF_TOV": 13
+        },
+        "dreb": 21
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506661&tab=4"
+    },
+    "506662": {
+      "game_id": "506662",
+      "date": "2026-12-16",
+      "home_abbr": "横浜BC",
+      "away_abbr": "広島",
+      "home_score": 63,
+      "away_score": 81,
+      "home_id": "694",
+      "away_id": "721",
+      "home": {
+        "box": {
+          "FGM": 24,
+          "FGA": 67,
+          "3PM": 9,
+          "3PA": 32,
+          "FTM": 6,
+          "FTA": 7,
+          "PTS": 63,
+          "TOV": 12,
+          "OREB": 10,
+          "PITP": 22,
+          "SECOND_CHANCE_PTS": 10,
+          "FAST_BREAK_PTS": 6,
+          "PTS_OFF_TOV": 10
+        },
+        "dreb": 19
+      },
+      "away": {
+        "box": {
+          "FGM": 25,
+          "FGA": 68,
+          "3PM": 7,
+          "3PA": 27,
+          "FTM": 24,
+          "FTA": 27,
+          "PTS": 81,
+          "TOV": 13,
+          "OREB": 24,
+          "PITP": 32,
+          "SECOND_CHANCE_PTS": 22,
+          "FAST_BREAK_PTS": 7,
+          "PTS_OFF_TOV": 13
+        },
+        "dreb": 32
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506662&tab=4"
+    },
+    "506663": {
+      "game_id": "506663",
+      "date": "2026-12-16",
+      "home_abbr": "三遠",
+      "away_abbr": "秋田",
+      "home_score": 99,
+      "away_score": 78,
+      "home_id": "697",
+      "away_id": "693",
+      "home": {
+        "box": {
+          "FGM": 36,
+          "FGA": 80,
+          "3PM": 12,
+          "3PA": 35,
+          "FTM": 15,
+          "FTA": 19,
+          "PTS": 99,
+          "TOV": 8,
+          "OREB": 15,
+          "PITP": 38,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 18,
+          "PTS_OFF_TOV": 24
+        },
+        "dreb": 28
+      },
+      "away": {
+        "box": {
+          "FGM": 25,
+          "FGA": 58,
+          "3PM": 6,
+          "3PA": 23,
+          "FTM": 22,
+          "FTA": 32,
+          "PTS": 78,
+          "TOV": 17,
+          "OREB": 10,
+          "PITP": 38,
+          "SECOND_CHANCE_PTS": 11,
+          "FAST_BREAK_PTS": 20,
+          "PTS_OFF_TOV": 12
+        },
+        "dreb": 31
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506663&tab=4"
+    },
+    "506664": {
+      "game_id": "506664",
+      "date": "2026-12-16",
+      "home_abbr": "三河",
+      "away_abbr": "A東京",
+      "home_score": 77,
+      "away_score": 93,
+      "home_id": "728",
+      "away_id": "706",
+      "home": {
+        "box": {
+          "FGM": 28,
+          "FGA": 64,
+          "3PM": 9,
+          "3PA": 25,
+          "FTM": 12,
+          "FTA": 19,
+          "PTS": 77,
+          "TOV": 11,
+          "OREB": 14,
+          "PITP": 34,
+          "SECOND_CHANCE_PTS": 12,
+          "FAST_BREAK_PTS": 6,
+          "PTS_OFF_TOV": 6
+        },
+        "dreb": 21
+      },
+      "away": {
+        "box": {
+          "FGM": 35,
+          "FGA": 65,
+          "3PM": 12,
+          "3PA": 35,
+          "FTM": 11,
+          "FTA": 16,
+          "PTS": 93,
+          "TOV": 11,
+          "OREB": 10,
+          "PITP": 46,
+          "SECOND_CHANCE_PTS": 10,
+          "FAST_BREAK_PTS": 15,
+          "PTS_OFF_TOV": 9
+        },
+        "dreb": 23
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506664&tab=4"
+    },
+    "506665": {
+      "game_id": "506665",
+      "date": "2026-12-16",
+      "home_abbr": "滋賀",
+      "away_abbr": "茨城",
+      "home_score": 89,
+      "away_score": 88,
+      "home_id": "698",
+      "away_id": "712",
+      "home": {
+        "box": {
+          "FGM": 36,
+          "FGA": 75,
+          "3PM": 8,
+          "3PA": 28,
+          "FTM": 9,
+          "FTA": 13,
+          "PTS": 89,
+          "TOV": 13,
+          "OREB": 11,
+          "PITP": 56,
+          "SECOND_CHANCE_PTS": 16,
+          "FAST_BREAK_PTS": 17,
+          "PTS_OFF_TOV": 15
+        },
+        "dreb": 27
+      },
+      "away": {
+        "box": {
+          "FGM": 32,
+          "FGA": 67,
+          "3PM": 14,
+          "3PA": 38,
+          "FTM": 10,
+          "FTA": 14,
+          "PTS": 88,
+          "TOV": 15,
+          "OREB": 8,
+          "PITP": 36,
+          "SECOND_CHANCE_PTS": 6,
+          "FAST_BREAK_PTS": 13,
+          "PTS_OFF_TOV": 20
+        },
+        "dreb": 32
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506665&tab=4"
+    },
+    "506666": {
+      "game_id": "506666",
+      "date": "2026-12-16",
+      "home_abbr": "京都",
+      "away_abbr": "群馬",
+      "home_score": 58,
+      "away_score": 76,
+      "home_id": "699",
+      "away_id": "713",
+      "home": {
+        "box": {
+          "FGM": 22,
+          "FGA": 52,
+          "3PM": 6,
+          "3PA": 25,
+          "FTM": 8,
+          "FTA": 13,
+          "PTS": 58,
+          "TOV": 26,
+          "OREB": 11,
+          "PITP": 30,
+          "SECOND_CHANCE_PTS": 12,
+          "FAST_BREAK_PTS": 7,
+          "PTS_OFF_TOV": 9
+        },
+        "dreb": 29
+      },
+      "away": {
+        "box": {
+          "FGM": 24,
+          "FGA": 62,
+          "3PM": 6,
+          "3PA": 25,
+          "FTM": 22,
+          "FTA": 26,
+          "PTS": 76,
+          "TOV": 9,
+          "OREB": 7,
+          "PITP": 34,
+          "SECOND_CHANCE_PTS": 9,
+          "FAST_BREAK_PTS": 18,
+          "PTS_OFF_TOV": 35
+        },
+        "dreb": 21
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506666&tab=4"
+    },
+    "506667": {
+      "game_id": "506667",
+      "date": "2026-12-16",
+      "home_abbr": "大阪",
+      "away_abbr": "富山",
+      "home_score": 99,
+      "away_score": 95,
+      "home_id": "700",
+      "away_id": "696",
+      "home": {
+        "box": {
+          "FGM": 33,
+          "FGA": 70,
+          "3PM": 11,
+          "3PA": 28,
+          "FTM": 22,
+          "FTA": 25,
+          "PTS": 99,
+          "TOV": 12,
+          "OREB": 15,
+          "PITP": 32,
+          "SECOND_CHANCE_PTS": 16,
+          "FAST_BREAK_PTS": 18,
+          "PTS_OFF_TOV": 13
+        },
+        "dreb": 30
+      },
+      "away": {
+        "box": {
+          "FGM": 33,
+          "FGA": 74,
+          "3PM": 6,
+          "3PA": 25,
+          "FTM": 23,
+          "FTA": 33,
+          "PTS": 95,
+          "TOV": 11,
+          "OREB": 18,
+          "PITP": 50,
+          "SECOND_CHANCE_PTS": 21,
+          "FAST_BREAK_PTS": 9,
+          "PTS_OFF_TOV": 12
+        },
+        "dreb": 22
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506667&tab=4"
+    },
+    "506668": {
+      "game_id": "506668",
+      "date": "2026-12-16",
+      "home_abbr": "神戸",
+      "away_abbr": "島根",
+      "home_score": 65,
+      "away_score": 79,
+      "home_id": "718",
+      "away_id": "720",
+      "home": {
+        "box": {
+          "FGM": 25,
+          "FGA": 73,
+          "3PM": 5,
+          "3PA": 28,
+          "FTM": 10,
+          "FTA": 15,
+          "PTS": 65,
+          "TOV": 12,
+          "OREB": 20,
+          "PITP": 34,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 5,
+          "PTS_OFF_TOV": 10
+        },
+        "dreb": 26
+      },
+      "away": {
+        "box": {
+          "FGM": 30,
+          "FGA": 67,
+          "3PM": 7,
+          "3PA": 28,
+          "FTM": 12,
+          "FTA": 15,
+          "PTS": 79,
+          "TOV": 10,
+          "OREB": 11,
+          "PITP": 46,
+          "SECOND_CHANCE_PTS": 11,
+          "FAST_BREAK_PTS": 10,
+          "PTS_OFF_TOV": 13
+        },
+        "dreb": 30
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506668&tab=4"
+    },
+    "506669": {
+      "game_id": "506669",
+      "date": "2026-12-16",
+      "home_abbr": "長崎",
+      "away_abbr": "A千葉",
+      "home_score": 92,
+      "away_score": 88,
+      "home_id": "2488",
+      "away_id": "2486",
+      "home": {
+        "box": {
+          "FGM": 36,
+          "FGA": 68,
+          "3PM": 10,
+          "3PA": 25,
+          "FTM": 10,
+          "FTA": 13,
+          "PTS": 92,
+          "TOV": 8,
+          "OREB": 8,
+          "PITP": 46,
+          "SECOND_CHANCE_PTS": 11,
+          "FAST_BREAK_PTS": 11,
+          "PTS_OFF_TOV": 29
+        },
+        "dreb": 14
+      },
+      "away": {
+        "box": {
+          "FGM": 27,
+          "FGA": 55,
+          "3PM": 11,
+          "3PA": 19,
+          "FTM": 23,
+          "FTA": 30,
+          "PTS": 88,
+          "TOV": 20,
+          "OREB": 14,
+          "PITP": 30,
+          "SECOND_CHANCE_PTS": 14,
+          "FAST_BREAK_PTS": 16,
+          "PTS_OFF_TOV": 11
+        },
+        "dreb": 25
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506669&tab=4"
+    },
+    "506670": {
+      "game_id": "506670",
+      "date": "2026-12-16",
+      "home_abbr": "琉球",
+      "away_abbr": "宇都宮",
+      "home_score": 72,
+      "away_score": 70,
+      "home_id": "701",
+      "away_id": "703",
+      "home": {
+        "box": {
+          "FGM": 31,
+          "FGA": 68,
+          "3PM": 6,
+          "3PA": 29,
+          "FTM": 4,
+          "FTA": 10,
+          "PTS": 72,
+          "TOV": 7,
+          "OREB": 11,
+          "PITP": 48,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 8,
+          "PTS_OFF_TOV": 14
+        },
+        "dreb": 23
+      },
+      "away": {
+        "box": {
+          "FGM": 23,
+          "FGA": 57,
+          "3PM": 12,
+          "3PA": 36,
+          "FTM": 12,
+          "FTA": 17,
+          "PTS": 70,
+          "TOV": 15,
+          "OREB": 11,
+          "PITP": 20,
+          "SECOND_CHANCE_PTS": 13,
+          "FAST_BREAK_PTS": 6,
+          "PTS_OFF_TOV": 10
+        },
+        "dreb": 28
+      },
+      "retrieved_at": "2026-12-17 10:23 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506670&tab=4"
     }
   }
 }
