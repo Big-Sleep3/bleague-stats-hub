@@ -193,7 +193,9 @@ const displayMetricLabel=k=>k==='POSS'?'POSS/G':tab==='players'&&playerRate==='p
 function advancedValue(row,key,value,displayMode){
  const perGame=key==='POSS'||(displayMode==='avg'&&ADV.find(x=>x[0]===key)?.[3]);
  if(!perGame)return value;
- return Number.isInteger(row.gp)&&row.gp>0?value/row.gp:null;
+ if(!Number.isInteger(row.gp)||row.gp<=0)return null;
+ // Divide the published tenths first so 1707.6 / 24 displays as 71.2.
+ return key==='POSS'?Math.round(value*10)/row.gp/10:value/row.gp;
 }
 const metricVal=(row,k=metric)=>{let value=tab==='advanced'?row.v?.[k]:row[k];if(value===undefined||value===null||value==='')return null;if(k==='MIN'||k==='MINPG')return typeof value==='number'?value:timeMinutes(value);let n=Number(String(value).replace('%',''));if(!Number.isFinite(n))return null;if(tab==='advanced')return advancedValue(row,k,n,mode);
 if(tab==='players'&&playerRate==='p40'&&per40Eligible(k)){
