@@ -15,6 +15,30 @@ class ContractTests(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):
   cls.browser.close();cls.pw.stop();cls.http.shutdown();cls.http.server_close()
+ def test_agent_directory(self):
+  page=self.browser.new_page(accept_downloads=True)
+  page.goto(self.base,wait_until='domcontentloaded')
+  page.locator('#results .star').first.wait_for()
+  page.select_option('#category','')
+  page.select_option('#agency','*')
+  directory=json.loads((ROOT/'contracts'/'agents.json').read_text())
+  expect(page.locator('#results .name')).to_have_count(len(directory['players']))
+  page.select_option('#agency','World Service Sports')
+  page.fill('#query','鴨志田')
+  expect(page.locator('#results')).to_contain_text('富樫')
+  page.click('#en')
+  page.locator('#results .name').first.click()
+  expect(page.locator('#detail')).to_contain_text('So Kamoshida')
+  page.click('#close')
+  with page.expect_download() as download:page.click('#export')
+  import csv
+  with open(download.value.path(),encoding='utf-8-sig') as f:row=next(csv.DictReader(f))
+  self.assertEqual(row['agency'],'World Service Sports')
+  self.assertTrue(row['agentSource'].startswith('https://'))
+  page.click('#clearFilters')
+  page.select_option('#agency','?')
+  expect(page.locator('#results tr').first.locator('td').nth(3)).to_have_text('Unverified')
+  page.close()
  def test_shortlist_and_multi_filters(self):
   page=self.browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
   errors=[];page.on('pageerror',lambda x:errors.append(str(x)))

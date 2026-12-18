@@ -1,0 +1,338 @@
+{
+  "checked": "2026-12-19",
+  "players": [
+    {
+      "name": "富樫 勇樹",
+      "club": "千葉ジェッツ",
+      "number": "2",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/",
+      "agent": "鴨志田 聡",
+      "agentEn": "So Kamoshida",
+      "agentAsOf": "2025-08-19",
+      "agentSource": "https://sportiva.shueisha.co.jp/clm/otherballgame/basketball/2025/08/19/b_2/"
+    },
+    {
+      "name": "田口 成浩",
+      "club": "秋田ノーザンハピネッツ",
+      "number": "5",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "並里 成",
+      "club": "横浜ビー・コルセアーズ",
+      "number": "33",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "澁田 怜音",
+      "club": "京都ハンナリーズ",
+      "number": "3",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "高橋 耕陽",
+      "club": "香川ファイブアローズ",
+      "number": "24",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "角野 亮伍",
+      "club": "シーホース三河",
+      "number": "18",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "橋本 晃佑",
+      "club": "佐賀バルーナーズ",
+      "number": "7",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "伊藤 達哉",
+      "club": "広島ドラゴンフライズ",
+      "number": "3",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "杉浦 佑成",
+      "club": "仙台89ERS",
+      "number": "14",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "東 宏輝",
+      "club": "東京ユナイテッドバスケットボールクラブ",
+      "number": "71",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "小酒部 泰暉",
+      "club": "アルバルク東京",
+      "number": "75",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "大久保 友貴",
+      "club": "福島ファイヤーボンズ",
+      "number": "3",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "赤間 賢人",
+      "club": "茨城ロボッツ",
+      "number": "12",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "ジョーダン・フェイゾン",
+      "club": "東京ユナイテッドバスケットボールクラブ",
+      "number": "40",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "今林 萌",
+      "club": "香川ファイブアローズ",
+      "number": "46",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "新井 翔太",
+      "club": "横浜エクセレンス",
+      "number": "5",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "飯尾 文哉",
+      "club": "島根スサノオマジック",
+      "number": "22",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "岩下 准平",
+      "club": "長崎ヴェルカ",
+      "number": "13",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "大橋 大空",
+      "club": "横浜エクセレンス",
+      "number": "13",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "小川 麻斗",
+      "club": "神戸ストークス",
+      "number": "3",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "木下 大南帆",
+      "club": "アースフレンズ東京Z",
+      "number": "11",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "児玉 ジュニア",
+      "club": "三遠ネオフェニックス",
+      "number": "33",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "小西 聖也",
+      "club": "さいたまブロンコス",
+      "number": "11",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "関屋 心",
+      "club": "岩手ビッグブルズ",
+      "number": "0",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "平良 宗龍",
+      "club": "琉球ゴールデンキングス",
+      "number": "30",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "山際 爽吾",
+      "club": "東京サンロッカーズ",
+      "number": "6",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "山本 愛哉",
+      "club": "ベルテックス静岡",
+      "number": "3",
+      "agency": "TSO",
+      "source": "https://tso.or.jp/works/agent/"
+    },
+    {
+      "name": "五十嵐 圭",
+      "club": "新潟アルビレックスBB",
+      "number": "7",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "野本 建吾",
+      "club": "川崎ブレイブサンダース",
+      "number": "10",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "渡辺 竜之佑",
+      "club": "京都ハンナリーズ",
+      "number": "16",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "石井 講祐",
+      "club": "シーホース三河",
+      "number": "27",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "山崎 稜",
+      "club": "広島ドラゴンフライズ",
+      "number": "30",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "笠井 康平",
+      "club": "トライフープ岡山",
+      "number": "13",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "益子 拓己",
+      "club": "福島ファイヤーボンズ",
+      "number": "42",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "大森 尊之",
+      "club": "新潟アルビレックスBB",
+      "number": "14",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "伊藤 良太",
+      "club": "ウォルガ湘南",
+      "number": "21",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    },
+    {
+      "name": "武内 理貴",
+      "club": "愛媛オレンジバイキングス",
+      "number": "17",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "中野 司",
+      "club": "神戸ストークス",
+      "number": "1",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "ノア・ガーリー",
+      "club": "岩手ビッグブルズ",
+      "number": "4",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "アンソニー・ゲインズ・ジュニア",
+      "club": "鹿児島レブナイズ",
+      "number": "23",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "ジュフ・伴馬",
+      "club": "熊本ヴォルターズ",
+      "number": "69",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "ワン ウェイジャ",
+      "club": "青森ワッツ",
+      "number": "90",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "山田 安斗夢",
+      "club": "熊本ヴォルターズ",
+      "number": "31",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "森田 雄次",
+      "club": "福島ファイヤーボンズ",
+      "number": "11",
+      "agency": "BUSHIDO",
+      "source": "https://www.bushido-jp.com/talent/"
+    },
+    {
+      "name": "瀬川 琉久",
+      "club": "千葉ジェッツ",
+      "number": "5",
+      "agency": "Amuse Sports Agency",
+      "source": "https://amuse-sports-agency.com/topics/308/"
+    },
+    {
+      "name": "クベマ スティーブ",
+      "club": "東京八王子ビートレインズ",
+      "number": "60",
+      "agency": "World Service Sports",
+      "source": "https://www.wssports.jp/wss-players/"
+    },
+    {
+      "name": "ジャンピエール・ムトンボ",
+      "club": "新潟アルビレックスBB",
+      "number": "23",
+      "agency": "T2C",
+      "source": "https://time2come.co.jp/player/"
+    }
+  ]
+}
