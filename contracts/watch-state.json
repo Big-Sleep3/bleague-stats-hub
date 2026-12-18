@@ -339,10 +339,18 @@
       "source": "league_official",
       "firstSeen": "2026-12-18",
       "digest": "f652de62a76e540aa76992747c3c77864508d12d76b5d48ccf4a94b8ddb8a5c6"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-19",
+      "digest": "b3cfd15b072da690626f3f5a5b34b83b730f6635434e6d01eca83046fe38ee10"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "f652de62a76e540aa76992747c3c77864508d12d76b5d48ccf4a94b8ddb8a5c6"
+    "B.LEAGUE自由交渉リスト": "b3cfd15b072da690626f3f5a5b34b83b730f6635434e6d01eca83046fe38ee10"
   },
   "sourceCoverage": [
     "A千葉",
