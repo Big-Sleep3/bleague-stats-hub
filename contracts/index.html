@@ -25,13 +25,19 @@ body{font-family:"Hiragino Kaku Gothic StdN","ヒラギノ角ゴ StdN","Hiragino
 h1,h1 span{font-family:"Barlow Condensed","Arial Narrow","Hiragino Sans",sans-serif!important;font-weight:800!important}h1{font-size:clamp(32px,4vw,52px);letter-spacing:.025em} body main h1,body .hero h1,body h1,body h1 *{font-family:"Barlow Condensed","Arial Narrow","Hiragino Sans",sans-serif!important;font-weight:800!important;letter-spacing:.025em!important;font-stretch:normal!important} 
 /* Shared page geometry */
 body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;max-width:1480px;margin:0 auto;padding:32px 24px 70px}body>header.hub-page-mast{padding:0!important;background:#0F0F13!important;color:white;border-bottom:4px solid #C5A231} .hub-page-mast-inner{box-sizing:border-box;max-width:1480px;margin:auto;padding:16px 24px;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.hub-page-mast-inner strong{font-size:20px;color:white}.hub-page-mast-inner small{display:block;color:#d8c998!important;font-size:11px;letter-spacing:.1em}.hub-page-mast-inner>span{color:#d8c998;font-size:13px;font-weight:700}body>main h1{margin:8px 0 12px;line-height:1.1}body>header.mast>.wrap,body>header.mast>.mast-inner,body>header>.shell.head{box-sizing:border-box;max-width:1480px;margin:auto;padding:16px 24px;min-height:80px} @media(max-width:600px){body>main,body>main.wrapmain,body>main.shell{padding:24px 14px 50px}.hub-page-mast-inner{padding:12px 14px;min-height:72px}}
-.hub-local-links{max-width:1480px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px}.hub-local-links a{color:#0F0F13;background:#faf5e5;border:1px solid #d8c998;border-radius:6px;padding:8px 12px;text-decoration:none;font-size:12px}.hub-unified-lang .lang{display:flex;gap:8px} </style><link rel="stylesheet" href="../hub-nav.css?v=20261210-brand3"><script defer src="../hub-nav.js?v=20261210-brand3"></script>
+.hub-local-links{max-width:1480px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px}.hub-local-links a{color:#0F0F13;background:#faf5e5;border:1px solid #d8c998;border-radius:6px;padding:8px 12px;text-decoration:none;font-size:12px}.hub-unified-lang .lang{display:flex;gap:8px} .pickbar,#picks{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pickbar{margin:0 0 14px}.pickbar button,.star{cursor:pointer}.pickbar .btn[aria-pressed=true]{background:#101014;color:#ffda62}.star{display:inline-grid;place-items:center;vertical-align:middle;width:36px;height:36px;border:1px solid #d3c9aa;background:#fff;color:#625330;border-radius:9px;font-size:21px;margin-right:6px;padding:0}.star[aria-pressed=true]{background:#101014;color:#ffda62}#picks .btn{background:#fff6da;border-color:#c5a231}#picks:empty{display:none}.filters select{max-width:100%}.pickbar .small{flex:1 1 260px}
+</style><link rel="stylesheet" href="../hub-nav.css?v=20261210-brand3"><script defer src="../hub-nav.js?v=20261210-brand3"></script>
 <script src="./display-language.js?v=20261216b"></script></head><body>
 <header class="hub-unified-mast"><div class="hub-unified-inner"><div class="hub-unified-brand"><strong>◈ B.LEAGUE CONTRACT HUB</strong><small>2026–27 · PUBLIC CONTRACT INTELLIGENCE</small></div><div class="hub-unified-right"><span>2026–27</span><div class="hub-unified-lang"><div class="lang"><button id="ja" type="button">日本語</button><button id="en" type="button">English</button></div></div></div></div></header><div class="hub-local-links"><a href="../index.html">STATS HUB</a><a href="../recruiting/">UNIVERSITY HUB</a><a href="./salary.html">CLUB SALARY / CAP</a><a href="./salary-estimate.html">PAY SCENARIO LAB</a><a href="./watch.html">OFFICIAL NEWS WATCH</a><a href="./staff.html">STAFF SCOUTING</a></div>
 <main class="shell"><div class="hero"><div><div class="eyebrow">B.PREMIER · B.ONE · B.NEXT · 719 OFFICIAL PLAYERS</div><h1 id="heading">選手契約データベース</h1><p id="subheading">契約年数・終了シーズン・PO／TOと今季スタッツを横断検索。開幕時点リーグ公式719人分を収録。報酬総額はクラブ単位で表示。</p></div><div class="updated"><span id="rosterUpdated"></span><div id="contractUpdated"></div></div></div>
 <section id="kpis" class="kpis"></section>
 <div id="notice" class="notice">重要：契約条件が未確認でも単年契約とは限らない。またPO/TO年は保証年と異なる可能性があり、選手の獲得可能性を保証しない。</div>
 <div class="filters"><input id="query" type="search" placeholder="選手・クラブ・英語名で検索"><select id="category" aria-label="League category"><option value="B.PREMIER">B.PREMIER</option><option value="B.ONE">B.ONE</option><option value="B.NEXT">B.NEXT</option><option value="">ALL CATEGORIES</option></select><select id="rosterStatus" aria-label="Opening roster status"><option value="">ALL ROSTER STATES</option><option value="opening_roster">OPENING ROSTER</option><option value="removed">DEREGISTERED BY NOV 10</option><option value="post_opening">POST-OPENING / STATS ONLY</option></select><select id="club"><option value="">ALL CLUBS</option></select><select id="term"><option value="">ALL CONTRACTS</option><option value="known">契約期間掲載</option><option value="unknown">未確認</option><option value="po">PLAYER OPTION</option><option value="to">TEAM OPTION</option><option value="2027">2026-27終了</option><option value="2028">2027-28終了</option><option value="2029">2028-29終了</option><option value="2030">2029-30終了</option></select><select id="targetSeason" aria-label="Target recruiting season"><option value="">ALL TARGET SEASONS</option><option value="2027">2027-28</option><option value="2028">2028-29</option><option value="2029">2029-30</option></select><select id="availability" aria-label="Recruiting candidate category"><option value="">ALL PLAYERS</option><option value="potential">EXPIRY / PO / TO</option><option value="expiry">CONTRACT EXPIRY</option><option value="option">PO / TO WINDOW</option></select><select id="position"><option value="">ALL POSITIONS</option></select><select id="sort"><option value="name">CLUB / NAME</option><option value="ppg">PPG ↓</option><option value="three">3P% ↓</option><option value="end">END ↑</option></select><button type="button" class="btn primary" id="export">EXPORT CSV</button></div>
+<div class="pickbar">
+<button type="button" class="btn" id="savedOnly" aria-pressed="false"></button>
+<button type="button" class="btn" id="clearFilters"></button>
+<div id="picks"></div><span class="small" id="pickHint" role="status"></span>
+</div>
 <section class="panel"><div class="panel-head"><strong>PLAYER CONTRACT BOARD</strong><span id="resultCount" class="small"></span></div><div class="table-wrap"><table class="board"><thead><tr><th>PLAYER</th><th>CLUB</th><th>POS</th><th>GP</th><th>PPG</th><th>3P%</th><th>APG</th><th id="termTitle">契約年数</th><th id="endTitle">最終シーズン</th><th>PO / TO</th><th>2026→30</th><th id="evidenceTitle">出典</th></tr></thead><tbody id="results"><tr><td colspan="12" class="empty">Loading...</td></tr></tbody></table></div></section>
 <div class="footer"><span id="footnote">リーグ公式719人（B.PREMIER 350／B.ONE 320／B.NEXT 49）。開幕契約と現行スタッツの基準日は異なる。個人年俸は非公表。</span><span>PUBLIC EVIDENCE ONLY · Private notes in staff portal</span></div></main>
 <div class="backdrop" id="overlay"><div class="drawer" role="dialog" aria-modal="true" aria-label="Player contract details" id="detail"></div></div>
@@ -43,7 +49,7 @@ const dict={
  ja:{heading:'選手契約データベース',sub:'リーグ公式の開幕時点719人と現行スタッツを照合。クラブ別の固定報酬総額はCLUB SALARY画面で確認できる。',notice:'重要：契約条件が未確認でも単年契約とは限らない。またPO/TO年は保証年と異なる可能性があり、選手の獲得可能性を保証しない。',foot:'2026年11月10日のリーグ公式契約表719人。開幕後の移籍・登録変更と分けて表示。個人年俸は公開されていない。',search:'選手・クラブ・英語名で検索',known:'契約期間掲載',unknown:'未確認',term:'契約年数',end:'最終シーズン',evidence:'出典',years:'年',source:'クラブ公式',league:'リーグ公式表',media:'報道記事',undisclosed:'オプション未公表',details:'契約概要',stats:'今季成績',original:'原文を開く',caution:'契約の実際の効力、オプション行使条件、交渉の可否はクラブ・代理人への確認が必要。',noTerms:'契約期間・オプション条件は未確認。'},
  en:{heading:'Player Contract Database',sub:'Search all 719 league-published opening-roster contracts across B.PREMIER / B.ONE / B.NEXT, plus clearly identified later roster stats.',notice:'Unverified does NOT mean a one-year contract. PO and TO years may not be guaranteed. Contract terms do not determine actual recruitment availability.',foot:'League Nov 10 official PDF: 719 players. Opening contract snapshots and current stats have different dates. Individual salaries are not published.',search:'Search player, club or English name',known:'Published terms',unknown:'Unverified',term:'Contract length',end:'Last season',evidence:'Source',years:'yr',source:'Club release',league:'Official league PDF',media:'Media report',undisclosed:'Options undisclosed',details:'Contract details',stats:'Season statistics',original:'View source',caution:'Verify the current terms, option triggers and recruitment eligibility with the club or authorized representative.',noTerms:'Contract duration and option terms are unverified.'}
 };
-let language='ja',joined=[],filtered=[],detailId=null,filters={query:'',club:'',term:'',position:'',sort:'name',targetSeason:'',availability:'',category:'B.PREMIER',rosterStatus:''};
+let language='ja',joined=[],filtered=[],detailId=null,filters={query:'',club:[],term:'',position:[],sort:'name',targetSeason:'',availability:'',category:'B.PREMIER',rosterStatus:''};
 try{language=(localStorage.getItem('stats-hub-language')||localStorage.getItem('bcontract-lang'))==='en'?'en':'ja'}catch{}
 const t=k=>dict[language][k]||k;
 const tr=(ja,en)=>language==='ja'?ja:en;
@@ -81,8 +87,37 @@ function counter(){
  const items=[[language==='ja'?'掲載人数':'Players',scoped.length],[t('known'),known.length],['PO',po.length],['TO',to.length],[t('unknown'),scoped.length-known.length]];
  $('#kpis').innerHTML=items.map(([k,v])=>'<div class="kpi"><small>'+esc(k)+'</small><strong>'+v+'</strong><span class="small">2026-27 '+esc(filters.category||'ALL')+'</span></div>').join('');
 }
+const savedKey='bleague.contracts.2026-27.stars';
+let savedOnly=false,persistent=true;
+const stars=new Set();
+try{
+ const ids=JSON.parse(localStorage.getItem(savedKey)||'[]');
+ if(Array.isArray(ids))for(const id of ids)if(typeof id==='string')stars.add(id);
+}catch{persistent=false}
+const positions=p=>p.pos?[...new Set([p.pos,...p.pos.split('/').map(x=>x.trim())])]:['?'];
+const pickLabel=(id,x)=>id==='club'?clubLabel(x):x==='?'?tr('未確認','Unknown'):x;
 function optionsForFilters(){
- for(const [id,values] of [['club',[...new Set(joined.map(p=>p.club))].sort((a,b)=>a.localeCompare(b,'ja'))],['position',[...new Set(joined.map(p=>p.pos).filter(Boolean))].sort()]]){const el=$('#'+id);el.innerHTML='<option value="">'+tr(id==='club'?'全クラブ':'全ポジション',id==='club'?'All clubs':'All positions')+'</option>'+values.map(x=>'<option value="'+esc(x)+'">'+esc(id==='club'?clubLabel(x):x)+'</option>').join('');el.value=filters[id]}
+ const clubs=[...new Set(joined.map(p=>p.club))].sort((a,b)=>a.localeCompare(b,'ja'));
+ const roles=[...new Set(joined.flatMap(positions))].sort();
+ for(const [id,values] of [['club',clubs],['position',roles]]){
+  const el=$('#'+id);
+  el.setAttribute('aria-label',id==='club'?tr('クラブを追加','Add club'):tr('ポジションを追加','Add position'));
+  el.setAttribute('aria-describedby','pickHint');
+  el.innerHTML='<option value="">'+tr(id==='club'?'全クラブ':'全ポジション',id==='club'?'All clubs':'All positions')+'</option>'+values.map(x=>'<option value="'+esc(x)+'">'+esc(pickLabel(id,x))+'</option>').join('');
+  el.value=filters[id].at(-1)||'';
+ }
+}
+function renderPicks(){
+ const count=joined.filter(p=>stars.has(idOf(p))).length;
+ $('#savedOnly').textContent='★ '+tr('お気に入りのみ','Favorites only')+' ('+count+')';
+ $('#savedOnly').setAttribute('aria-pressed',String(savedOnly));
+ $('#clearFilters').textContent=tr('全カテゴリ・条件クリア','Clear filters · All leagues');
+ $('#pickHint').textContent=tr('クラブ・ポジションは選ぶたびに追加。×で解除。','Select clubs and positions one at a time. Remove with ×. ')+(persistent?tr('★はこのブラウザに保存。','Stars are saved in this browser.'):tr('保存できないため★はこの画面のみ有効。','Storage unavailable. Stars last until reload.'));
+ $('#picks').innerHTML=['club','position'].flatMap(id=>filters[id].map((x,i)=>'<button type="button" class="btn" data-group="'+id+'" data-index="'+i+'" aria-label="'+esc(tr('解除 ','Remove ')+pickLabel(id,x))+'">'+esc(pickLabel(id,x))+' ×</button>')).join('');
+}
+function starButton(p){
+ const key=idOf(p),active=stars.has(key);
+ return '<button type="button" class="star" data-star="'+esc(key)+'" aria-label="'+esc(tr('お気に入り ','Favorite ')+playerLabel(p))+'" aria-pressed="'+active+'">'+(active?'★':'☆')+'</button>';
 }
 function candidateClass(c,y){
  if(!c||!Number.isInteger(y))return '';
@@ -96,10 +131,11 @@ function apply(){
  const q=norm(filters.query);filtered=joined.filter(p=>{
  const c=p.contract;
  if(q&&!norm([p.name,p.verifiedNameEn,p.club,ContractDisplay.club(p.club,'en')].join(' ')).includes(q))return false;
- if(filters.club&&filters.club!==p.club)return false;
+ if(savedOnly&&!stars.has(idOf(p)))return false;
+ if(filters.club.length&&!filters.club.includes(p.club))return false;
  if(filters.category&&filters.category!==p.category)return false;
  if(filters.rosterStatus&&filters.rosterStatus!==(p.openingStatus==='terminated'||p.openingStatus==='expired'?'removed':p.openingStatus))return false;
- if(filters.position&&filters.position!==p.pos)return false;
+ if(filters.position.length&&!positions(p).some(x=>filters.position.includes(x)))return false;
  if(filters.availability){const y=Number(filters.targetSeason);if(!y)return false;const kind=candidateClass(c,y);if(filters.availability==='potential'&&!kind||filters.availability==='expiry'&&kind!=='expiry'||filters.availability==='option'&&kind!=='option')return false;}
  if(filters.term==='known'&&!Number.isInteger(c?.totalYears)||filters.term==='unknown'&&Number.isInteger(c?.totalYears))return false;
  if(filters.term==='po'&&!c?.options?.some(o=>optionIncludes(o,'PO')))return false;
@@ -112,10 +148,10 @@ function apply(){
  else {const field=filters.sort==='three'?'3FG%':'PPG';filtered.sort((a,b)=>(Number(b[field])||-1)-(Number(a[field])||-1))}
 }
 function render(){
- apply();counter();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
+ apply();counter();renderPicks();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
  $('#results').innerHTML=filtered.length?filtered.map(p=>{
  const c=p.contract;
- return '<tr><td><button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button><div class="small">'+esc(ContractDisplay.secondary(p,language))+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
+ return '<tr><td>'+starButton(p)+'<button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button><div class="small">'+esc(ContractDisplay.secondary(p,language))+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
  }).join(''):'<tr><td class="empty" colspan="12">'+tr('該当選手なし','No matching records')+'</td></tr>';
 }
 function show(id){
@@ -175,9 +211,37 @@ async function init(){
   optionsForFilters();updateWords();render();
  }catch(err){$('#results').innerHTML='<tr><td colspan="12" class="empty">Data unavailable: '+esc(err.message)+'</td></tr>';console.error(err)}
 }
-for(const id of ['query','club','term','position','sort','targetSeason','availability','category','rosterStatus'])$('#'+id).addEventListener(id==='query'?'input':'change',e=>{filters[id]=e.target.value;render()});
+for(const id of ['query','club','term','position','sort','targetSeason','availability','category','rosterStatus'])$('#'+id).addEventListener(id==='query'?'input':'change',e=>{const value=e.target.value;
+ if(Array.isArray(filters[id]))filters[id]=value?[...filters[id].filter(x=>x!==value),value]:[];
+ else filters[id]=value;
+ render()
+});
+$('#picks').onclick=e=>{
+ const b=e.target.closest('[data-group]');if(!b)return;
+ const id=b.dataset.group;
+ filters[id].splice(Number(b.dataset.index),1);
+ $('#'+id).value=filters[id].at(-1)||'';
+ render();$('#'+id).focus();
+};
+$('#savedOnly').onclick=()=>{savedOnly=!savedOnly;render()};
+$('#clearFilters').onclick=()=>{
+ for(const id of Object.keys(filters)){
+  filters[id]=Array.isArray(filters[id])?[]:id==='sort'?'name':'';
+  $('#'+id).value=id==='sort'?'name':'';
+ }
+ render();
+};
 for(const lang of ['ja','en'])$('#'+lang).addEventListener('click',()=>{language=lang;try{localStorage.setItem('stats-hub-language',lang)}catch{}updateWords();render();if(detailId)show(detailId)});
-$('#export').addEventListener('click',exportCsv);$('#results').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+$('#export').addEventListener('click',exportCsv);$('#results').addEventListener('click',e=>{const star=e.target.closest('[data-star]');
+ if(star){
+  const key=star.dataset.star;
+  if(stars.has(key))stars.delete(key);else stars.add(key);
+  try{localStorage.setItem(savedKey,JSON.stringify([...stars]));persistent=true}catch{persistent=false}
+  if(savedOnly){render();$('#savedOnly').focus({preventScroll:true})}
+  else{star.setAttribute('aria-pressed',String(stars.has(key)));star.textContent=stars.has(key)?'★':'☆';renderPicks()}
+  return;
+ }
+ const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'||e.target.id==='close')closeDetail()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 updateWords();init();
