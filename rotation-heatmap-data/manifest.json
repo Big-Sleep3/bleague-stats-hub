@@ -1,73 +1,73 @@
 {
-  "official_game_digest": "b64a6542492e79d7fe67acc43b1fcaf39aed7215d9df35df06fa5067b699a9cb",
+  "official_game_digest": "fdb590540bd1f65e7fe096bcd0732c6cf177314b219bb0785fd63442678aa116",
   "clubs": {
     "A千葉": {
       "file": "club-01.json",
-      "attempted": 23,
-      "available": 23,
+      "attempted": 24,
+      "available": 24,
       "scopes": {
-        "near": 16,
+        "near": 17,
         "exact": 1,
         "unbalanced": 6
       }
     },
     "A東京": {
       "file": "club-02.json",
-      "attempted": 24,
-      "available": 24,
+      "attempted": 25,
+      "available": 25,
       "scopes": {
-        "near": 12,
+        "near": 13,
         "unbalanced": 6,
         "exact": 6
       }
     },
     "三河": {
       "file": "club-03.json",
-      "attempted": 19,
-      "available": 19,
+      "attempted": 20,
+      "available": 20,
       "scopes": {
-        "near": 12,
+        "near": 13,
         "unbalanced": 6,
         "exact": 1
       }
     },
     "三遠": {
       "file": "club-04.json",
-      "attempted": 18,
-      "available": 18,
+      "attempted": 19,
+      "available": 19,
       "scopes": {
+        "unbalanced": 8,
         "near": 8,
-        "unbalanced": 7,
         "exact": 3
       }
     },
     "京都": {
       "file": "club-05.json",
-      "attempted": 21,
-      "available": 21,
+      "attempted": 22,
+      "available": 22,
       "scopes": {
-        "near": 16,
+        "near": 17,
         "unbalanced": 5
       }
     },
     "仙台": {
       "file": "club-06.json",
-      "attempted": 21,
-      "available": 21,
+      "attempted": 22,
+      "available": 22,
       "scopes": {
+        "unbalanced": 6,
         "near": 12,
-        "exact": 4,
-        "unbalanced": 5
+        "exact": 4
       }
     },
     "佐賀": {
       "file": "club-07.json",
-      "attempted": 21,
-      "available": 21,
+      "attempted": 22,
+      "available": 22,
       "scopes": {
+        "unbalanced": 7,
         "exact": 4,
-        "near": 11,
-        "unbalanced": 6
+        "near": 11
       }
     },
     "信州": {
@@ -82,37 +82,37 @@
     },
     "北海道": {
       "file": "club-09.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
+        "unbalanced": 8,
         "near": 13,
-        "unbalanced": 7,
         "exact": 2
       }
     },
     "千葉J": {
       "file": "club-10.json",
-      "attempted": 24,
-      "available": 24,
+      "attempted": 25,
+      "available": 25,
       "scopes": {
+        "exact": 2,
         "unbalanced": 8,
-        "near": 15,
-        "exact": 1
+        "near": 15
       }
     },
     "名古屋D": {
       "file": "club-11.json",
-      "attempted": 19,
-      "available": 19,
+      "attempted": 20,
+      "available": 20,
       "scopes": {
-        "exact": 7,
+        "exact": 8,
         "near": 8,
         "unbalanced": 4
       }
     },
     "大阪": {
       "file": "club-12.json",
-      "attempted": 21,
+      "attempted": 22,
       "available": 21,
       "scopes": {
         "near": 14,
@@ -122,17 +122,17 @@
     },
     "宇都宮": {
       "file": "club-13.json",
-      "attempted": 21,
-      "available": 20,
+      "attempted": 22,
+      "available": 21,
       "scopes": {
-        "near": 12,
+        "near": 13,
         "exact": 4,
         "unbalanced": 4
       }
     },
     "富山": {
       "file": "club-14.json",
-      "attempted": 22,
+      "attempted": 23,
       "available": 21,
       "scopes": {
         "near": 11,
@@ -141,11 +141,11 @@
     },
     "島根": {
       "file": "club-15.json",
-      "attempted": 21,
-      "available": 21,
+      "attempted": 22,
+      "available": 22,
       "scopes": {
+        "near": 15,
         "unbalanced": 4,
-        "near": 14,
         "exact": 3
       }
     },
@@ -161,98 +161,100 @@
     },
     "広島": {
       "file": "club-17.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
+        "exact": 1,
         "near": 15,
         "unbalanced": 7
       }
     },
     "東京SR": {
       "file": "club-18.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
+        "unbalanced": 5,
         "near": 9,
-        "exact": 9,
-        "unbalanced": 4
+        "exact": 9
       }
     },
     "横浜BC": {
       "file": "club-19.json",
-      "attempted": 23,
-      "available": 23,
+      "attempted": 24,
+      "available": 24,
       "scopes": {
+        "exact": 1,
         "near": 16,
         "unbalanced": 7
       }
     },
     "滋賀": {
       "file": "club-20.json",
-      "attempted": 20,
-      "available": 20,
+      "attempted": 21,
+      "available": 21,
       "scopes": {
-        "unbalanced": 8,
+        "unbalanced": 9,
         "near": 10,
         "exact": 2
       }
     },
     "琉球": {
       "file": "club-21.json",
-      "attempted": 20,
-      "available": 20,
+      "attempted": 21,
+      "available": 21,
       "scopes": {
+        "near": 9,
         "unbalanced": 11,
-        "near": 8,
         "exact": 1
       }
     },
     "神戸": {
       "file": "club-22.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
-        "near": 10,
+        "near": 11,
         "unbalanced": 8,
         "exact": 4
       }
     },
     "秋田": {
       "file": "club-23.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
-        "unbalanced": 11,
+        "unbalanced": 12,
         "near": 11
       }
     },
     "群馬": {
       "file": "club-24.json",
-      "attempted": 21,
-      "available": 21,
+      "attempted": 22,
+      "available": 22,
       "scopes": {
-        "near": 12,
+        "near": 13,
         "exact": 3,
         "unbalanced": 6
       }
     },
     "茨城": {
       "file": "club-25.json",
-      "attempted": 22,
-      "available": 22,
+      "attempted": 23,
+      "available": 23,
       "scopes": {
+        "unbalanced": 9,
         "near": 13,
-        "exact": 1,
-        "unbalanced": 8
+        "exact": 1
       }
     },
     "長崎": {
       "file": "club-26.json",
-      "attempted": 23,
-      "available": 23,
+      "attempted": 24,
+      "available": 24,
       "scopes": {
+        "near": 12,
         "unbalanced": 6,
-        "near": 11,
         "exact": 6
       }
     }
