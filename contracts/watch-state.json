@@ -4,6 +4,7 @@
   "seenUrls": [
     "https://altiri.jp/news/detail/id=51080",
     "https://b-corsairs.com/news/detail/id=23429",
+    "https://b-corsairs.com/news/detail/id=23610",
     "https://ballooners.jp/news/detail/id=52548",
     "https://chibajets.jp/news/detail/id=27297",
     "https://chibajets.jp/news/detail/id=27499",
@@ -347,10 +348,25 @@
       "source": "league_official",
       "firstSeen": "2026-12-19",
       "digest": "b3cfd15b072da690626f3f5a5b34b83b730f6635434e6d01eca83046fe38ee10"
+    },
+    {
+      "club": "横浜BC",
+      "title": "2026/12/21 ジェームズ・ベル選手 退団のお知らせ TEAM",
+      "url": "https://b-corsairs.com/news/detail/id=23610",
+      "source": "club_official",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-22",
+      "digest": "c869e3565522b63986308616f4ef6ff43ec2fe91dadf4fa85daf9ce2b6325515"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "b3cfd15b072da690626f3f5a5b34b83b730f6635434e6d01eca83046fe38ee10"
+    "B.LEAGUE自由交渉リスト": "c869e3565522b63986308616f4ef6ff43ec2fe91dadf4fa85daf9ce2b6325515"
   },
   "sourceCoverage": [
     "A千葉",
