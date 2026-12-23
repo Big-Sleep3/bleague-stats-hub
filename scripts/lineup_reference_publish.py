@@ -4,7 +4,9 @@ import json
 import re
 from datetime import datetime,timezone
 from pathlib import Path
-from lineup_reference_refresh_gate import official_games,published_games
+from zoneinfo import ZoneInfo
+from lineup_full_game_page import PAGE, collect, render
+from lineup_reference_refresh_gate import official_games,published_games,full_game_rtg_revision
 
 ORDER="北海道 仙台 秋田 茨城 宇都宮 群馬 A千葉 千葉J A東京 東京SR 川崎 横浜BC 富山 信州 三遠 三河 名古屋D 滋賀 京都 大阪 神戸 島根 広島 佐賀 長崎 琉球".split()
 ALLOWED={"observed_stable_possessions_only","near_clock_observed_stable_possessions_reference_only","unbalanced_box_observed_stable_possessions_reference_only","chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"}
@@ -44,7 +46,16 @@ def prepare(root,src,digest,run_id):
     expected={c:{str(g["game_id"]) for g in status if c in g["clubs"].values()} for c in ORDER}
     manifest=dict(reference_only=True,source_run=str(run_id),generated_at=datetime.now(timezone.utc).isoformat(),games=len(official),official_game_digest=digest,clubs={})
     dest=root/"lineup-reference"
-    staged=[]
+    tiers=collect(src,summary,status)
+    stats=json.loads((root/"data/stats.json").read_text())
+    names={m[1]:p["name"] for p in stats["players"] if p.get("name")
+           and (m:=re.search(r"[?&]PlayerID=(\d+)(?:[&#]|$)",p.get("url","")))}
+    jst=datetime.fromisoformat(manifest["generated_at"]).astimezone(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M")
+    page=render(tiers,len(official),summary["clubs"],jst,run_id,names)
+    manifest["full_game_rtg_page"]=PAGE
+    manifest["full_game_rtg_revision"]=full_game_rtg_revision(root)
+    manifest["full_game_rtg_counts"]={"exact":len(tiers[0][1]),"one_second":len(tiers[1][1])}
+    staged=[(dest/PAGE,page)]
     for i,club in enumerate(ORDER,1):
         file=f"club-{i:02d}.html"
         h=(src/"scout"/file).read_text()
@@ -83,7 +94,7 @@ def prepare(root,src,digest,run_id):
         manifest["clubs"][club]=dict(file=file,games=len(seen),rotation_games=len(d["rotations"]),pace_games=len(pace_ids),pace_ft_games=len(ft_ids),pace_tov_games=len(tov_ids),pace_near_games=len(near_ids),pace_low_games=len(low_ids),pace_repaired_games=len(repaired_ids),pace_partial_games=len(partial_ids),pace_partial_periods=sum(len(v["accepted"]) for v in periods.values()))
     for file,h in staged:file.write_text(h)
     (dest/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
-    print("Validated reference beta snapshot:",len(official),"games,",len(staged),"clubs")
+    print("Validated reference beta snapshot:",len(official),"games,",len(manifest["clubs"]),"clubs")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
