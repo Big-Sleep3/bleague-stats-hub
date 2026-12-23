@@ -47,3 +47,42 @@ class FullGameRatingTests(unittest.TestCase):
         self.score["home"] += 1
         with self.assertRaisesRegex(ValueError, "pts"):
             self.run_candidate()
+
+
+class OneSecondClockTests(FullGameRatingTests):
+    def setUp(self):
+        super().setUp()
+        from lineup_pace_near_clock import SCOPE
+        self.pace["scope"] = SCOPE
+        self.rotation.update(game_id="1", clubs=self.pace["clubs"], publishable=False, lengths=[600]*4,
+                             clock_basis="unmodified_official_pbp_integer_clock",
+                             exact_box_match=False, exact_period_match=False,
+                             period_seconds_delta={"home": {1: {"home0": 1, "home1": -1}}, "away": {}},
+                             seconds_delta={"home": {"home0": 1, "home1": -1}, "away": {}})
+
+    def run_candidate(self):
+        from lineup_full_game_ratings import one_second_full_game_ratings
+        return one_second_full_game_ratings(self.pace, self.rotation, self.compare, self.score)
+
+    def test_separate_one_second_scope(self):
+        from lineup_full_game_ratings import ONE_SECOND_SCOPE
+        result = self.run_candidate()
+        self.assertEqual(result["scope"], ONE_SECOND_SCOPE)
+        self.assertEqual(result["player_clock_tolerance_seconds"], 1)
+
+    def test_rejects_repeated_one_second_difference_if_game_difference_is_two(self):
+        self.rotation["period_seconds_delta"]["home"][2] = {"home0": 1, "home1": -1}
+        self.rotation["seconds_delta"]["home"] = {"home0": 2, "home1": -2}
+        with self.assertRaisesRegex(ValueError, "Player/game"):
+            self.run_candidate()
+
+    def test_rejects_two_seconds_in_one_quarter_even_when_game_cancels(self):
+        self.rotation["period_seconds_delta"]["home"] = {1: {"home0": 2}, 2: {"home0": -2}}
+        self.rotation["seconds_delta"]["home"] = {}
+        with self.assertRaisesRegex(ValueError, "Player/period"):
+            self.run_candidate()
+
+    def test_rejects_zero_clock_possession(self):
+        self.pace["lineups"]["home"][0]["seconds"] = 0
+        with self.assertRaisesRegex(ValueError, "zero clock"):
+            self.run_candidate()

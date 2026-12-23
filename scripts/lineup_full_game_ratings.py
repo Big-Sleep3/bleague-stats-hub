@@ -3,8 +3,14 @@
 Possessions belong to the lineup at their end. Keep these diagnostics out of
 the public reference tiers and never combine them with stable-only samples.
 """
+from collections import Counter
+
+from lineup_pace_near_clock import SCOPE as BALANCED_PACE_SCOPE, UNBALANCED_SCOPE as UNBALANCED_PACE_SCOPE
+
 SIDES = ("home", "away")
 SCOPE = "full_game_possession_end_rtg_candidate"
+ONE_SECOND_SCOPE = "full_game_possession_end_rtg_one_second_clock_candidate"
+
 
 
 def full_game_ratings(pace, verified, comparison, official_points):
@@ -12,6 +18,45 @@ def full_game_ratings(pace, verified, comparison, official_points):
         raise ValueError("Missing exact full-game exposure")
     if not all(verified.get(k) is True for k in ("exact_box_match", "exact_period_match")):
         raise ValueError("Rotation clocks not exact")
+    return _build_ratings(pace, verified, comparison, official_points, SCOPE)
+
+
+def one_second_full_game_ratings(pace, rotation, comparison, official_points):
+    """Permit only independently audited <=1s per player, per period AND game."""
+    if not pace or not rotation or pace.get("publishable") is not False or rotation.get("publishable") is not False:
+        raise ValueError("Missing one-second clock evidence")
+    if (pace.get("scope") not in (BALANCED_PACE_SCOPE, UNBALANCED_PACE_SCOPE)
+            or rotation.get("clock_basis") != "unmodified_official_pbp_integer_clock"
+            or rotation.get("exact_period_match") is not False
+            or pace["game_id"] != str(rotation["game_id"]) or pace["clubs"] != rotation["clubs"]):
+        raise ValueError("Invalid one-second clock provenance")
+    period_deltas = rotation["period_seconds_delta"]
+    game_deltas = rotation["seconds_delta"]
+    if set(period_deltas) != set(SIDES) or set(game_deltas) != set(SIDES):
+        raise ValueError("Missing player clock deltas")
+    any_delta = False
+    for side in SIDES:
+        totals = Counter()
+        for period, deltas in period_deltas[side].items():
+            if type(period) is not int or not 1 <= period <= len(rotation["lengths"]) or not deltas:
+                raise ValueError("Invalid period clock deltas")
+            for player, delta in deltas.items():
+                if type(delta) is not int or abs(delta) != 1:
+                    raise ValueError("Player/period clock difference exceeds one second")
+                totals[player] += delta
+                any_delta = True
+        totals = {p: d for p, d in totals.items() if d}
+        if any(type(d) is not int or abs(d) != 1 for d in game_deltas[side].values()) or totals != game_deltas[side]:
+            raise ValueError("Player/game clock difference exceeds one second or does not reconcile")
+        if any(not r["seconds"] for r in pace["lineups"][side]):
+            raise ValueError("Possession ending has zero clock exposure")
+    if not any_delta:
+        raise ValueError("No one-second clock differences")
+    game = _build_ratings(pace, rotation, comparison, official_points, ONE_SECOND_SCOPE)
+    return dict(game, clock_evidence_scope=pace["scope"], player_clock_tolerance_seconds=1)
+
+
+def _build_ratings(pace, verified, comparison, official_points, scope):
     if not comparison or comparison.get("match") is not True:
         raise ValueError("Possession ending and scoring lineups differ")
     output = {}
@@ -47,4 +92,4 @@ def full_game_ratings(pace, verified, comparison, official_points):
         ):
             if sum(row[field] for row in output[side]) != expected:
                 raise ValueError(f"Full-game {field} does not reconcile")
-    return dict(game_id=pace["game_id"], clubs=pace["clubs"], scope=SCOPE, publishable=False, lineups=output)
+    return dict(game_id=pace["game_id"], clubs=pace["clubs"], scope=scope, publishable=False, lineups=output)
