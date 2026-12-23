@@ -6,7 +6,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from lineup_full_game_page import PAGE, collect, render
-from lineup_reference_refresh_gate import official_games,published_games
+from lineup_reference_refresh_gate import official_games,published_games,full_game_rtg_revision
 
 ORDER="北海道 仙台 秋田 茨城 宇都宮 群馬 A千葉 千葉J A東京 東京SR 川崎 横浜BC 富山 信州 三遠 三河 名古屋D 滋賀 京都 大阪 神戸 島根 広島 佐賀 長崎 琉球".split()
 ALLOWED={"observed_stable_possessions_only","near_clock_observed_stable_possessions_reference_only","unbalanced_box_observed_stable_possessions_reference_only","chronology_repaired_observed_stable_possessions_reference_only","clean_period_only_incomplete_game_reference"}
@@ -53,6 +53,7 @@ def prepare(root,src,digest,run_id):
     jst=datetime.fromisoformat(manifest["generated_at"]).astimezone(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M")
     page=render(tiers,len(official),summary["clubs"],jst,run_id,names)
     manifest["full_game_rtg_page"]=PAGE
+    manifest["full_game_rtg_revision"]=full_game_rtg_revision(root)
     manifest["full_game_rtg_counts"]={"exact":len(tiers[0][1]),"one_second":len(tiers[1][1])}
     staged=[(dest/PAGE,page)]
     for i,club in enumerate(ORDER,1):

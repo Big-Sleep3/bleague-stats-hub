@@ -19,6 +19,20 @@ def inventory(data):
     digest=hashlib.sha256(json.dumps(canonical,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
     return ids,digest
 
+def full_game_rtg_revision(root):
+    """Fingerprint inputs that can change full-game RTG without a BOX revision."""
+    scripts=root/"scripts"
+    paths=set(scripts.glob("lineup_*.py")) | set(scripts.glob("possession_*.py"))
+    paths.update(scripts/name for name in ("rotation_core.py","tts_probe.py"))
+    h=hashlib.sha256()
+    for p in sorted(paths):
+        h.update(p.name.encode())
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
 def official_games(root):
     return inventory(json.loads((root/"data/defense-games.json").read_text()))
 
@@ -68,8 +82,11 @@ if __name__=="__main__":
     import os
     root=Path(__file__).resolve().parents[1]
     refresh,digest=needs_refresh(root)
-    # Bootstrap the full-game RTG page even if the official BOX digest has not changed.
-    refresh=refresh or not (root/"lineup-reference/full-game-ratings.html").is_file()
+    directory=root/"lineup-reference"
+    manifest=json.loads((directory/"manifest.json").read_text())
+    # A code change can improve validated coverage even without a new game.
+    refresh=refresh or not (directory/"full-game-ratings.html").is_file() or (
+        manifest.get("full_game_rtg_revision")!=full_game_rtg_revision(root))
     print(json.dumps(dict(refresh=refresh,official_game_digest=digest)))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"],"a") as f:
