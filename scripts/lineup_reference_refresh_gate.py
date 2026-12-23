@@ -68,6 +68,8 @@ if __name__=="__main__":
     import os
     root=Path(__file__).resolve().parents[1]
     refresh,digest=needs_refresh(root)
+    # Bootstrap the full-game RTG page even if the official BOX digest has not changed.
+    refresh=refresh or not (root/"lineup-reference/full-game-ratings.html").is_file()
     print(json.dumps(dict(refresh=refresh,official_game_digest=digest)))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"],"a") as f:
