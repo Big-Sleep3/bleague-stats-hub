@@ -8,7 +8,7 @@ from pathlib import Path
 from tts_probe import ROOT,fetch_v2
 from lineup_validate import audit as rotation_audit
 from lineup_minute_scoring import scoring_bins
-from lineup_full_game_ratings import full_game_ratings
+from lineup_full_game_ratings import full_game_ratings, one_second_full_game_ratings
 from possession_probe import audit as possession_audit
 from lineup_clean_periods import clean_period_reference
 from lineup_partial_pace import partial_pace,prefix_pace,aggregate_partial_pace
@@ -21,7 +21,7 @@ from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace
 def run(games,out):
     out.mkdir(parents=True,exist_ok=True)
     records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
-    scoring=[]; full_rtg=[]
+    scoring=[]; full_rtg=[]; clock_rtg=[]
     for g in games:
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
@@ -61,6 +61,22 @@ def run(games,out):
             except (ValueError, KeyError, TypeError) as err:
                 s["full_game_rtg_candidate"]=False
                 s["full_game_rtg_blocker"]=str(err)
+            if not s["full_game_rtg_candidate"] and not s["stable_export"]:
+                try:
+                    near_pace=diag.get("pace_near_reference")
+                    low_pace=diag.get("pace_low_reference")
+                    evidence=near_pace or low_pace
+                    ref=(near[0] if near else None) if near_pace else (low[0] if low else None)
+                    if diag.get("error") or ("error" in d["possession_candidate"]):
+                        raise ValueError("Unresolved possession or lineup evidence")
+                    clock_rtg.append(one_second_full_game_ratings(
+                        evidence, ref, diag.get("raw_vs_ending_points"),
+                        {side:g[side]["box"]["PTS"] for side in ("home","away")}))
+                    s["one_second_full_game_rtg_candidate"]=True
+                except (ValueError, KeyError, TypeError) as err:
+                    s["one_second_full_game_rtg_candidate"]=False
+                    s["one_second_full_game_rtg_blocker"]=str(err)
+
             if diag.get("pace_ft_bucket_reference"):pace_ft.append(diag["pace_ft_bucket_reference"])
             s["pace_ft_reference"]=bool(diag.get("pace_ft_bucket_reference"))
             if diag.get("pace_tov_bucket_reference"):pace_tov.append(diag["pace_tov_bucket_reference"])
@@ -165,6 +181,12 @@ def run(games,out):
     summary["full_game_rtg_candidates"]=len(full_rtg)
     summary["full_game_rtg_blockers"]=dict(Counter(
         s.get("full_game_rtg_blocker", "Audit unavailable") for s in statuses if not s.get("full_game_rtg_candidate")))
+    summary["one_second_full_game_rtg_candidates"]=len(clock_rtg)
+    summary["one_second_full_game_rtg_clubs"]=len({c for g in clock_rtg for c in g["clubs"].values()})
+    summary["one_second_full_game_rtg_blockers"]=dict(Counter(
+        s["one_second_full_game_rtg_blocker"] for s in statuses if "one_second_full_game_rtg_blocker" in s))
+    (out/"one-second-full-game-rtg-candidates.json").write_text(
+        json.dumps(dict(publishable=False,games=clock_rtg),ensure_ascii=False))
     (out/"full-game-rtg-candidates.json").write_text(
         json.dumps(dict(publishable=False,games=full_rtg),ensure_ascii=False))
     (out/"minute-scoring.json").write_text(json.dumps(scoring,ensure_ascii=False))
