@@ -74,7 +74,12 @@ def run(games,out):
                         p=clean_period_reference(g,raw,(near+low)[0])
                     else:
                         from lineup_prefix_reference import leading_period_reference
-                        p=leading_period_reference(g,raw)
+                        try:
+                            p=leading_period_reference(g,raw)
+                        except (ValueError, KeyError, TypeError) as err:
+                            from lineup_isolated_period import isolated_quarters_reference
+                            s["prefix_error"]=str(err)
+                            p=isolated_quarters_reference(g,raw)
                     if p.get("accepted"):partial.append(p)
                     if p.get("accepted") and (near or low or p.get("prefix_rotation")):
                         try:
