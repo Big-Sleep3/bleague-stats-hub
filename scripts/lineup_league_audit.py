@@ -54,10 +54,11 @@ def run(games,out):
                 if not s["stable_export"]:
                     raise ValueError("Strict lineup evidence unavailable")
                 full_rtg.append(full_game_ratings(
-                    diag.get("pace_reference"), fresh[0] if fresh else None,
+                    diag.get("pace_reference") or diag.get("pace_ft_bucket_reference"), fresh[0] if fresh else None,
                     diag.get("raw_vs_ending_points"),
                     {side:g[side]["box"]["PTS"] for side in ("home","away")}))
                 s["full_game_rtg_candidate"]=True
+                s["full_game_rtg_zero_clock_ft"]=full_rtg[-1]["has_zero_clock_ft"]
             except (ValueError, KeyError, TypeError) as err:
                 s["full_game_rtg_candidate"]=False
                 s["full_game_rtg_blocker"]=str(err)
@@ -73,6 +74,7 @@ def run(games,out):
                         evidence, ref, diag.get("raw_vs_ending_points"),
                         {side:g[side]["box"]["PTS"] for side in ("home","away")}))
                     s["one_second_full_game_rtg_candidate"]=True
+                    s["full_game_rtg_zero_clock_ft"]=clock_rtg[-1]["has_zero_clock_ft"]
                 except (ValueError, KeyError, TypeError) as err:
                     s["one_second_full_game_rtg_candidate"]=False
                     s["one_second_full_game_rtg_blocker"]=str(err)
@@ -182,6 +184,7 @@ def run(games,out):
     summary["full_game_rtg_blockers"]=dict(Counter(
         s.get("full_game_rtg_blocker", "Audit unavailable") for s in statuses if not s.get("full_game_rtg_candidate")))
     summary["one_second_full_game_rtg_candidates"]=len(clock_rtg)
+    summary["full_game_rtg_verified_zero_clock_ft_games"]=sum(g["has_zero_clock_ft"] for g in full_rtg+clock_rtg)
     summary["one_second_full_game_rtg_clubs"]=len({c for g in clock_rtg for c in g["clubs"].values()})
     summary["one_second_full_game_rtg_blockers"]=dict(Counter(
         s["one_second_full_game_rtg_blocker"] for s in statuses if "one_second_full_game_rtg_blocker" in s))

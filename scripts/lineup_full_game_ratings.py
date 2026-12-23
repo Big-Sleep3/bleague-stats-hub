@@ -5,6 +5,8 @@ the public reference tiers and never combine them with stable-only samples.
 """
 from collections import Counter
 
+from lineup_pace_zero_clock import FT_SCOPE
+
 from lineup_pace_near_clock import SCOPE as BALANCED_PACE_SCOPE, UNBALANCED_SCOPE as UNBALANCED_PACE_SCOPE
 
 SIDES = ("home", "away")
@@ -18,7 +20,8 @@ def full_game_ratings(pace, verified, comparison, official_points):
         raise ValueError("Missing exact full-game exposure")
     if not all(verified.get(k) is True for k in ("exact_box_match", "exact_period_match")):
         raise ValueError("Rotation clocks not exact")
-    return _build_ratings(pace, verified, comparison, official_points, SCOPE)
+    return _build_ratings(pace, verified, comparison, official_points, SCOPE,
+                          allow_zero_ft=pace.get("scope")==FT_SCOPE)
 
 
 def one_second_full_game_ratings(pace, rotation, comparison, official_points):
@@ -48,15 +51,13 @@ def one_second_full_game_ratings(pace, rotation, comparison, official_points):
         totals = {p: d for p, d in totals.items() if d}
         if any(type(d) is not int or abs(d) != 1 for d in game_deltas[side].values()) or totals != game_deltas[side]:
             raise ValueError("Player/game clock difference exceeds one second or does not reconcile")
-        if any(not r["seconds"] for r in pace["lineups"][side]):
-            raise ValueError("Possession ending has zero clock exposure")
     if not any_delta:
         raise ValueError("No one-second clock differences")
-    game = _build_ratings(pace, rotation, comparison, official_points, ONE_SECOND_SCOPE)
+    game = _build_ratings(pace, rotation, comparison, official_points, ONE_SECOND_SCOPE, allow_zero_ft=True)
     return dict(game, clock_evidence_scope=pace["scope"], player_clock_tolerance_seconds=1)
 
 
-def _build_ratings(pace, verified, comparison, official_points, scope):
+def _build_ratings(pace, verified, comparison, official_points, scope, *, allow_zero_ft=False):
     if not comparison or comparison.get("match") is not True:
         raise ValueError("Possession ending and scoring lineups differ")
     output = {}
@@ -65,7 +66,7 @@ def _build_ratings(pace, verified, comparison, official_points, scope):
         moved = comparison["sides"][side]["gross_redistributed_points"]
         if moved != {"pts": 0, "opp_pts": 0}:
             raise ValueError("Scoring moved between lineups")
-        score = {tuple(sorted(map(str, r["players"]))): (r["pts"], r["opp_pts"])
+        score = {tuple(sorted(map(str, r["players"]))): (r["pts"], r["opp_pts"], r["seconds"])
                  for r in verified["lineups"][side]}
         if len(score) != len(verified["lineups"][side]):
             raise ValueError("Duplicate scoring lineup")
@@ -74,16 +75,25 @@ def _build_ratings(pace, verified, comparison, official_points, scope):
             key = tuple(sorted(map(str, row["players"])))
             if key not in score:
                 raise ValueError("Possession lineup lacks scoring evidence")
-            pts, opp_pts = score.pop(key)
+            pts, opp_pts, seconds = score.pop(key)
+            if seconds != row["seconds"]:
+                raise ValueError("Clock exposure mismatch for lineup")
             off, defense = row["off_poss"], row["def_poss"]
+            zero_ft = row.get("zero_clock_ft_endings", 0)
+            if seconds == 0:
+                if not allow_zero_ft or type(zero_ft) is not int or zero_ft <= 0 or zero_ft != off+defense:
+                    raise ValueError("Unverified zero clock possession")
+            elif zero_ft:
+                raise ValueError("Zero-clock FT bucket has positive elapsed time")
             if (pts and not off) or (opp_pts and not defense):
                 raise ValueError("Points without attributed possession")
-            o = 100 * pts / off if off else None
-            d = 100 * opp_pts / defense if defense else None
+            o = 100 * pts / off if off and seconds else None
+            d = 100 * opp_pts / defense if defense and seconds else None
             output[side].append(dict(players=list(key), seconds=row["seconds"], pts=pts, opp_pts=opp_pts,
-                                     off_poss=off, def_poss=defense, off_rtg=o, def_rtg=d,
+                                     off_poss=off, def_poss=defense, zero_clock_ft_endings=zero_ft,
+                                     off_rtg=o, def_rtg=d,
                                      net_rtg=o-d if o is not None and d is not None else None))
-        if any(a or b for a, b in score.values()):
+        if any(a or b or c for a, b, c in score.values()):
             raise ValueError("Unattributed scoring lineup")
         for field, expected in (
             ("pts", official_points[side]), ("opp_pts", official_points[other]),
@@ -92,4 +102,5 @@ def _build_ratings(pace, verified, comparison, official_points, scope):
         ):
             if sum(row[field] for row in output[side]) != expected:
                 raise ValueError(f"Full-game {field} does not reconcile")
-    return dict(game_id=pace["game_id"], clubs=pace["clubs"], scope=scope, publishable=False, lineups=output)
+    return dict(game_id=pace["game_id"], clubs=pace["clubs"], scope=scope, publishable=False, lineups=output,
+                has_zero_clock_ft=any(r["zero_clock_ft_endings"] for rows in output.values() for r in rows))
