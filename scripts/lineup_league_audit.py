@@ -8,6 +8,7 @@ from pathlib import Path
 from tts_probe import ROOT,fetch_v2
 from lineup_validate import audit as rotation_audit
 from lineup_minute_scoring import scoring_bins
+from lineup_full_game_ratings import full_game_ratings
 from possession_probe import audit as possession_audit
 from lineup_clean_periods import clean_period_reference
 from lineup_partial_pace import partial_pace,prefix_pace,aggregate_partial_pace
@@ -20,7 +21,7 @@ from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace
 def run(games,out):
     out.mkdir(parents=True,exist_ok=True)
     records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
-    scoring=[]
+    scoring=[]; full_rtg=[]
     for g in games:
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
@@ -49,6 +50,17 @@ def run(games,out):
             if diag.get("error"):s["diagnostic_error"]=diag["error"]
             if diag.get("pace_reference"):pace.append(diag["pace_reference"])
             s["pace_reference"]=bool(diag.get("pace_reference"))
+            try:
+                if not s["stable_export"]:
+                    raise ValueError("Strict lineup evidence unavailable")
+                full_rtg.append(full_game_ratings(
+                    diag.get("pace_reference"), fresh[0] if fresh else None,
+                    diag.get("raw_vs_ending_points"),
+                    {side:g[side]["box"]["PTS"] for side in ("home","away")}))
+                s["full_game_rtg_candidate"]=True
+            except (ValueError, KeyError, TypeError) as err:
+                s["full_game_rtg_candidate"]=False
+                s["full_game_rtg_blocker"]=str(err)
             if diag.get("pace_ft_bucket_reference"):pace_ft.append(diag["pace_ft_bucket_reference"])
             s["pace_ft_reference"]=bool(diag.get("pace_ft_bucket_reference"))
             if diag.get("pace_tov_bucket_reference"):pace_tov.append(diag["pace_tov_bucket_reference"])
@@ -150,6 +162,11 @@ def run(games,out):
                  partial_games=len(partial),partial_periods=sum(len(g["accepted"]) for g in partial),
                  partial_included=sum(g["included"] for g in partial),
                  covered_games=len(seen|partial_ids),club_coverage=club_coverage)
+    summary["full_game_rtg_candidates"]=len(full_rtg)
+    summary["full_game_rtg_blockers"]=dict(Counter(
+        s.get("full_game_rtg_blocker", "Audit unavailable") for s in statuses if not s.get("full_game_rtg_candidate")))
+    (out/"full-game-rtg-candidates.json").write_text(
+        json.dumps(dict(publishable=False,games=full_rtg),ensure_ascii=False))
     (out/"minute-scoring.json").write_text(json.dumps(scoring,ensure_ascii=False))
     (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
     print(json.dumps(summary,ensure_ascii=False),flush=True)
