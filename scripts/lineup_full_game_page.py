@@ -56,7 +56,8 @@ th:first-child,td:first-child{text-align:left}th{background:#f1e9d6}
 </style><main><a href="../lineup-preview.html">← LINEUP ANALYTICS</a>
 <h1>5人組 試合別RTG β</h1>
 <p>検証を通った試合のみ。B.LEAGUEの公式値やシーズン全体のRTGではありません。各ポゼッションは終了時の5人組に割り当て、得点時と組み合わせが一致することも確認しています。2区分は合算しません。</p>
-<p>Audited games only. Not official or season-wide ratings. Possessions are assigned to ending lineups and checked against scoring lineups. The two tiers are not pooled.</p>''']
+<p>Audited games only. Not official or season-wide ratings. Possessions are assigned to ending lineups and checked against scoring lineups. The two tiers are not pooled.</p>
+<p>0:00・FTは、時計が進まない間の照合済みフリースロー。得点・POSSは表示し、RTGは出しません。 / Verified stopped-clock free throws show counts only, not RTG.</p>''']
     pieces.append(f'<p><strong>{audited}試合 / {clubs}クラブを検証</strong> · {escape(timestamp)} JST · '
                   f'<a href="https://github.com/Big-Sleep3/bleague-stats-hub/actions/runs/{int(run_id)}">検証ログ / Audit</a></p>')
     for label, rows in tiers:
@@ -75,7 +76,8 @@ th:first-child,td:first-child{text-align:left}th{background:#f1e9d6}
                 pieces.append('</tr></thead><tbody>')
                 for r in sorted(g["lineups"][side], key=lambda row: -row["seconds"]):
                     players = " / ".join(escape(names.get(p) or p) for p in r["players"])
-                    cells = [players, span(r["seconds"]), r["pts"], r["opp_pts"], r["off_poss"], r["def_poss"],
+                    clock = "0:00 · FT" if r.get("zero_clock_ft_endings") else span(r["seconds"])
+                    cells = [players, clock, r["pts"], r["opp_pts"], r["off_poss"], r["def_poss"],
                              fmt(r["off_rtg"]), fmt(r["def_rtg"]), fmt(r["net_rtg"])]
                     pieces.append('<tr>' + ''.join(f'<td>{v}</td>' for v in cells) + '</tr>')
                 pieces.append('</tbody></table></div>')

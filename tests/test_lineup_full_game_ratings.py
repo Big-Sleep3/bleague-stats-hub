@@ -6,13 +6,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from lineup_full_game_ratings import full_game_ratings
 
 
-class FullGameRatingTests(unittest.TestCase):
+class RatingFixture:
     def setUp(self):
         sides = ("home", "away")
         p = {s: [f"{s}{n}" for n in range(5)] for s in sides}
         self.score = {"home": 70, "away": 60}
         self.rotation = dict(exact_box_match=True, exact_period_match=True, lineups={
-            s: [dict(players=p[s], pts=x, opp_pts=y)]
+            s: [dict(players=p[s], pts=x, opp_pts=y, seconds=2400)]
             for s, x, y in (("home", 70, 60), ("away", 60, 70))})
         self.pace = dict(publishable=False, game_id="1", clubs={"home": "a", "away": "b"}, duration_seconds=2400,
                          possessions={"home": 60, "away": 61}, lineups={
@@ -23,6 +23,8 @@ class FullGameRatingTests(unittest.TestCase):
     def run_candidate(self):
         return full_game_ratings(self.pace, self.rotation, self.compare, self.score)
 
+
+class FullGameRatingTests(RatingFixture, unittest.TestCase):
     def test_uses_separate_denominators_and_mirrored_points(self):
         r = self.run_candidate()
         self.assertFalse(r["publishable"])
@@ -41,7 +43,7 @@ class FullGameRatingTests(unittest.TestCase):
             with self.subTest(field=field):
                 row = self.pace["lineups"]["home"][0]
                 prior, row[field] = row[field], val
-                with self.assertRaisesRegex(ValueError, field):
+                with self.assertRaisesRegex(ValueError, field if field!="seconds" else "Clock exposure"):
                     self.run_candidate()
                 row[field] = prior
         self.score["home"] += 1
@@ -84,5 +86,37 @@ class OneSecondClockTests(FullGameRatingTests):
 
     def test_rejects_zero_clock_possession(self):
         self.pace["lineups"]["home"][0]["seconds"] = 0
+        self.rotation["lineups"]["home"][0]["seconds"] = 0
         with self.assertRaisesRegex(ValueError, "zero clock"):
+            self.run_candidate()
+
+
+class ZeroClockFreeThrowTests(RatingFixture, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        from lineup_pace_zero_clock import FT_SCOPE
+        self.pace["scope"] = FT_SCOPE
+        lineup = ["home0", "home1", "home2", "home3", "sub"]
+        self.pace["lineups"]["home"][0]["off_poss"] -= 1
+        self.rotation["lineups"]["home"][0]["pts"] -= 2
+        self.pace["lineups"]["home"].append(dict(
+            players=lineup, seconds=0, off_poss=1, def_poss=0, zero_clock_ft_endings=1))
+        self.rotation["lineups"]["home"].append(dict(players=lineup, seconds=0, pts=2, opp_pts=0))
+
+    def test_certified_ft_preserves_counts_but_has_no_ratings(self):
+        result = self.run_candidate()
+        row = result["lineups"]["home"][-1]
+        self.assertTrue(result["has_zero_clock_ft"])
+        self.assertEqual((row["pts"], row["off_poss"]), (2, 1))
+        self.assertIsNone(row["off_rtg"])
+        self.assertIsNone(row["net_rtg"])
+
+    def test_rejects_zero_clock_ending_without_ft_evidence(self):
+        self.pace["lineups"]["home"][-1]["zero_clock_ft_endings"] = 0
+        with self.assertRaisesRegex(ValueError, "Unverified zero clock"):
+            self.run_candidate()
+
+    def test_strict_pace_scope_does_not_accept_zero_ft(self):
+        self.pace["scope"] = "possession_end_attributed_per40_exact_clock_reference"
+        with self.assertRaisesRegex(ValueError, "Unverified zero clock"):
             self.run_candidate()
