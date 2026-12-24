@@ -1,7 +1,7 @@
 {
   "reference_only": true,
-  "source_run": "51414684211",
-  "generated_at": "2026-12-23T19:24:21.379183+00:00",
+  "source_run": "51511718895",
+  "generated_at": "2026-12-24T04:57:57.981854+00:00",
   "games": 317,
   "official_game_digest": "9ceff95e6cd9b76be8fa85be2b513a959a5a2e259265a928526d21a4e5e302d9",
   "clubs": {
@@ -345,7 +345,7 @@
     }
   },
   "full_game_rtg_page": "full-game-ratings.html",
-  "full_game_rtg_revision": "5116ce64721b9822c34a2770b6528b1f3747a232751229ecc6a4caec9e2b5db5",
+  "full_game_rtg_revision": "bf5cb7cf4e0870ceab6465c89e8291b8781380b60a9fa9bce140b8094e6b6d87",
   "full_game_rtg_counts": {
     "exact": 5,
     "one_second": 11
