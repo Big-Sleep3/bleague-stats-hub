@@ -154,7 +154,7 @@ def scoring_event_diagnostic(events, snapshots, official_points, actual=None):
         result["verified_lineup_match"] = all(not r["differences"] for r in comparison.values())
     return result
 
-def scoring_event_displacement(events, snap, raw_events, raw_snap):
+def scoring_event_displacement(events, snap, raw_events, raw_snap, *, on_displacement=None):
     """Count scoring points shifted per event, before opposite shifts cancel."""
     from possession_core import possessions
     sides = ("home", "away")
@@ -189,12 +189,16 @@ def scoring_event_displacement(events, snap, raw_events, raw_snap):
             seen.add(no)
             if (raw["kind"], raw["side"], value(raw)) != (x["kind"], p["side"], value(x)) or x["side"] != p["side"]:
                 raise ValueError("Normalized scoring event differs from raw")
+            changed = []
             for s in sides:
                 if tuple(sorted(raw_snap[raw["id"]][s])) != tuple(sorted(snap[e["id"]][s])):
                     field = "pts" if s == p["side"] else "opp_pts"
                     counts[s][field] += value(raw)
                     displaced_events[s] += 1
                     shifted.add(s)
+                    changed.append(s)
+            if changed and on_displacement is not None:
+                on_displacement(raw, x, e, raw_snap[raw["id"]], snap[e["id"]], changed)
         for s in shifted:
             affected_possessions[s] += 1
         active = []
@@ -205,7 +209,7 @@ def scoring_event_displacement(events, snap, raw_events, raw_snap):
                 "affected_possessions": affected_possessions[s]} for s in sides}
 
 
-def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
+def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points, *, on_displacement=None):
     """Compare actual raw scoring snapshots with possession-end allocation.
 
     Independent of strict rotation BOX availability. This is a diagnostic
@@ -218,7 +222,7 @@ def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
     comparison = scoring_event_diagnostic(
         raw_events, raw_snap, official_points, ending_rows)
     sides = comparison["verified_lineup_comparison"]
-    gross = scoring_event_displacement(events, snap, raw_events, raw_snap)
+    gross = scoring_event_displacement(events, snap, raw_events, raw_snap, on_displacement=on_displacement)
     for side, data in sides.items():
         # Delta = raw scoring lineup points minus possession-ending points.
         # Positive and negative amounts must balance for each point category.
@@ -235,6 +239,36 @@ def ending_vs_raw_scoring(events, snap, raw_events, raw_snap, official_points):
     return {"publishable": False, "delta_convention": "raw_minus_ending",
             "match": comparison["verified_lineup_match"], "sides": sides}
 
+
+
+def scoring_displacement_row(raw, score, end, scoring_fives, ending_fives, sides, rows):
+    """Preserve the feed rows needed to review a displaced scoring event.
+
+    A substitution is evidence of a lineup change, not permission to reorder
+    the source or change eligibility for full-game ratings.
+    """
+    first, last = score["source_index"], end["source_index"]
+    if not 0 <= first <= last < len(rows):
+        raise ValueError("Invalid scoring displacement source span")
+    context = []
+    for row in rows[first + 1:last + 1]:
+        if integer(row.get("ActionCD1")) in FOUL_CODES | FT_CODES | {16, 86, 87}:
+            context.append({k: row.get(k) for k in ("No", "Period", "RestTime", "ActionCD1",
+                                                    "HomeAway", "PlayerID1", "PlayText")})
+    def anchor(e):
+        row = rows[e["source_index"]]
+        return {"no": row.get("No"), "period": row.get("Period"), "clock": row.get("RestTime"),
+                "kind": e["kind"], "side": e["side"]}
+    return {
+        "scoring_event": dict(anchor(score), points=raw["points"], and_one=bool(score.get("and_one")),
+                              technical_ft=bool(score.get("technical_ft")),
+                              retains_ball=bool(score.get("retains_ball"))),
+        "possession_end": anchor(end),
+        "changed_sides": sides,
+        "scoring_fives": scoring_fives,
+        "ending_fives": ending_fives,
+        "intervening_fouls_ft_and_substitutions": context,
+    }
 
 def _check_scoring_event_diagnostic():
     # Made basket followed by a substitution and an and-one FT.
@@ -842,7 +876,8 @@ def failure_trace(exc, candidate_rows):
                           for j in range(max(0,index-18),min(len(candidate_rows),index+19))]
     return result
 
-def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_clock_reference=None):
+def audit(g, *, raw=None, verified_games=None, clock_reference=None,
+          unbalanced_clock_reference=None, trace_scoring=False):
     if raw is None:raw=fetch_v2(g["game_id"])
     verified=verified_games if verified_games is not None else json.loads((ROOT/'data/rotation-verified.json').read_text())['games']
     if str(raw["Game"]["ScheduleKey"])!=str(g["game_id"]):raise ValueError("Wrong game")
@@ -942,9 +977,14 @@ def audit(g, *, raw=None, verified_games=None, clock_reference=None, unbalanced_
             lineup_diagnostic['conservation_match']=True
             if 'raw_scoring_attribution' in lineup_diagnostic:
                 try:
+                    displacement = []
                     lineup_diagnostic['raw_vs_ending_points'] = ending_vs_raw_scoring(
                         events,snap,raw_events,raw_snap,
-                        {s:g[s]["box"]["PTS"] for s in ("home","away")})
+                        {s:g[s]["box"]["PTS"] for s in ("home","away")},
+                        on_displacement=(lambda *args: displacement.append(args)) if trace_scoring else None)
+                    if trace_scoring:
+                        lineup_diagnostic["scoring_displacement_trace"] = [
+                            scoring_displacement_row(*args, candidate_rows) for args in displacement]
                 except Exception as exc:
                     lineup_diagnostic['raw_vs_ending_error'] = str(exc)
             match=next((v for v in verified if str(v['game_id'])==str(g['game_id'])),None)
