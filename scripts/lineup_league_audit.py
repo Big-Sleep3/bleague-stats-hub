@@ -18,7 +18,7 @@ from lineup_pace_zero_clock import aggregate_ft_buckets
 from lineup_zero_tov_reference import aggregate_tov_buckets
 from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace,aggregate_repaired_pace
 
-def run(games,out):
+def run(games,out, *, trace_scoring=False):
     out.mkdir(parents=True,exist_ok=True)
     records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
     scoring=[]; full_rtg=[]; clock_rtg=[]
@@ -38,7 +38,7 @@ def run(games,out):
             s.update(exact_rotation=bool(fresh),clock_reference=bool(near),unbalanced_clock_reference=bool(low))
             d=possession_audit(g,raw=raw,verified_games=fresh,
                 clock_reference=near[0] if near and not near[0]["exact_period_match"] else None,
-                unbalanced_clock_reference=low[0] if low else None)
+                unbalanced_clock_reference=low[0] if low else None, trace_scoring=trace_scoring)
             diag=d["lineup_diagnostic"]
             records.append(dict(game_id=gid,candidate=d["possession_candidate"],lineup_diagnostic=diag))
             s["possession_candidate"]="error" not in d["possession_candidate"]
@@ -123,6 +123,20 @@ def run(games,out):
         except Exception as e:s["audit_error"]=str(e)
         statuses.append(s)
         print(json.dumps(s,ensure_ascii=False),flush=True)
+    if trace_scoring:
+        audited = {r["game_id"]: r["lineup_diagnostic"] for r in records}
+        traces = []
+        for status in statuses:
+            diagnostic = audited.get(status["game_id"], {})
+            traces.append({
+                "game_id": status["game_id"], "clubs": status["clubs"],
+                "displaced_events": diagnostic.get("scoring_displacement_trace"),
+                "comparison_error": (diagnostic.get("raw_vs_ending_error") or
+                                     diagnostic.get("raw_scoring_error") or diagnostic.get("error") or
+                                     status.get("possession_error") or status.get("audit_error")),
+            })
+        (out/"scoring-displacement-trace.json").write_text(
+            json.dumps(dict(publishable=False, games=traces),ensure_ascii=False,indent=2))
     scopes=[("strict",{}),("near-clock",{"reference":True}),("unbalanced-box",{"unbalanced":True}),("repaired",{"repaired":True})]
     seen=set(); report={}
     for label,opts in scopes:
@@ -199,6 +213,7 @@ def run(games,out):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--club");p.add_argument("--game-id",action="append",default=[])
+    p.add_argument("--trace-scoring",action="store_true",help="Write a non-publishable per-event comparison trace")
     p.add_argument("--output",type=Path,default=Path("lineup-league-audit"))
     a=p.parse_args()
     games=list(json.loads((ROOT/"data/defense-games.json").read_text())["games"].values())
@@ -207,4 +222,4 @@ if __name__=="__main__":
     if not games or (a.game_id and set(a.game_id)!={str(g["game_id"]) for g in games}):raise ValueError("No matching games")
     games.sort(key=lambda g:(g.get("date",""),str(g["game_id"])),reverse=True)
     if len({str(g["game_id"]) for g in games})!=len(games):raise ValueError("Duplicate game")
-    run(games,a.output)
+    run(games,a.output,trace_scoring=a.trace_scoring)

@@ -216,3 +216,40 @@ class PossessionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Invalid deadball technical miss"):
             self.run_events(dict(kind="start",side="home"),
                             dict(kind="deadball_technical_miss",side="away",technical_ft=True))
+
+    def test_scoring_displacement_trace_preserves_actual_substitution(self):
+        from scripts.possession_probe import ending_vs_raw_scoring, raw_scoring_events, scoring_displacement_row
+        from scripts.possession_adapter import normalize
+
+        rows = [dict(No=i, ActionCD1=c, HomeAway=s, PlayerID1=p, PlayText=t, Period=1, RestTime="8:38")
+                for i, (c, s, p, t) in enumerate([
+                    (4, 1, "1", ""), (22, 2, "10", "フリースローオンファウル1"),
+                    (87, 2, "6", ""), (86, 2, "11", ""), (7, 1, "1", "")])]
+        events = normalize(rows)
+        raw = raw_scoring_events(rows)
+        self.assertEqual(len(raw), 2)
+        home, before, after = ["1","2","3","4","5"], ["6","7","8","9","10"], ["7","8","9","10","11"]
+        snapshots = [{"home":home,"away":before},{"home":home,"away":after}]
+        raw_snap = {e["id"]:snapshots[e["source_index"] == 4] for e in raw}
+        snap = {e["id"]:snapshots[e["source_index"] == 4] for e in events}
+        seen = []
+        def record(*args):
+            seen.append(scoring_displacement_row(*args, rows))
+        official = {"home":3,"away":0}
+        comparison = ending_vs_raw_scoring(events, snap, raw, raw_snap, official, on_displacement=record)
+        self.assertEqual(comparison, ending_vs_raw_scoring(events, snap, raw, raw_snap, official))
+        self.assertFalse(comparison["match"])
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0]["changed_sides"], ["away"])
+        self.assertEqual(seen[0]["scoring_fives"]["away"], before)
+        self.assertEqual(seen[0]["ending_fives"]["away"], after)
+        self.assertEqual([r["ActionCD1"] for r in seen[0]["intervening_fouls_ft_and_substitutions"]],
+                         [22,87,86,7])
+        self.assertEqual(seen[0]["scoring_event"]["no"], 0)
+        self.assertEqual(seen[0]["possession_end"]["no"], 4)
+        seen.clear()
+        stable = ending_vs_raw_scoring(
+            events, {i:snapshots[0] for i in snap}, raw,
+            {i:snapshots[0] for i in raw_snap}, official, on_displacement=record)
+        self.assertTrue(stable["match"])
+        self.assertEqual(seen, [])
