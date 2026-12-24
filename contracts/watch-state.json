@@ -17,6 +17,8 @@
     "https://chibajets.jp/news/detail/id=27613",
     "https://chibajets.jp/news/detail/id=27639",
     "https://chibajets.jp/news/detail/id=27652",
+    "https://g-crane-thunders.jp/news/detail/id=22526",
+    "https://g-crane-thunders.jp/news/detail/id=22530",
     "https://grouses.jp/news/detail/id=24689",
     "https://kawasaki-bravethunders.com/news/detail/id=25930",
     "https://northern-happinets.com/news/detail/id=23196",
@@ -363,10 +365,32 @@
       "source": "league_official",
       "firstSeen": "2026-12-22",
       "digest": "c869e3565522b63986308616f4ef6ff43ec2fe91dadf4fa85daf9ce2b6325515"
+    },
+    {
+      "club": "群馬",
+      "title": "2026/12/24 ジェームズ・ベル選手 2026-27シーズン 選手契約(新規)合意のお知らせ TEAM",
+      "url": "https://g-crane-thunders.jp/news/detail/id=22526",
+      "source": "club_official",
+      "firstSeen": "2026-12-25"
+    },
+    {
+      "club": "群馬",
+      "title": "2026/12/24 深澤桜太 選手 特別指定選手として加入のお知らせ TEAM OTHER",
+      "url": "https://g-crane-thunders.jp/news/detail/id=22530",
+      "source": "club_official",
+      "firstSeen": "2026-12-25"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-25",
+      "digest": "426304a17d8e16252b548fe77515b29b6ee6111eb44f42e4139528217f258014"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "c869e3565522b63986308616f4ef6ff43ec2fe91dadf4fa85daf9ce2b6325515"
+    "B.LEAGUE自由交渉リスト": "426304a17d8e16252b548fe77515b29b6ee6111eb44f42e4139528217f258014"
   },
   "sourceCoverage": [
     "A千葉",
