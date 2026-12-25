@@ -3,9 +3,11 @@
   "initialized": true,
   "seenUrls": [
     "https://altiri.jp/news/detail/id=51080",
+    "https://altiri.jp/news/detail/id=51493",
     "https://b-corsairs.com/news/detail/id=23429",
     "https://b-corsairs.com/news/detail/id=23610",
     "https://ballooners.jp/news/detail/id=52548",
+    "https://ballooners.jp/news/detail/id=52758",
     "https://chibajets.jp/news/detail/id=27297",
     "https://chibajets.jp/news/detail/id=27499",
     "https://chibajets.jp/news/detail/id=27534",
@@ -21,6 +23,7 @@
     "https://g-crane-thunders.jp/news/detail/id=22530",
     "https://grouses.jp/news/detail/id=24689",
     "https://kawasaki-bravethunders.com/news/detail/id=25930",
+    "https://nagoya-dolphins.jp/news/detail/id=24625",
     "https://northern-happinets.com/news/detail/id=23196",
     "https://www.89ers.jp/news/detail/id=21713",
     "https://www.89ers.jp/news/detail/id=21760",
@@ -32,6 +35,7 @@
     "https://www.evessa.com/news/detail/id=25055",
     "https://www.evessa.com/news/detail/id=25065",
     "https://www.evessa.com/news/detail/id=25088",
+    "https://www.evessa.com/news/detail/id=25207",
     "https://www.ibarakirobots.win/news/detail/id=25588",
     "https://www.ibarakirobots.win/news/detail/id=25756",
     "https://www.ibarakirobots.win/news/detail/id=25789",
@@ -387,10 +391,46 @@
       "source": "league_official",
       "firstSeen": "2026-12-25",
       "digest": "426304a17d8e16252b548fe77515b29b6ee6111eb44f42e4139528217f258014"
+    },
+    {
+      "club": "A千葉",
+      "title": "2026/12/25 コルビー・ジョーンズ選手 契約締結のお知らせ TEAM",
+      "url": "https://altiri.jp/news/detail/id=51493",
+      "source": "club_official",
+      "firstSeen": "2026-12-26"
+    },
+    {
+      "club": "佐賀",
+      "title": "2026/12/25 #2 轟 琉維選手(特別指定選手)加入のお知らせ TEAM",
+      "url": "https://ballooners.jp/news/detail/id=52758",
+      "source": "club_official",
+      "firstSeen": "2026-12-26"
+    },
+    {
+      "club": "名古屋D",
+      "title": "2026/12/25 #3 加藤嵩都 選手 契約締結（複数年）のお知らせ TEAM MEDIA",
+      "url": "https://nagoya-dolphins.jp/news/detail/id=24625",
+      "source": "club_official",
+      "firstSeen": "2026-12-26"
+    },
+    {
+      "club": "大阪",
+      "title": "2026/12/25 【お知らせ】ダモンテ・ドッド選手 契約締結 TEAM",
+      "url": "https://www.evessa.com/news/detail/id=25207",
+      "source": "club_official",
+      "firstSeen": "2026-12-26"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2026-12-26",
+      "digest": "99cd71edfd9f86fc38cef8173eda462935e790049f379306485958b29740e04a"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "426304a17d8e16252b548fe77515b29b6ee6111eb44f42e4139528217f258014"
+    "B.LEAGUE自由交渉リスト": "99cd71edfd9f86fc38cef8173eda462935e790049f379306485958b29740e04a"
   },
   "sourceCoverage": [
     "A千葉",
