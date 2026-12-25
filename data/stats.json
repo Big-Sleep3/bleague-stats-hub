@@ -5,7 +5,7 @@
   "updated": {
     "advanced": "2026-12-25 22:38 JST",
     "basic": "2026-12-25 22:38 JST",
-    "players": "2026-12-26 00:41 JST (detail page values; official time not supplied)"
+    "players": "2026-12-26 08:42 JST (detail page values; official time not supplied)"
   },
   "quality": {
     "advanced": "full",
@@ -11131,6 +11131,43 @@
       "name_en": "Joji Takeuchi"
     },
     {
+      "club": "大阪",
+      "name": "ダモンテ・ドッド",
+      "number": "35",
+      "pos": "C",
+      "url": "https://www.bleague.jp/roster_detail/?PlayerID=43452",
+      "G": 9.0,
+      "GS": 1.0,
+      "MIN": "110:41",
+      "MINPG": "12:17",
+      "PPG": 4.1,
+      "FGMPG": 1.3,
+      "FGAPG": 2.7,
+      "FG%": 50.0,
+      "2FGMPG": 1.3,
+      "2FGAPG": 2.7,
+      "2FG%": 50.0,
+      "3FGMPG": 0.0,
+      "3FGAPG": 0.0,
+      "3FG%": 0.0,
+      "FTMPG": 1.4,
+      "FTAPG": 2.1,
+      "FT%": 68.4,
+      "ORPG": 0.9,
+      "DRPG": 2.7,
+      "RPG": 3.6,
+      "APG": 0.7,
+      "TOPG": 1.1,
+      "STPG": 0.2,
+      "BSPG": 0.4,
+      "BSRPG": 0.0,
+      "FPG": 2.6,
+      "FDPG": 1.3,
+      "EFFPG": 4.7,
+      "+/-": -6.1,
+      "name_en": "Damonte Dodd"
+    },
+    {
       "club": "神戸",
       "name": "ヨーリ・チャイルズ",
       "number": "23",
@@ -14211,7 +14248,7 @@
   "retrieved": {
     "advanced": "2026-12-26 00:32 JST",
     "basic": "2026-12-26 00:32 JST",
-    "players": "2026-12-26 00:41 JST"
+    "players": "2026-12-26 08:42 JST"
   },
   "method": {
     "advanced": "leaderboard",
