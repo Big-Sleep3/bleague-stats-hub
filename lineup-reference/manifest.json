@@ -1,7 +1,7 @@
 {
   "reference_only": true,
-  "source_run": "51511718895",
-  "generated_at": "2026-12-24T04:57:57.981854+00:00",
+  "source_run": "51727286162",
+  "generated_at": "2026-12-25T05:03:25.349489+00:00",
   "games": 317,
   "official_game_digest": "9ceff95e6cd9b76be8fa85be2b513a959a5a2e259265a928526d21a4e5e302d9",
   "clubs": {
@@ -75,13 +75,13 @@
       "games": 24,
       "rotation_games": 23,
       "pace_games": 0,
-      "pace_ft_games": 2,
+      "pace_ft_games": 3,
       "pace_tov_games": 0,
       "pace_near_games": 11,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
-      "pace_partial_games": 5,
-      "pace_partial_periods": 16
+      "pace_partial_games": 4,
+      "pace_partial_periods": 13
     },
     "A千葉": {
       "file": "club-07.html",
@@ -114,13 +114,13 @@
       "games": 27,
       "rotation_games": 27,
       "pace_games": 0,
-      "pace_ft_games": 3,
+      "pace_ft_games": 4,
       "pace_tov_games": 0,
       "pace_near_games": 10,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
-      "pace_partial_games": 9,
-      "pace_partial_periods": 31
+      "pace_partial_games": 8,
+      "pace_partial_periods": 28
     },
     "東京SR": {
       "file": "club-10.html",
@@ -231,13 +231,13 @@
       "games": 23,
       "rotation_games": 23,
       "pace_games": 0,
-      "pace_ft_games": 1,
+      "pace_ft_games": 2,
       "pace_tov_games": 0,
       "pace_near_games": 3,
       "pace_low_games": 4,
       "pace_repaired_games": 1,
-      "pace_partial_games": 14,
-      "pace_partial_periods": 39
+      "pace_partial_games": 13,
+      "pace_partial_periods": 36
     },
     "京都": {
       "file": "club-19.html",
@@ -309,13 +309,13 @@
       "games": 24,
       "rotation_games": 24,
       "pace_games": 1,
-      "pace_ft_games": 1,
+      "pace_ft_games": 2,
       "pace_tov_games": 0,
       "pace_near_games": 9,
       "pace_low_games": 7,
       "pace_repaired_games": 0,
-      "pace_partial_games": 6,
-      "pace_partial_periods": 18
+      "pace_partial_games": 5,
+      "pace_partial_periods": 15
     },
     "長崎": {
       "file": "club-25.html",
@@ -345,9 +345,9 @@
     }
   },
   "full_game_rtg_page": "full-game-ratings.html",
-  "full_game_rtg_revision": "bf5cb7cf4e0870ceab6465c89e8291b8781380b60a9fa9bce140b8094e6b6d87",
+  "full_game_rtg_revision": "75f74838d372ed4f21060bb0d96859698ac0eb2bed442a1a73e453466ec0ad52",
   "full_game_rtg_counts": {
-    "exact": 5,
+    "exact": 6,
     "one_second": 11
   }
 }
