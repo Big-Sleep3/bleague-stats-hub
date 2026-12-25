@@ -29,11 +29,14 @@ def _standalone_technical_context(rows, i, fouling_side, active):
     expected_rebounds=(9,18) if active is None else (10,19) if active==team else ()
     admin={11,12,14,15,16,84,85,86,87,88}
     before=None
+    same_clock_retention_foul=False
     for x in reversed(rows[:i]):
         if not same_period(x):return False
         if code(x) in admin:continue
         # Allow a documented zero-FT foul against the rebound team.
-        if code(x)==22 and side(x)==fouling_side and award(x)==0:continue
+        if code(x)==22 and side(x)==fouling_side and award(x)==0:
+            same_clock_retention_foul |= x.get("RestTime")==clock
+            continue
         before=x
         break
     # 506620 Q3: made FG by the fouling team, technical FT to the
@@ -41,7 +44,12 @@ def _standalone_technical_context(rows, i, fouling_side, active):
     rebound_context=bool(before and code(before) in expected_rebounds and side(before)==recipient)
     made_context=bool(before and active is None and code(before) in (1,3,4)
                       and side(before)==fouling_side)
-    if not (rebound_context or made_context):
+    # 506616 Q3: the made basket and a separate zero-FT foul drawn by
+    # the scoring team are at the same clock. Require that team to resume.
+    same_clock_retention = bool(before and active is None and same_clock_retention_foul
+                                and code(before) in (1,3,4) and side(before)==recipient
+                                and before.get("RestTime")==clock)
+    if not (rebound_context or made_context or same_clock_retention):
         return False
     following=(x for x in rows[i+1:] if code(x) not in admin)
     attempt=next(following,None)
@@ -113,6 +121,25 @@ def _nonpossession_technical_miss(rows,i,fouling_side,active):
                 and code(ft)==8 and side(ft)==recipient and ft.get("RestTime")==clock
                 and code(resume) in (1,2,3,4,5,6,13,17) and side(resume)==fouling_side)
 
+def _offsetting_player_technicals(rows, i):
+    """506462 Q2: both opponents receive player technicals with zero FTs."""
+    a=rows[i]
+    if (int(a["ActionCD1"])!=91 or a.get("Period") is None or a.get("RestTime") is None
+            or not a.get("PlayerID1") or int(a.get("HomeAway") or 0) not in (1,2)):
+        return False
+    def is_zero_tech(x):
+        text=str(x.get("PlayText",""))
+        return ("テクニカルファウル" in text
+                and re.search(r"フリースローオンファウル0(?![0-9])",text) is not None)
+    if not is_zero_tech(a) or i+1==len(rows):
+        return False
+    b=rows[i+1]
+    return bool(int(b["ActionCD1"])==91 and b.get("Period")==a["Period"]
+                and b.get("RestTime")==a["RestTime"]
+                and int(b.get("HomeAway") or 0)==3-int(a["HomeAway"])
+                and b.get("PlayerID1") and str(b["PlayerID1"])!=str(a["PlayerID1"])
+                and is_zero_tech(b))
+
 def normalize(rows):
     events=[]
     active=None
@@ -124,12 +151,17 @@ def normalize(rows):
     technical=0
     technical_side=None
     nonpossession_technical=False
+    paired_technical_index=None
     for i,r in enumerate(rows):
+        if i==paired_technical_index:continue
         c=int(r["ActionCD1"])
         s={1:"home",2:"away"}.get(int(r.get("HomeAway") or 0))
         # Official PBP 506640, Q2 0:23: code 91 is a player technical,
         # awarded alongside two ordinary shooting FTs. Do not count a new POSS.
         if c in (20,21,91,92):
+            if c==91 and not remaining and not technical and _offsetting_player_technicals(rows,i):
+                paired_technical_index=i+1
+                continue
             if c in (91,92) and "テクニカルファウル" not in str(r.get("PlayText","")):
                 raise ValueError("Unverified player technical context")
             m=re.search(r"フリースローオンファウル([0-3])",str(r.get("PlayText","")))

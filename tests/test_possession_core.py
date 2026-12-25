@@ -253,3 +253,39 @@ class PossessionTests(unittest.TestCase):
             {i:snapshots[0] for i in raw_snap}, official, on_displacement=record)
         self.assertTrue(stable["match"])
         self.assertEqual(seen, [])
+
+    def test_offsetting_player_technicals_require_matching_opponents_and_clock(self):
+        from scripts.possession_adapter import audit, normalize
+
+        def event(code, side, text="", clock="3:58", player=None):
+            return dict(ActionCD1=code, HomeAway=side, PlayText=text, RestTime=clock,
+                        Period=2, PlayerID1=player)
+        zero_tech = "テクニカルファウル フリースローオンファウル0"
+        rows = [event(4, 1, clock="4:13"), event(22, 1, "フリースローオンファウル0"),
+                event(91, 2, zero_tech, player="20"), event(91, 1, zero_tech, player="10"),
+                event(84, 0), event(3, 2, clock="3:46"), event(83, 0, clock="0:00")]
+        self.assertEqual(audit(rows, {"home": 2, "away": 2})["possessions"], {"home": 1, "away": 1})
+        self.assertEqual(normalize(rows), normalize([dict(r, ActionCD1=85) if i in (2,3) else r
+                                                    for i,r in enumerate(rows)]))
+        for changed in (dict(HomeAway=2), dict(RestTime="3:57"), dict(PlayerID1=None),
+                        dict(PlayText="テクニカルファウル フリースローオンファウル1")):
+            with self.subTest(changed=changed):
+                with self.assertRaisesRegex(ValueError, "Unsupported technical FT context"):
+                    normalize(rows[:3] + [dict(rows[3], **changed)] + rows[4:])
+
+    def test_technical_then_resumption_after_same_clock_zero_award_foul(self):
+        from scripts.possession_adapter import audit, normalize
+
+        def event(code, side, text="", clock="4:59"):
+            return dict(ActionCD1=code, HomeAway=side, PlayText=text, RestTime=clock, Period=3)
+        rows = [event(1, 2), event(22, 1, "フリースローオンファウル0"),
+                event(20, 1, "コーチテクニカルファウル フリースローオンファウル1"),
+                event(7, 2), event(84, 0), event(3, 2, clock="4:55"),
+                event(83, 0, clock="0:00")]
+        self.assertEqual(audit(rows, {"home": 0, "away": 6})["possessions"], {"home": 0, "away": 2})
+        self.assertEqual(sum(e.get("technical_ft", False) for e in normalize(rows)), 1)
+        for index, change in ((1,dict(RestTime="5:00")), (5,dict(HomeAway=1)), (3,dict(HomeAway=1))):
+            with self.subTest(index=index, change=change):
+                changed = rows[:index] + [dict(rows[index], **change)] + rows[index+1:]
+                with self.assertRaisesRegex(ValueError, "Unsupported technical FT context"):
+                    normalize(changed)
