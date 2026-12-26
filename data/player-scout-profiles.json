@@ -1,9 +1,9 @@
 {
   "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
-  "total_players": 344,
-  "height_verified": 344,
-  "hand_verified": 338,
+  "total_players": 349,
+  "height_verified": 349,
+  "hand_verified": 339,
   "profiles": {
     "10258": {
       "height_cm": 201,
@@ -512,6 +512,10 @@
       "hand_type": "shooting",
       "hand_source": "https://shinshu-sports.jp/articles/11135",
       "hand_evidence": "Jump shot photo, 2024-11-14"
+    },
+    "43452": {
+      "height_cm": 211,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=43452"
     },
     "47407": {
       "height_cm": 190,
@@ -1057,6 +1061,13 @@
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000430"
     },
+    "51000431": {
+      "height_cm": 200,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000431",
+      "hand_source": "https://www.bleague.jp/roster_detail/?PlayerID=51000431",
+      "hand_type": "dominant"
+    },
     "51000435": {
       "height_cm": 178,
       "hand": "R",
@@ -1091,6 +1102,10 @@
       "height_cm": 180,
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000454"
+    },
+    "51000457": {
+      "height_cm": 169,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000457"
     },
     "51000458": {
       "height_cm": 197,
@@ -1497,6 +1512,14 @@
       "height_cm": 192,
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000731"
     },
+    "51000734": {
+      "height_cm": 198,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000734"
+    },
+    "51000735": {
+      "height_cm": 195,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000735"
+    },
     "55000567": {
       "height_cm": 187,
       "hand": "R",
@@ -1841,5 +1864,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
     }
   },
-  "updated_at": "2026-12-25T19:17:11.943790+00:00"
+  "updated_at": "2026-12-26T17:59:57.726108+00:00"
 }
