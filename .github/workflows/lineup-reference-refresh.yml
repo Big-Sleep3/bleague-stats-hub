@@ -10,7 +10,9 @@ on:
     branches: [main]
     paths: ['.github/workflows/lineup-reference-refresh.yml']
   workflow_run:
-    workflows: ['Update B.PREMIER Stats']
+    # The DEFENSE job writes the official BOX inventory with GITHUB_TOKEN.
+    # Listen to its completion; those pushes do not start push workflows.
+    workflows: ['Update B.PREMIER Stats', 'Refresh verified B.PREMIER DEFENSE']
     branches: [main]
     types: [completed]
 permissions:
