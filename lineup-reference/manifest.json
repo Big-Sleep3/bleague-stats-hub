@@ -1,18 +1,18 @@
 {
   "reference_only": true,
-  "source_run": "51727286162",
-  "generated_at": "2026-12-25T05:03:25.349489+00:00",
-  "games": 317,
-  "official_game_digest": "9ceff95e6cd9b76be8fa85be2b513a959a5a2e259265a928526d21a4e5e302d9",
+  "source_run": "51897119779",
+  "generated_at": "2026-12-26T04:42:45.136208+00:00",
+  "games": 319,
+  "official_game_digest": "51b0d730b4ca496fbb86a1fe03bfd160b7dfffda6318798db58f7958b69280ca",
   "clubs": {
     "北海道": {
       "file": "club-01.html",
-      "games": 25,
-      "rotation_games": 25,
+      "games": 26,
+      "rotation_games": 26,
       "pace_games": 1,
       "pace_ft_games": 1,
       "pace_tov_games": 0,
-      "pace_near_games": 10,
+      "pace_near_games": 11,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
       "pace_partial_games": 8,
@@ -59,9 +59,9 @@
     },
     "宇都宮": {
       "file": "club-05.html",
-      "games": 24,
-      "rotation_games": 23,
-      "pace_games": 1,
+      "games": 25,
+      "rotation_games": 24,
+      "pace_games": 2,
       "pace_ft_games": 3,
       "pace_tov_games": 0,
       "pace_near_games": 9,
@@ -72,12 +72,12 @@
     },
     "群馬": {
       "file": "club-06.html",
-      "games": 24,
-      "rotation_games": 23,
+      "games": 25,
+      "rotation_games": 24,
       "pace_games": 0,
       "pace_ft_games": 3,
       "pace_tov_games": 0,
-      "pace_near_games": 11,
+      "pace_near_games": 12,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
       "pace_partial_games": 4,
@@ -267,9 +267,9 @@
     },
     "神戸": {
       "file": "club-21.html",
-      "games": 25,
-      "rotation_games": 25,
-      "pace_games": 1,
+      "games": 26,
+      "rotation_games": 26,
+      "pace_games": 2,
       "pace_ft_games": 1,
       "pace_tov_games": 0,
       "pace_near_games": 8,
@@ -347,7 +347,7 @@
   "full_game_rtg_page": "full-game-ratings.html",
   "full_game_rtg_revision": "75f74838d372ed4f21060bb0d96859698ac0eb2bed442a1a73e453466ec0ad52",
   "full_game_rtg_counts": {
-    "exact": 6,
+    "exact": 7,
     "one_second": 11
   }
 }
