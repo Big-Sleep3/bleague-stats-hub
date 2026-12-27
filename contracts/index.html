@@ -195,7 +195,10 @@ async function init(){
   const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
   const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
   const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
-  const statMap=new Map(stats.players.map(p=>[norm(p.club)+'|'+norm(p.name),p]));
+  const one=await fetch('./b-one.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const bo=one?.season===stats.season&&one.category==='B.ONE'&&Array.isArray(one.players)?one.players.map(p=>({...p,category:'B.ONE'})):[];
+  const allStats=[...stats.players,...bo];
+  const statMap=new Map(allStats.map(p=>[norm(p.club)+'|'+norm(p.name),p]));
   const matched=new Set();
   // Official 2026-11-10 opening roster is authoritative for its own snapshot date.
   // Later dated club announcements can supersede that source without erasing history.
@@ -215,10 +218,10 @@ async function init(){
   // Players added after opening-day cannot be guessed from the opening PDF.
   // Keep them visible with current stats; show unknown terms unless separately
   // verified in the curated club-source release collection.
-  for(const stat of stats.players){
+  for(const stat of allStats){
     const key=norm(stat.club)+'|'+norm(stat.name);
     if(matched.has(key))continue;
-    joined.push({...stat,category:'B.PREMIER',
+    joined.push({...stat,category:stat.category||'B.PREMIER',
       club:fullByAbbr.get(stat.club)||stat.club,abbr:stat.club,
       openingStatus:'post_opening',contract:curated.get(key)||null});
   }
@@ -233,7 +236,7 @@ async function init(){
    p.rep=byPlayer.get(idOf(p))||null;
   }
   if(league&&league.salary.length!==51)throw Error('Official PDF salary coverage incomplete');
-  $('#rosterUpdated').textContent=league?'OFFICIAL 719 · '+league.publishedAt:'LEAGUE PDF IMPORT PENDING';$('#contractUpdated').textContent='CURRENT STATS '+(stats.updated?.players||'—');
+  $('#rosterUpdated').textContent=league?'OFFICIAL 719 · '+league.publishedAt:'LEAGUE PDF IMPORT PENDING';$('#contractUpdated').textContent='CURRENT STATS '+(stats.updated?.players||'—')+' · B.ONE '+bo.length+' · '+(one?.retrieved||'—');
   optionsForFilters();updateWords();render();
  }catch(err){$('#results').innerHTML='<tr><td colspan="13" class="empty">Data unavailable: '+esc(err.message)+'</td></tr>';console.error(err)}
 }

@@ -68,9 +68,9 @@ def english_name(html, japanese_name):
    return candidate
  return None
 
-def player_detail(html,club,name,number='',pos='',url=''):
+def player_detail(html,club,name,number='',pos='',url='',*,competition='BP'):
  for row in rows(html):
-  if row.get('SEASON')!='2026-27' or row.get('TYPE')!='BP' or not set(PLAYER)<=set(row):continue
+  if row.get('SEASON')!='2026-27' or row.get('TYPE')!=competition or not set(PLAYER)<=set(row):continue
   v={k:val(row[k]) for k in PLAYER}
   if not isinstance(v['G'],float) or not 0<v['G']<=65 or not isinstance(v['PPG'],float):continue
   if row.get('CLUB') and row['CLUB']!=club and club not in row['CLUB']:continue
@@ -78,7 +78,7 @@ def player_detail(html,club,name,number='',pos='',url=''):
   en=english_name(html,name)
   if en: record['name_en']=en
   return record
- raise ValueError('Missing official 2026-27 BP player averages')
+ raise ValueError(f'Missing official 2026-27 {competition} player averages')
 def club_urls(html):
  soup=BeautifulSoup(html,'html.parser')
  result=[]
