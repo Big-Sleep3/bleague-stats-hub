@@ -1,166 +1,1493 @@
 {
   "schema": 1,
   "season": "2026-27",
-  "status": "awaiting_verified_play_by_play",
-  "updated_at": null,
+  "status": "matched_live_ball_only",
+  "updated_at": "2026-12-28 01:26 JST",
   "source": "https://www.bleague.jp/game_detail/",
-  "notes": "No numerical TTS is provided until verified play-by-play timing is available. Missing values remain null.",
+  "notes": "Forward/reverse matched DREB, OREB and steal to FGA only. Shares use all FGA in accepted games.",
   "clubs": [
     {
       "abbr": "北海道",
       "name": "レバンガ北海道",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 283,
+          "total_seconds": 2279,
+          "total_attempts": 1829
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 92,
+          "total_seconds": 620,
+          "total_attempts": 1829
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 130,
+          "total_seconds": 395,
+          "total_attempts": 1829
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 281,
+          "total_seconds": 3066,
+          "total_attempts": 1811
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 75,
+          "total_seconds": 535,
+          "total_attempts": 1811
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 138,
+          "total_seconds": 487,
+          "total_attempts": 1811
+        }
+      }
     },
     {
       "abbr": "A東京",
       "name": "アルバルク東京",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 376,
+          "total_seconds": 4406,
+          "total_attempts": 2018
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 86,
+          "total_seconds": 712,
+          "total_attempts": 2018
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 157,
+          "total_seconds": 703,
+          "total_attempts": 2018
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 331,
+          "total_seconds": 3176,
+          "total_attempts": 2018
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 88,
+          "total_seconds": 683,
+          "total_attempts": 2018
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 148,
+          "total_seconds": 640,
+          "total_attempts": 2018
+        }
+      }
     },
     {
       "abbr": "東京SR",
       "name": "東京サンロッカーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 320,
+          "total_seconds": 3239,
+          "total_attempts": 1814
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 112,
+          "total_seconds": 783,
+          "total_attempts": 1814
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 163,
+          "total_seconds": 625,
+          "total_attempts": 1814
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 273,
+          "total_seconds": 2828,
+          "total_attempts": 1783
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 91,
+          "total_seconds": 706,
+          "total_attempts": 1783
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 130,
+          "total_seconds": 484,
+          "total_attempts": 1783
+        }
+      }
     },
     {
       "abbr": "千葉J",
       "name": "千葉ジェッツ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 348,
+          "total_seconds": 3261,
+          "total_attempts": 2120
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 70,
+          "total_seconds": 616,
+          "total_attempts": 2120
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 168,
+          "total_seconds": 646,
+          "total_attempts": 2120
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 368,
+          "total_seconds": 3996,
+          "total_attempts": 2221
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 101,
+          "total_seconds": 681,
+          "total_attempts": 2221
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 219,
+          "total_seconds": 823,
+          "total_attempts": 2221
+        }
+      }
     },
     {
       "abbr": "広島",
       "name": "広島ドラゴンフライズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 303,
+          "total_seconds": 3286,
+          "total_attempts": 1759
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 59,
+          "total_seconds": 489,
+          "total_attempts": 1759
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 130,
+          "total_seconds": 375,
+          "total_attempts": 1759
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 233,
+          "total_seconds": 2350,
+          "total_attempts": 1764
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 70,
+          "total_seconds": 633,
+          "total_attempts": 1764
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 141,
+          "total_seconds": 592,
+          "total_attempts": 1764
+        }
+      }
     },
     {
       "abbr": "京都",
       "name": "京都ハンナリーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 241,
+          "total_seconds": 2574,
+          "total_attempts": 1629
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 83,
+          "total_seconds": 636,
+          "total_attempts": 1629
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 140,
+          "total_seconds": 475,
+          "total_attempts": 1629
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 234,
+          "total_seconds": 2324,
+          "total_attempts": 1618
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 95,
+          "total_seconds": 752,
+          "total_attempts": 1618
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 113,
+          "total_seconds": 438,
+          "total_attempts": 1618
+        }
+      }
     },
     {
       "abbr": "名古屋D",
       "name": "名古屋ダイヤモンドドルフィンズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 282,
+          "total_seconds": 2730,
+          "total_attempts": 1650
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 104,
+          "total_seconds": 720,
+          "total_attempts": 1650
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 135,
+          "total_seconds": 523,
+          "total_attempts": 1650
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 230,
+          "total_seconds": 2338,
+          "total_attempts": 1573
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 69,
+          "total_seconds": 514,
+          "total_attempts": 1573
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 140,
+          "total_seconds": 584,
+          "total_attempts": 1573
+        }
+      }
     },
     {
       "abbr": "A千葉",
       "name": "アルティーリ千葉",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 313,
+          "total_seconds": 3547,
+          "total_attempts": 1787
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 58,
+          "total_seconds": 534,
+          "total_attempts": 1787
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 141,
+          "total_seconds": 557,
+          "total_attempts": 1787
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 304,
+          "total_seconds": 3065,
+          "total_attempts": 1937
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 110,
+          "total_seconds": 1014,
+          "total_attempts": 1937
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 149,
+          "total_seconds": 639,
+          "total_attempts": 1937
+        }
+      }
     },
     {
       "abbr": "川崎",
       "name": "川崎ブレイブサンダース",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 287,
+          "total_seconds": 3306,
+          "total_attempts": 1694
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 64,
+          "total_seconds": 541,
+          "total_attempts": 1694
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 150,
+          "total_seconds": 563,
+          "total_attempts": 1694
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 249,
+          "total_seconds": 2624,
+          "total_attempts": 1708
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 75,
+          "total_seconds": 630,
+          "total_attempts": 1708
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 123,
+          "total_seconds": 496,
+          "total_attempts": 1708
+        }
+      }
     },
     {
       "abbr": "富山",
       "name": "富山グラウジーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 288,
+          "total_seconds": 2988,
+          "total_attempts": 1746
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 72,
+          "total_seconds": 582,
+          "total_attempts": 1746
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 126,
+          "total_seconds": 433,
+          "total_attempts": 1746
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 318,
+          "total_seconds": 3097,
+          "total_attempts": 1709
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 78,
+          "total_seconds": 574,
+          "total_attempts": 1709
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 129,
+          "total_seconds": 498,
+          "total_attempts": 1709
+        }
+      }
     },
     {
       "abbr": "横浜BC",
       "name": "横浜ビー・コルセアーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 278,
+          "total_seconds": 2708,
+          "total_attempts": 1869
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 86,
+          "total_seconds": 696,
+          "total_attempts": 1869
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 132,
+          "total_seconds": 575,
+          "total_attempts": 1869
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 322,
+          "total_seconds": 3478,
+          "total_attempts": 1811
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 96,
+          "total_seconds": 847,
+          "total_attempts": 1811
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 147,
+          "total_seconds": 577,
+          "total_attempts": 1811
+        }
+      }
     },
     {
       "abbr": "神戸",
       "name": "神戸ストークス",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 303,
+          "total_seconds": 2689,
+          "total_attempts": 1880
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 78,
+          "total_seconds": 572,
+          "total_attempts": 1880
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 159,
+          "total_seconds": 569,
+          "total_attempts": 1880
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 304,
+          "total_seconds": 3422,
+          "total_attempts": 1765
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 94,
+          "total_seconds": 888,
+          "total_attempts": 1765
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 108,
+          "total_seconds": 430,
+          "total_attempts": 1765
+        }
+      }
     },
     {
       "abbr": "秋田",
       "name": "秋田ノーザンハピネッツ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 319,
+          "total_seconds": 3251,
+          "total_attempts": 1780
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 73,
+          "total_seconds": 579,
+          "total_attempts": 1780
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 126,
+          "total_seconds": 457,
+          "total_attempts": 1780
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 340,
+          "total_seconds": 3510,
+          "total_attempts": 1868
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 85,
+          "total_seconds": 690,
+          "total_attempts": 1868
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 134,
+          "total_seconds": 537,
+          "total_attempts": 1868
+        }
+      }
     },
     {
       "abbr": "三河",
       "name": "シーホース三河",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 276,
+          "total_seconds": 3244,
+          "total_attempts": 1535
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 57,
+          "total_seconds": 545,
+          "total_attempts": 1535
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 119,
+          "total_seconds": 505,
+          "total_attempts": 1535
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 248,
+          "total_seconds": 2507,
+          "total_attempts": 1596
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 65,
+          "total_seconds": 558,
+          "total_attempts": 1596
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 121,
+          "total_seconds": 430,
+          "total_attempts": 1596
+        }
+      }
     },
     {
       "abbr": "茨城",
       "name": "茨城ロボッツ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 301,
+          "total_seconds": 3229,
+          "total_attempts": 1779
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 78,
+          "total_seconds": 560,
+          "total_attempts": 1779
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 122,
+          "total_seconds": 519,
+          "total_attempts": 1779
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 312,
+          "total_seconds": 3371,
+          "total_attempts": 1726
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 87,
+          "total_seconds": 764,
+          "total_attempts": 1726
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 120,
+          "total_seconds": 363,
+          "total_attempts": 1726
+        }
+      }
     },
     {
       "abbr": "長崎",
       "name": "長崎ヴェルカ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 294,
+          "total_seconds": 3631,
+          "total_attempts": 1753
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 86,
+          "total_seconds": 710,
+          "total_attempts": 1753
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 107,
+          "total_seconds": 487,
+          "total_attempts": 1753
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 294,
+          "total_seconds": 3049,
+          "total_attempts": 1757
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 107,
+          "total_seconds": 834,
+          "total_attempts": 1757
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 129,
+          "total_seconds": 501,
+          "total_attempts": 1757
+        }
+      }
     },
     {
       "abbr": "信州",
       "name": "信州ブレイブウォリアーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 296,
+          "total_seconds": 2714,
+          "total_attempts": 1736
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 78,
+          "total_seconds": 569,
+          "total_attempts": 1736
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 136,
+          "total_seconds": 562,
+          "total_attempts": 1736
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 262,
+          "total_seconds": 2786,
+          "total_attempts": 1758
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 82,
+          "total_seconds": 662,
+          "total_attempts": 1758
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 117,
+          "total_seconds": 489,
+          "total_attempts": 1758
+        }
+      }
     },
     {
       "abbr": "滋賀",
       "name": "滋賀レイクス",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 257,
+          "total_seconds": 2530,
+          "total_attempts": 1704
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 111,
+          "total_seconds": 884,
+          "total_attempts": 1704
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 108,
+          "total_seconds": 451,
+          "total_attempts": 1704
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 259,
+          "total_seconds": 2775,
+          "total_attempts": 1728
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 63,
+          "total_seconds": 475,
+          "total_attempts": 1728
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 148,
+          "total_seconds": 535,
+          "total_attempts": 1728
+        }
+      }
     },
     {
       "abbr": "仙台",
       "name": "仙台89ERS",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 277,
+          "total_seconds": 2857,
+          "total_attempts": 1722
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 112,
+          "total_seconds": 1037,
+          "total_attempts": 1722
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 132,
+          "total_seconds": 533,
+          "total_attempts": 1722
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 303,
+          "total_seconds": 3157,
+          "total_attempts": 1684
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 77,
+          "total_seconds": 550,
+          "total_attempts": 1684
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 120,
+          "total_seconds": 516,
+          "total_attempts": 1684
+        }
+      }
     },
     {
       "abbr": "島根",
       "name": "島根スサノオマジック",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 295,
+          "total_seconds": 3173,
+          "total_attempts": 1634
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 67,
+          "total_seconds": 584,
+          "total_attempts": 1634
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 121,
+          "total_seconds": 569,
+          "total_attempts": 1634
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 263,
+          "total_seconds": 2667,
+          "total_attempts": 1644
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 71,
+          "total_seconds": 640,
+          "total_attempts": 1644
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 121,
+          "total_seconds": 406,
+          "total_attempts": 1644
+        }
+      }
     },
     {
       "abbr": "琉球",
       "name": "琉球ゴールデンキングス",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 245,
+          "total_seconds": 2752,
+          "total_attempts": 1653
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 83,
+          "total_seconds": 730,
+          "total_attempts": 1653
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 138,
+          "total_seconds": 473,
+          "total_attempts": 1653
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 266,
+          "total_seconds": 2699,
+          "total_attempts": 1652
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 63,
+          "total_seconds": 468,
+          "total_attempts": 1652
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 133,
+          "total_seconds": 569,
+          "total_attempts": 1652
+        }
+      }
     },
     {
       "abbr": "宇都宮",
       "name": "宇都宮ブレックス",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 281,
+          "total_seconds": 2713,
+          "total_attempts": 1697
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 87,
+          "total_seconds": 668,
+          "total_attempts": 1697
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 114,
+          "total_seconds": 434,
+          "total_attempts": 1697
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 291,
+          "total_seconds": 3084,
+          "total_attempts": 1715
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 85,
+          "total_seconds": 636,
+          "total_attempts": 1715
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 118,
+          "total_seconds": 474,
+          "total_attempts": 1715
+        }
+      }
     },
     {
       "abbr": "群馬",
       "name": "群馬クレインサンダーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 254,
+          "total_seconds": 2811,
+          "total_attempts": 1559
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 97,
+          "total_seconds": 981,
+          "total_attempts": 1559
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 112,
+          "total_seconds": 600,
+          "total_attempts": 1559
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 251,
+          "total_seconds": 2698,
+          "total_attempts": 1439
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 63,
+          "total_seconds": 497,
+          "total_attempts": 1439
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 88,
+          "total_seconds": 333,
+          "total_attempts": 1439
+        }
+      }
     },
     {
       "abbr": "佐賀",
       "name": "佐賀バルーナーズ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 227,
+          "total_seconds": 2369,
+          "total_attempts": 1577
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 77,
+          "total_seconds": 641,
+          "total_attempts": 1577
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 114,
+          "total_seconds": 452,
+          "total_attempts": 1577
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 321,
+          "total_seconds": 3529,
+          "total_attempts": 1660
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 78,
+          "total_seconds": 717,
+          "total_attempts": 1660
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 135,
+          "total_seconds": 630,
+          "total_attempts": 1660
+        }
+      }
     },
     {
       "abbr": "三遠",
       "name": "三遠ネオフェニックス",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 235,
+          "total_seconds": 2549,
+          "total_attempts": 1507
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 76,
+          "total_seconds": 620,
+          "total_attempts": 1507
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 104,
+          "total_seconds": 491,
+          "total_attempts": 1507
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 242,
+          "total_seconds": 2593,
+          "total_attempts": 1465
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 77,
+          "total_seconds": 690,
+          "total_attempts": 1465
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 130,
+          "total_seconds": 533,
+          "total_attempts": 1465
+        }
+      }
     },
     {
       "abbr": "大阪",
       "name": "大阪エヴェッサ",
-      "offense": null,
-      "defense": null
+      "offense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 273,
+          "total_seconds": 2921,
+          "total_attempts": 1748
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 82,
+          "total_seconds": 639,
+          "total_attempts": 1748
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 151,
+          "total_seconds": 575,
+          "total_attempts": 1748
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 353,
+          "total_seconds": 3568,
+          "total_attempts": 1769
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 83,
+          "total_seconds": 610,
+          "total_attempts": 1769
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 136,
+          "total_seconds": 543,
+          "total_attempts": 1769
+        }
+      }
     }
+  ],
+  "game_ids": [
+    "506722",
+    "506721",
+    "506720",
+    "506719",
+    "506718",
+    "506717",
+    "506716",
+    "506715",
+    "506714",
+    "506713",
+    "506712",
+    "506711",
+    "506710",
+    "506709",
+    "506708",
+    "506707",
+    "506706",
+    "506705",
+    "506704",
+    "506703",
+    "506702",
+    "506701",
+    "506700",
+    "506699",
+    "506698",
+    "506697",
+    "506696",
+    "506695",
+    "506694",
+    "506693",
+    "506692",
+    "506691",
+    "506690",
+    "506689",
+    "506688",
+    "506687",
+    "506686",
+    "506685",
+    "506684",
+    "506682",
+    "506681",
+    "506680",
+    "506678",
+    "506677",
+    "506671",
+    "506676",
+    "506675",
+    "506674",
+    "506672",
+    "506670",
+    "506669",
+    "506668",
+    "506667",
+    "506666",
+    "506665",
+    "506664",
+    "506663",
+    "506662",
+    "506661",
+    "506660",
+    "506658",
+    "506657",
+    "506656",
+    "506655",
+    "506654",
+    "506652",
+    "506651",
+    "506650",
+    "506649",
+    "506648",
+    "506647",
+    "506646",
+    "506645",
+    "506644",
+    "506643",
+    "506642",
+    "506641",
+    "506640",
+    "506639",
+    "506638",
+    "506637",
+    "506636",
+    "506635",
+    "506634",
+    "506633",
+    "506632",
+    "506631",
+    "506630",
+    "506629",
+    "506628",
+    "506627",
+    "506625",
+    "506624",
+    "506623",
+    "506622",
+    "506621",
+    "506620",
+    "506619",
+    "506618",
+    "506617",
+    "506616",
+    "506615",
+    "506614",
+    "506613",
+    "506612",
+    "506611",
+    "506610",
+    "506609",
+    "506608",
+    "506607",
+    "506606",
+    "506605",
+    "506604",
+    "506603",
+    "506602",
+    "506601",
+    "506600",
+    "506599",
+    "506598",
+    "506597",
+    "506596",
+    "506595",
+    "506594",
+    "506593",
+    "506591",
+    "506590",
+    "506589",
+    "506588",
+    "506587",
+    "506586",
+    "506585",
+    "506584",
+    "506583",
+    "506582",
+    "506581",
+    "506580",
+    "506579",
+    "506578",
+    "506577",
+    "506576",
+    "506575",
+    "506574",
+    "506573",
+    "506572",
+    "506571",
+    "506570",
+    "506569",
+    "506568",
+    "506567",
+    "506566",
+    "506565",
+    "506564",
+    "506563",
+    "506562",
+    "506561",
+    "506560",
+    "506559",
+    "506558",
+    "506557",
+    "506556",
+    "506555",
+    "506554",
+    "506553",
+    "506552",
+    "506551",
+    "506550",
+    "506549",
+    "506548",
+    "506547",
+    "506546",
+    "506545",
+    "506544",
+    "506543",
+    "506542",
+    "506541",
+    "506540",
+    "506539",
+    "506538",
+    "506537",
+    "506536",
+    "506535",
+    "506534",
+    "506533",
+    "506532",
+    "506531",
+    "506530",
+    "506529",
+    "506528",
+    "506527",
+    "506526",
+    "506525",
+    "506524",
+    "506523",
+    "506522",
+    "506521",
+    "506520",
+    "506519",
+    "506518",
+    "506517",
+    "506516",
+    "506515",
+    "506514",
+    "506513",
+    "506512",
+    "506511",
+    "506510",
+    "506509",
+    "506508",
+    "506507",
+    "506506",
+    "506505",
+    "506504",
+    "506503",
+    "506502",
+    "506501",
+    "506500",
+    "506499",
+    "506498",
+    "506497",
+    "506496",
+    "506495",
+    "506494",
+    "506493",
+    "506492",
+    "506491",
+    "506490",
+    "506489",
+    "506488",
+    "506487",
+    "506486",
+    "506485",
+    "506484",
+    "506483",
+    "506482",
+    "506481",
+    "506480",
+    "506479",
+    "506478",
+    "506477",
+    "506476",
+    "506475",
+    "506474",
+    "506473",
+    "506472",
+    "506471",
+    "506470",
+    "506469",
+    "506468",
+    "506467",
+    "506466",
+    "506465",
+    "506464",
+    "506463",
+    "506462",
+    "506461",
+    "506460",
+    "506459",
+    "506458",
+    "506457",
+    "506456",
+    "506455",
+    "506454",
+    "506453",
+    "506452",
+    "506451",
+    "506450",
+    "506449",
+    "506448",
+    "506447",
+    "506446",
+    "506445",
+    "506444",
+    "506443",
+    "506442",
+    "506441",
+    "506440",
+    "506439",
+    "506438",
+    "506437",
+    "506436",
+    "506435",
+    "506434",
+    "506433",
+    "506432",
+    "506431",
+    "506430",
+    "506429",
+    "506428",
+    "506427",
+    "506426",
+    "506425",
+    "506424",
+    "506423",
+    "506422",
+    "506421",
+    "506420",
+    "506419",
+    "506418",
+    "506417",
+    "506416",
+    "506415",
+    "506414",
+    "506413",
+    "506412",
+    "506411",
+    "506410",
+    "506409",
+    "506408",
+    "506405",
+    "506407",
+    "506406",
+    "506403",
+    "506402",
+    "506401",
+    "506400",
+    "506399",
+    "506397",
+    "506396",
+    "506395",
+    "506394",
+    "506398",
+    "506393",
+    "506392",
+    "506391",
+    "506390",
+    "506388",
+    "506387",
+    "506386",
+    "506404",
+    "506384",
+    "506383",
+    "506382",
+    "506379",
+    "506380",
+    "506389",
+    "506385",
+    "506381"
   ]
 }
