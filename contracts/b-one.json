@@ -1,7 +1,7 @@
 {
   "season": "2026-27",
   "category": "B.ONE",
-  "retrieved": "2026-12-28 01:30 JST",
+  "retrieved": "2026-12-28 08:51 JST",
   "players": [
     {
       "club": "さいたまブロンコス",
@@ -889,7 +889,7 @@
       "FDPG": 1.0,
       "EFFPG": 4.1,
       "+/-": -5.5,
-      "name_en": "Yuma IshiBashi"
+      "name_en": "Yuma Ishibashi"
     },
     {
       "club": "アースフレンズ東京Z",
@@ -3442,7 +3442,7 @@
       "FDPG": 2.6,
       "EFFPG": 7.1,
       "+/-": -1.9,
-      "name_en": "Takanobu Nishikawa"
+      "name_en": "TakanoBu Nishikawa"
     },
     {
       "club": "ライジングゼファー福岡",
@@ -4182,7 +4182,7 @@
       "FDPG": 4.3,
       "EFFPG": 17.5,
       "+/-": 0.7,
-      "name_en": "Nicholas HornsBy"
+      "name_en": "Nicholas Hornsby"
     },
     {
       "club": "岐阜スゥープス",
@@ -4256,7 +4256,7 @@
       "FDPG": 0.3,
       "EFFPG": -0.6,
       "+/-": -1.5,
-      "name_en": "Kenshin Urabe"
+      "name_en": "Kenshin UraBe"
     },
     {
       "club": "岐阜スゥープス",
@@ -5476,7 +5476,8 @@
       "FPG": 3.4,
       "FDPG": 3.4,
       "EFFPG": 16.4,
-      "+/-": -2.1
+      "+/-": -2.1,
+      "name_en": "Nemanja Radović"
     },
     {
       "club": "愛媛オレンジバイキングス",
@@ -5957,7 +5958,7 @@
       "FDPG": 5.9,
       "EFFPG": 19.8,
       "+/-": 0.3,
-      "name_en": "Jeremy Combs"
+      "name_en": "Jeremy ComBs"
     },
     {
       "club": "新潟アルビレックスBB",
@@ -6919,7 +6920,7 @@
       "FDPG": 3.1,
       "EFFPG": 14.3,
       "+/-": -5.4,
-      "name_en": "Steve Kubema"
+      "name_en": "Steve KuBema"
     },
     {
       "club": "東京八王子ビートレインズ",
@@ -7548,7 +7549,7 @@
       "FDPG": 3.3,
       "EFFPG": 7.6,
       "+/-": 6.3,
-      "name_en": "Serignemourtalla Coulibaly"
+      "name_en": "Serignemourtalla CouliBaly"
     },
     {
       "club": "横浜エクセレンス",
@@ -7992,7 +7993,7 @@
       "FDPG": 1.0,
       "EFFPG": 4.4,
       "+/-": 3.1,
-      "name_en": "Diouf Bamba"
+      "name_en": "Diouf BamBa"
     },
     {
       "club": "熊本ヴォルターズ",
@@ -8177,7 +8178,7 @@
       "FDPG": 0.0,
       "EFFPG": 0.4,
       "+/-": 2.7,
-      "name_en": "Keita Sawabe"
+      "name_en": "Keita SawaBe"
     },
     {
       "club": "熊本ヴォルターズ",
@@ -8472,7 +8473,8 @@
       "FPG": 1.8,
       "FDPG": 2.9,
       "EFFPG": 21.7,
-      "+/-": 1.3
+      "+/-": 1.3,
+      "name_en": "Dušan Ristić"
     },
     {
       "club": "福井ブローウィンズ",
@@ -8509,7 +8511,7 @@
       "FDPG": 1.4,
       "EFFPG": 5.1,
       "+/-": -1.8,
-      "name_en": "Orgil Khishigbaatar"
+      "name_en": "Orgil KhishigBaatar"
     },
     {
       "club": "福井ブローウィンズ",
@@ -8916,7 +8918,7 @@
       "FDPG": 1.5,
       "EFFPG": 7.1,
       "+/-": -0.5,
-      "name_en": "Aki Chambers"
+      "name_en": "Aki ChamBers"
     },
     {
       "club": "福島ファイヤーボンズ",
@@ -9286,7 +9288,7 @@
       "FDPG": 0.3,
       "EFFPG": 0.8,
       "+/-": 1.7,
-      "name_en": "Shota Watanabe"
+      "name_en": "Shota WatanaBe"
     },
     {
       "club": "福島ファイヤーボンズ",
