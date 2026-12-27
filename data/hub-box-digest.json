@@ -1,0 +1,11 @@
+{
+  "digest": "a9f2f377da1f253a22ee33f562b0cbd4bdb4d6238c412a5a44f99a98e25c6fe3",
+  "excluded": {
+    "506683": "BOX mismatch",
+    "506679": "FGA mismatch",
+    "506673": "FGA mismatch",
+    "506659": "FGA mismatch",
+    "506653": "FGA mismatch",
+    "506626": "BOX mismatch"
+  }
+}

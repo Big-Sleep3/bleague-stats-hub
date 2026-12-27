@@ -2,7 +2,7 @@
   "schema": 1,
   "season": "2026-27",
   "status": "matched_live_ball_only",
-  "updated_at": "2026-12-28 01:26 JST",
+  "updated_at": "2026-12-28 01:31 JST",
   "source": "https://www.bleague.jp/game_detail/",
   "notes": "Forward/reverse matched DREB, OREB and steal to FGA only. Shares use all FGA in accepted games.",
   "clubs": [
@@ -1489,5 +1489,13 @@
     "506389",
     "506385",
     "506381"
-  ]
+  ],
+  "excluded": {
+    "506683": "BOX mismatch",
+    "506679": "FGA mismatch",
+    "506673": "FGA mismatch",
+    "506659": "FGA mismatch",
+    "506653": "FGA mismatch",
+    "506626": "BOX mismatch"
+  }
 }
