@@ -34,6 +34,11 @@ class TestOfficialDetail(unittest.TestCase):
   html='<section><p>#8</p><h2>Jarrett Culver</h2><h3>ジャレット・カルバー</h3><div>PTS 通算得点</div></section>'
   self.assertEqual(s.english_name(html,'ジャレット・カルバー'),'Jarrett Culver')
   self.assertIsNone(s.english_name(html,'架空 選手'))
+ def test_official_latin_extended_names(self):
+  for jp,en in [('ドゥシャン・リスティッチ','Dušan Ristić'),('ネマニャ・ラドヴィッチ','Nemanja Radović')]:
+   profile=f'<section><p>#14</p><h2>{en}</h2><h3>{jp}</h3><p>PPG 平均得点数</p></section>'
+   self.assertEqual(s.english_name(profile,jp),en)
+   self.assertIsNone(s.english_name(profile,'別人'))
  def test_english_spelling_in_player_record(self):
   v='11 10 230:24 20:56 7.8 3.4 9.0 37.4% 3.0 6.6 45.2% 0.4 2.4 15.4% 0.7 1.4 53.3% 0.5 1.3 1.7 2.1 1.2 0.6 0.1 0.3 2.2 1.6 3.9 1.6'.split()
   html='<h2>Jarrett Culver</h2><h3>ジャレット・カルバー</h3><div>PTS 通算得点</div>'+table(['SEASON','TYPE','CLUB','PO']+s.PLAYER,['2026-27','BP','仙台','SG']+v)

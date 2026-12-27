@@ -64,6 +64,11 @@ def parse_rows(raw, names):
         raise ValueError(f"Need all 26 clubs, got {len(teams)}")
     return teams
 
+def check_games(teams):
+    offense, defense = teams["offense"], teams["defense"]
+    if set(offense) != set(defense) or any(row["gp"] != defense[k]["gp"] for k, row in offense.items()):
+        raise ValueError("Published offense and defense game counts differ")
+
 def verify_robots():
     rp=RobotFileParser();rp.set_url("https://impactmetrics.jp/robots.txt")
     try:
@@ -137,6 +142,7 @@ def main():
             asof,raw=fetch_both(page)
         finally:browser.close()
     teams={side:parse_rows(raw[side],names) for side in ("offense","defense")}
+    check_games(teams)
     # Upstream is distinct from self-calculated PBP data; not branded official.
     payload={"schema":1,"season":"2026-27","league":"B.PREMIER",
         "source":"ImpactMetrics (independent third-party published statistics)",

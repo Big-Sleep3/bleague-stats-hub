@@ -28,6 +28,9 @@ class D2Tests(unittest.TestCase):
         first=m.validated_rows(html_rows())
         second=m.validated_rows(html_rows(),first)
         self.assertEqual([p["id"] for p in first],[p["id"] for p in second])
+    def test_reject_postseason_mixed_with_regular_season(self):
+        with self.assertRaisesRegex(ValueError, "regular-season"):
+            m.validated_rows(html_rows().replace("<td>2</td><td>10</td>","<td>24</td><td>10</td>",1))
     def test_reject_previous_list_shrinking(self):
         first=m.validated_rows(html_rows(35))
         with self.assertRaises(ValueError):m.validated_rows(html_rows(21),first)

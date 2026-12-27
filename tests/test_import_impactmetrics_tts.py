@@ -1,6 +1,6 @@
 """Fail-closed test of published TTS table parsing (offline; no source requests)."""
 import unittest
-from scripts.import_impactmetrics_tts import parse_rows
+from scripts.import_impactmetrics_tts import parse_rows, check_games
 
 NAMES={"Synthetic %02d"%i:"S%02d"%i for i in range(26)}
 BASE=["1","Synthetic 00\n東地区","20","11.4\n#4","15.0\n#5",
@@ -33,6 +33,12 @@ class PublishedTTSParsingTests(unittest.TestCase):
         bad=rows();bad[0][3]="18.0"
         with self.assertRaises(ValueError):
             parse_rows(bad,NAMES)
+    def test_reject_different_game_samples(self):
+        teams={k:parse_rows(rows(),NAMES) for k in ("offense","defense")}
+        check_games(teams)
+        teams["defense"]["S01"]["gp"]-=1
+        with self.assertRaisesRegex(ValueError, "game counts"):
+            check_games(teams)
     def test_reject_wrong_column_number(self):
         bad=rows();bad[0]=bad[0][:-1]
         with self.assertRaises(ValueError):

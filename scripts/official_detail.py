@@ -44,7 +44,7 @@ def english_name(html, japanese_name):
  if not jp:return None
  soup=BeautifulSoup(html,'html.parser')
  strings=[clean(x) for x in soup.stripped_strings]
- latin=re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ. &'’\-]+$")
+ latin=re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ. &'’\-]+$")
  banned_words={'buy','ticket','tickets','merchandise','information','statistics',
    'stats','profile','video','videos','home','away','menu','login','watch',
    'basketball','club','player','players','season','matches','match','news'}

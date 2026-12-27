@@ -41,6 +41,12 @@ def scrape(html):
             rows[(key(name),key(uni))]={"name":name,"university":uni,"region":"関東","stats":s}
         except (ValueError,TypeError,ZeroDivisionError):continue
     return rows
+def check_league_games(rows):
+    # KCBBF 2026 leagues 408 and 410 each have 12 teams, 22 games per team.
+    # A mixed table must not overwrite the regular-season snapshot.
+    if any(row["stats"]["gp"] > 22 for row in rows.values()):
+        raise ValueError("Outside the 2026 regular-season schedule")
+
 def main():
     old=json.loads(DEST.read_text())
     request=Request(URL,headers={"User-Agent":"UniversityRecruitingHub/1.1","Accept":"text/html"})
@@ -48,6 +54,7 @@ def main():
         if r.status!=200:raise RuntimeError("Official source HTTP "+str(r.status))
         html=r.read().decode("utf-8",errors="replace")
     fresh=scrape(html); previous=old["players"]
+    check_league_games(fresh)
     if len(fresh)<20 or len(fresh)<len(previous)*.75:
         raise ValueError("Official site returned incomplete/unexpected player list: "+str(len(fresh)))
     ids={(key(x["name"]),key(x["university"])):x for x in previous}

@@ -88,6 +88,13 @@ def run(page):
     rows = [players[k] for k in sorted(players)]
     if len(rows) < .96 * len(old.get("players", [])):
         raise ValueError("Unexpected roster loss")
+    previous = {(r["club"], r["url"]): r for r in old.get("players", [])}
+    if len({(r["club"], r["url"]) for r in rows}) != len(rows):
+        raise ValueError("Duplicate B.ONE player profile within a club")
+    for r in rows:
+        prior = previous.get((r["club"], r["url"]))
+        if prior and norm(prior["name"]) == norm(r["name"]) and not r.get("name_en") and prior.get("name_en"):
+            r["name_en"] = prior["name_en"]
     if old.get("players") != rows:
         save(DEST, dict(season="2026-27", category="B.ONE", retrieved=now(), players=rows))
 

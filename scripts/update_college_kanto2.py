@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from urllib.request import Request, urlopen
-from update_college_recruiting import scrape, key
+from update_college_recruiting import scrape, key, check_league_games
 
 URL="https://www.kcbbf.jp/game/stats/type/league/year/2026/league_id/410"
 DEST=Path("recruiting/players-kanto2.json")
@@ -16,6 +16,7 @@ KNOWN_TEAMS={
 }
 def validated_rows(html, previous=()):
     rows=scrape(html)
+    check_league_games(rows)
     # D2 roster and aggregate columns must match the federation's D2 tournament.
     if len(rows)<20 or len(rows)<int(len(previous)*0.75):
         raise ValueError("D2 source incomplete: only %s player rows" % len(rows))

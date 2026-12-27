@@ -1,8 +1,10 @@
 """Check that every numerical STATS HUB metric has a visible league-average fill.
 
-No external network data is used by these regression tests. TTS uses synthetic
-browser-only numbers; those values are never written to the public dataset.
+No external network data is used by these regression tests. TTS checks both published snapshots and
+synthetic browser-only data. Fixtures are never written to the public dataset.
 """
+import csv
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -87,7 +89,6 @@ class LeagueAverageColorTests(unittest.TestCase):
             browser.close()
 
     def test_published_tts_sides_and_attributed_club_mean(self):
-        import json
         upstream = ROOT/"data"/"tts-impactmetrics.json"
         if not upstream.exists():
             self.skipTest("No validated third-party reference snapshot")
@@ -101,6 +102,7 @@ class LeagueAverageColorTests(unittest.TestCase):
             errors=[]
             page.on("pageerror",lambda exc:errors.append(str(exc)))
             page.goto(self.url+"tts.html",wait_until="networkidle")
+            page.locator("#referenceMode").click()
             self.assertEqual(page.evaluate("mode"),"reference")
             self.assertEqual(page.locator("#body tr").count(),26)
             self.assertIn("26クラブ単純平均",page.locator("#foot").inner_text())
@@ -117,6 +119,44 @@ class LeagueAverageColorTests(unittest.TestCase):
             self.assertFalse(errors,errors)
             browser.close()
 
+    def test_matched_tts_both_sides_and_csv(self):
+        from playwright.sync_api import sync_playwright
+        snapshot = json.loads((ROOT/"data"/"tts.json").read_text(encoding="utf-8"))
+        if snapshot.get("status") != "matched_live_ball_only":
+            self.skipTest("Live-ball subset is not the active publication")
+        rows = snapshot["clubs"]
+        self.assertEqual(len(rows), 26)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            page = browser.new_page()
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(self.url+"tts.html", wait_until="networkidle")
+            self.assertEqual(page.evaluate("mode"), "pbp")
+            self.assertIn(str(len(snapshot["game_ids"]))+"試合", page.locator("#status").inner_text())
+            for direction, button in (("offense", "#off"), ("defense", "#def")):
+                page.locator(button).click()
+                self.assertEqual(page.locator("#body tr").count(), 26)
+                parts = [r[direction][k] for r in rows for k in ("dreb", "steal", "oreb")]
+                self.assertTrue(all(p["verified"] is True for p in parts))
+                count = sum(p["attempts"] for p in parts)
+                attempts = sum(r[direction]["dreb"]["total_attempts"] for r in rows)
+                seconds = sum(p["total_seconds"] for p in parts)
+                expected = [f"{seconds/count:.1f}", f"{100*count/attempts:.1f}%"]
+                self.assertEqual(page.locator("#foot td").all_text_contents()[2:4], expected)
+                self.assertGreater(page.locator("#body .metric-above").count(), 0)
+                self.assertGreater(page.locator("#body .metric-below").count(), 0)
+                with page.expect_download(timeout=5000) as download:
+                    page.locator("#csv").click()
+                self.assertTrue(download.value.suggested_filename.endswith(direction+".csv"))
+                with open(download.value.path(), encoding="utf-8-sig", newline="") as f:
+                    lines = list(csv.reader(f))
+                self.assertEqual(len(lines), 28)
+                self.assertEqual(lines[-1][2:4], expected)
+                self.assertEqual(lines[1], page.locator("#body tr").first.locator("td").all_text_contents())
+            self.assertFalse(errors, errors)
+            browser.close()
+
     def test_tts_stays_blank_until_verified_then_colors_direction_only(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -124,8 +164,16 @@ class LeagueAverageColorTests(unittest.TestCase):
             page=browser.new_page()
             errors=[]
             page.on("pageerror",lambda exc: errors.append(str(exc)))
+            # An empty audit is a specific input, independent of current live coverage.
+            empty = json.loads((ROOT/"data"/"tts.json").read_text(encoding="utf-8"))
+            empty.update(status="pending", game_ids=[], updated_at=None)
+            for row in empty["clubs"]:
+                row.update(offense=None, defense=None)
+            page.route("**/data/tts.json", lambda route: route.fulfill(json=empty))
             page.goto(self.url+"tts.html",wait_until="networkidle")
             page.locator("#verifiedMode").click()
+            self.assertEqual(page.locator("#body tr").count(), 26)
+            self.assertEqual(page.locator("#body tr").first.locator("td").nth(2).inner_text(), "—")
             self.assertEqual(page.locator("#body td.metric-above,#body td.metric-below").count(),0)
             page.evaluate("""() => {
                 reference=null; mode='pbp';

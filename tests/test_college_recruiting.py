@@ -22,6 +22,12 @@ class CollegeRecruitingTests(unittest.TestCase):
         self.assertEqual(len(d),len(dataset["players"]))
         first=dataset["players"][0]
         self.assertIn((mod.key(first["name"]),mod.key(first["university"])),d)
+    def test_reject_out_of_scope_season_totals(self):
+        rows=mod.scrape(sample_html())
+        mod.check_league_games(rows)
+        next(iter(rows.values()))["stats"]["gp"]=23
+        with self.assertRaisesRegex(ValueError,"regular-season"):
+            mod.check_league_games(rows)
     def test_scoring_mismatch_rejected(self):
         d=mod.scrape(sample_html(pts_delta=1))
         self.assertLess(len(d),len(dataset["players"]))
