@@ -427,6 +427,7 @@ def main():
         }
         write_if_changed(OUTPUT, document)
     print(json.dumps({
+        "club_game_gap": {c["abbr"]: c["expected_gp"] - c["gp"] for c in clubs if c["expected_gp"] != c["gp"]},
         "verified_games": len(games), "scheduled_games": len(discovered),
         "complete_clubs": sum(bool(c["complete"]) for c in clubs),
         "errors_this_run": len(errors), "cache_changed": changed_cache,
