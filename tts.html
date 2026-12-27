@@ -23,6 +23,15 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 const $=id=>document.getElementById(id);
 const PUBLISHED=[["overall","Overall","Overall","time"],["dead","Off Dead Ball","Off Dead Ball","time"],["dead_share","Dead Ball %","Dead Ball %","pct"],["dreb","After DREB","After DREB","time"],["dreb_share","DREB %","DREB %","pct"],["steal","After Steal","After Steal","time"],["steal_share","Steal %","Steal %","pct"],["first","1st Shot Total","1st Shot Total","time"],["first_share","1st Shot %","1st Shot %","pct"],["oreb","After OREB","After OREB","time"],["oreb_share","OREB %","OREB %","pct"]];
 const OWN=PUBLISHED;
+const LIVE=[['matched','照合分平均','Matched avg','time'],['matched_share','照合率','Matched %','pct'],...OWN.filter(c=>/^(dreb|steal|oreb)/.test(c[0]))];
+function addMatchedTotals(rows){
+ for(const row of rows)for(const direction of ['offense','defense']){
+  const x=row[direction],parts=['dreb','steal','oreb'].map(k=>x?.[k]);
+  if(!parts.every(p=>p?.verified&&Number.isSafeInteger(p.attempts)&&p.attempts>=0&&Number.isSafeInteger(p.total_seconds)&&p.total_seconds>=0&&p.total_attempts===parts[0].total_attempts))continue;
+  const n=parts.reduce((s,p)=>s+p.attempts,0);
+  if(n>0&&n<=parts[0].total_attempts)x.matched={verified:true,attempts:n,total_attempts:parts[0].total_attempts,total_seconds:parts.reduce((s,p)=>s+p.total_seconds,0)};
+ }
+}
 const names={'北海道':'Hokkaido','仙台':'Sendai','秋田':'Akita','茨城':'Ibaraki','宇都宮':'Utsunomiya','群馬':'Gunma','A千葉':'Altiri Chiba','千葉J':'Chiba Jets','A東京':'Alvark Tokyo','東京SR':'Sunrockers Tokyo','川崎':'Kawasaki','横浜BC':'Yokohama BC','富山':'Toyama','信州':'Shinshu','三遠':'San-en','三河':'Mikawa','名古屋D':'Nagoya D','滋賀':'Shiga','京都':'Kyoto','大阪':'Osaka','神戸':'Kobe','島根':'Shimane','広島':'Hiroshima','長崎':'Nagasaki','佐賀':'Saga','琉球':'Ryukyu'};
 let data=null,reference=null,mode='pbp',side='offense',lang='ja',sort='overall',ascending=true,search='';try{lang=localStorage.getItem('stats-hub-language')==='en'?'en':'ja'}catch{}
 function officialMetric(row,key){
@@ -71,7 +80,7 @@ function average(key){
 const isPercent=k=>k.endsWith('_share');
 const fmt=(n,key)=>n===null||!Number.isFinite(n)?'—':n.toFixed(1)+(isPercent(key)?'%':'');
 function render(){
- const ja=lang==='ja',cols=mode==='reference'?PUBLISHED:OWN,rows=data?.clubs||[];
+ const ja=lang==='ja',cols=mode==='reference'?PUBLISHED:data?.status==='matched_live_ball_only'?LIVE:OWN,rows=data?.clubs||[];
  document.documentElement.lang=lang;
  $('referenceMode').textContent=ja?'ImpactMetrics 掲載値':'ImpactMetrics published';
  $('verifiedMode').textContent=ja?'公式PBP 自前検証':'Own official-PBP audit';
@@ -85,7 +94,7 @@ function render(){
  $('blueText').textContent=ja?'平均より長い／割合が高い':'Longer / higher share than reference';
  $('redText').textContent=ja?'平均より短い／割合が低い':'Shorter / lower share than reference';
  $('meaning').textContent=ja?'※良し悪しではなく、プレースタイルの違い':'Style only — not quality';
- if(mode==='pbp'&&data?.status==='matched_live_ball_only'&&!['dreb','steal','oreb'].includes(sort.replace('_share','')))sort='dreb';
+ if(!cols.some(c=>c[0]===sort))sort=cols[0][0];
  $('metric').replaceChildren(...cols.map(d=>{const o=document.createElement('option');o.value=d[0];o.textContent=d[ja?1:2];o.selected=sort===d[0];return o}));
  const sorted=[...rows].sort((a,b)=>{const x=valid(a,sort),y=valid(b,sort);return x===null?(y===null?a.abbr.localeCompare(b.abbr):1):y===null?-1:(ascending?x-y:y-x)||a.abbr.localeCompare(b.abbr)});
  const ranks=new Map();let last=null,rank=0;sorted.forEach((r,i)=>{const v=valid(r,sort);if(v!==null){if(last===null||Math.abs(v-last)>1e-9)rank=i+1;last=v;ranks.set(r.abbr,rank)}});
@@ -97,7 +106,7 @@ function render(){
  const benchmark=Object.fromEntries(cols.map(d=>[d[0],average(d[0])]));const b=document.createDocumentFragment();
  const makeCell=(tr,value)=>{const td=document.createElement('td');td.textContent=value;if(value==='—')td.className='missing';tr.append(td);return td};
  filtered.forEach(r=>{const tr=document.createElement('tr');if(r.abbr==='信州')tr.className='shinshu';makeCell(tr,ranks.get(r.abbr)||'—');makeCell(tr,ja?r.name:names[r.abbr]||r.name);if(mode==='reference')makeCell(tr,reference?.[side]?.[r.abbr]?.gp??'—');
- cols.forEach(d=>{const value=valid(r,d[0]),avg=benchmark[d[0]],td=makeCell(tr,fmt(value,d[0]));if(value!==null&&avg!==null){const diff=value-avg;td.classList.add(Math.abs(diff)<1e-10?'metric-equal':diff>0?'metric-above':'metric-below');td.title=(ja?'比較基準：':'Benchmark: ')+fmt(avg,d[0])}});b.append(tr)});$('body').replaceChildren(b);
+ cols.forEach(d=>{const value=valid(r,d[0]),avg=benchmark[d[0]],td=makeCell(tr,fmt(value,d[0]));if(value!==null&&avg!==null){const diff=value-avg;td.classList.add(Math.abs(diff)<1e-10?'metric-equal':diff>0?'metric-above':'metric-below');td.title=(mode==='pbp'&&r[side]?.[d[0].replace('_share','')]?r[side][d[0].replace('_share','')].attempts+' FGA · ':'')+(ja?'比較基準：':'Benchmark: ')+fmt(avg,d[0])}});b.append(tr)});$('body').replaceChildren(b);
  const foot=document.createElement('tr');makeCell(foot,'—');makeCell(foot,mode==='reference'?(ja?'26クラブ単純平均':'26-CLUB MEAN'):(ja?'リーグ平均（加重）':'WEIGHTED LEAGUE AVG'));if(mode==='reference')makeCell(foot,'—');cols.forEach(d=>makeCell(foot,fmt(benchmark[d[0]],d[0])));$('foot').replaceChildren(foot);
  const ready=rows.some(r=>cols.some(d=>valid(r,d[0])!==null));
  if(mode==='reference'){
@@ -108,6 +117,7 @@ function render(){
   $('status').textContent=ready?(ja?'公式PBPから検証済みの数値のみ表示中。':'Verified official-PBP-derived values only.'):(ja?'公式PBPを使った全試投のTTS検証は未完了。未検証値は — のまま。':'Full-coverage PBP validation is incomplete. Unknown values remain —.');
   $('method').textContent=ja?'検証済みショットまでの総秒数÷対象試投数。リーグ平均は26クラブ分の検証が済み、攻守の合計が一致した項目だけを試投数で加重。':'Verified total shot-seconds / shot attempts. The weighted league mean requires verified data for all 26 clubs and matching offensive and defensive totals.';
   if(data?.status==='matched_live_ball_only'){
+   $('guideBody').textContent=ja?'照合分平均はDREB・STL・OREB後の確認できた試投をまとめた平均秒数。照合率はその本数÷対象試合の全FGA。OFFは自チーム、DEFは相手の試投。':'Matched avg pools timed attempts after rebounds and steals. Matched % uses all FGA in accepted games. OFF tracks your shots and DEF tracks opponent shots.';
    $('status').textContent=(data.game_ids?.length||0)+(ja?'試合 · リバウンド／スティールからの検証済み試投のみ。全体・デッドボール・初回合計は未集計。':' games · Matched rebound/steal shots only. Overall, dead-ball and first-shot totals unavailable.');
    $('method').textContent=ja?'公式BOXと照合し、PBPを順方向・逆方向で追って一致した試投のみ。%の分母は対象試合の全FGA。平均秒数は一致した本数で加重。':'BOX-checked PBP with matching forward and reverse timing. Shares use all FGA in accepted games. Means are weighted by matched attempts.';
   }
@@ -126,6 +136,7 @@ Promise.allSettled([
  fetch('./data/tts-impactmetrics.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
 ]).then(results=>{
  if(results[0].status==='fulfilled'&&results[0].value?.schema===1&&results[0].value.season==='2026-27'&&completeLeague(results[0].value.clubs))data=results[0].value;
+ if(data?.status==='matched_live_ball_only')addMatchedTotals(data.clubs);
  if(results[1].status==='fulfilled'){const r=results[1].value;if(r.schema===1&&r.season==='2026-27'&&Object.keys(r.offense||{}).length===26&&Object.keys(r.defense||{}).length===26){reference=r;if(data?.status!=='matched_live_ball_only')mode='reference'}}
  render()
 });render();
