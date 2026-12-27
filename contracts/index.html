@@ -36,8 +36,10 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 <div class="pickbar">
 <button type="button" class="btn" id="savedOnly" aria-pressed="false"></button>
 <button type="button" class="btn" id="filmFav" disabled>★ HIGHLIGHTS</button>
+<button type="button" class="btn" id="starImport" disabled>★ CSV</button>
+<input type="file" id="starFile" accept=".csv,text/csv" hidden style="display:none">
 <button type="button" class="btn" id="clearFilters"></button>
-<div id="picks"></div><span class="small" id="pickHint" role="status"></span>
+<span class="small" id="starReport" role="status"></span><div id="picks"></div><span class="small" id="pickHint" role="status"></span>
 </div>
 <details class="panel" id="moves" hidden><summary class="panel-head" style="cursor:pointer" id="movesTitle"></summary><div id="movesBody" style="padding:12px;line-height:1.9"></div></details>
 <section class="panel"><div class="panel-head"><strong>PLAYER CONTRACT BOARD</strong><span id="resultCount" class="small"></span></div><div class="table-wrap"><table class="board"><thead><tr><th>PLAYER</th><th>CLUB</th><th>POS</th><th id="agentTitle"></th><th>GP</th><th>PPG</th><th>3P%</th><th>APG</th><th id="termTitle">契約年数</th><th id="endTitle">最終シーズン</th><th>PO / TO</th><th>2026→30</th><th id="evidenceTitle">出典</th></tr></thead><tbody id="results"><tr><td colspan="13" class="empty">Loading...</td></tr></tbody></table></div></section>
@@ -127,6 +129,7 @@ function optionsForFilters(){
 }
 function renderPicks(){
  const count=joined.filter(p=>stars.has(idOf(p))).length;
+ $('#starImport').disabled=false;$('#starImport').textContent=tr('★ CSVから追加','★ Import CSV');
  $('#filmFav').disabled=false;$('#filmFav').textContent='▶ ★ '+tr('ハイライト','Highlights')+' ('+count+')';
  $('#savedOnly').textContent='★ '+tr('お気に入りのみ','Favorites only')+' ('+count+')';
  $('#savedOnly').setAttribute('aria-pressed',String(savedOnly));
@@ -268,6 +271,64 @@ $('#picks').onclick=e=>{
  $('#'+id).value=filters[id].at(-1)||'';
  render();$('#'+id).focus();
 };
+function readStarCsv(source){
+ const rows=[];
+ let row=[],value='',quoted=false;
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(c==='"'){
+   if(quoted&&source[i+1]==='"'){value+='"';i++}
+   else quoted=!quoted;
+  }else if(!quoted&&c===','){row.push(value);value=''}
+  else if(!quoted&&(c==='\r'||c==='\n')){
+   row.push(value);if(row.some(v=>v.trim()))rows.push(row);row=[];value='';
+  }else value+=c;
+ }
+ if(quoted)throw Error();
+ row.push(value);if(row.some(v=>v.trim()))rows.push(row);
+ const head=rows.shift().map(x=>x.trim());
+ const name=head.findIndex(x=>x==='選手'||x==='name'),club=head.findIndex(x=>x==='現所属（CSV）'||x==='club');
+ if(name<0||club<0||!rows.length)throw Error();
+ const ids=new Set(),missing=new Set();
+ for(const r of rows){
+  if(!r[name]?.trim()||!r[club]?.trim())throw Error();
+  const matches=joined.filter(p=>norm(p.name)===norm(r[name])&&norm(p.club)===norm(r[club]));
+  if(matches.length===1)ids.add(idOf(matches[0]));
+  else missing.add(r[name]);
+ }
+ return {ids,missing};
+}
+$('#starImport').onclick=()=>$('#starFile').click();
+$('#starFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';
+ const report=$('#starReport');
+ let result;
+ try{
+  if(file.size>5000000)throw Error();
+  result=readStarCsv(await file.text());
+ }catch{
+  report.textContent=tr('選手名と所属を含む契約HUBのCSVを選んでね（5MB以内）。','Choose a Contract Hub CSV with player and club columns (max 5 MB).');return;
+ }
+ const {ids,missing}=result;
+ try{
+  const existing=JSON.parse(localStorage.getItem(savedKey)||'[]');
+  if(!Array.isArray(existing)||!existing.every(x=>typeof x==='string'))throw Error();
+  const merged=new Set([...existing,...stars]),before=merged.size;
+  ids.forEach(id=>merged.add(id));
+  const added=merged.size-before;
+  const summary=tr('★ 追加 '+added+'人・登録済み '+(ids.size-added)+'人・未照合 '+missing.size+'人',
+   '★ '+added+' new · '+(ids.size-added)+' already saved · '+missing.size+' unmatched')+
+   (missing.size?' — '+[...missing].slice(0,8).join(', '):'');
+  if(added&&!confirm(summary+'\n'+tr('このブラウザのお気に入りに追加する？','Add to favorites in this browser?')))return;
+  if(added)localStorage.setItem(savedKey,JSON.stringify([...merged]));
+  merged.forEach(id=>stars.add(id));
+  if(added)persistent=true;
+  report.textContent=summary;
+ }catch{report.textContent=tr('ブラウザの保存設定を確認してね。','Check browser storage settings.');return}
+ render();
+};
+
 $('#savedOnly').onclick=()=>{savedOnly=!savedOnly;render()};
 $('#clearFilters').onclick=()=>{
  for(const id of Object.keys(filters)){
