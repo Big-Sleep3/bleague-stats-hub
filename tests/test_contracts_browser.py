@@ -110,6 +110,7 @@ class ContractTests(unittest.TestCase):
  def test_public_all_unknown_not_assumed_one_year(self):
   page=self.browser.new_page()
   page.goto(self.base,wait_until='domcontentloaded')
+  page.wait_for_function('joined.length >= 350')
   page.locator('#term').select_option('unknown')
   expected=page.evaluate("joined.filter(p=>p.category==='B.PREMIER'&&!Number.isInteger(p.contract?.totalYears)).length")
   expect(page.locator('#results tr')).to_have_count(expected)
@@ -123,7 +124,18 @@ class ContractTests(unittest.TestCase):
   if (ROOT/'contracts'/'official-2026-27.json').exists():
    self.assertGreaterEqual(page.locator('#results tr').count(),350)
   page.locator('#category').select_option('B.ONE')
-  expect(page.locator('#results tr')).to_have_count(320)
+  extra=page.evaluate("joined.filter(p=>p.category==='B.ONE'&&p.openingStatus==='post_opening').length")
+  expect(page.locator('#results tr')).to_have_count(320+extra)
+  snapshot=ROOT/'contracts'/'b-one.json'
+  if snapshot.exists():
+   players=json.loads(snapshot.read_text())['players']
+   self.assertEqual(len({p['club'] for p in players}),25)
+   self.assertEqual(page.evaluate("filtered.filter(p=>p.G>0).length"),len(players))
+   self.assertTrue(page.evaluate("filtered.every(p=>p.openingStatus!=='post_opening'||!p.contract)"))
+   self.assertIn('9',page.locator('#movesTitle').inner_text())
+   page.locator('#query').fill('Tsukamoto')
+   self.assertIn('福井',page.locator('#results').inner_text())
+   page.locator('#query').fill('')
   page.locator('#category').select_option('B.NEXT')
   expect(page.locator('#results tr')).to_have_count(49)
   page.locator('#category').select_option('')
