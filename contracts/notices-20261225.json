@@ -1,0 +1,102 @@
+{
+  "published": "2026-12-25",
+  "source": "https://www.bleague.jp/news/falist.html",
+  "events": [
+    {
+      "category": "B.ONE",
+      "club": "ライジングゼファー福岡",
+      "name": "Sage Tolbert III",
+      "announced": "2026-12-23",
+      "effective": "2026-12-23",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "福島ファイヤーボンズ",
+      "name": "Mame Cheikh Ibrahima Diop",
+      "announced": "2026-12-16",
+      "effective": "2026-12-13",
+      "status": "expired"
+    },
+    {
+      "category": "B.PREMIER",
+      "club": "秋田ノーザンハピネッツ",
+      "name": "Reid Travis",
+      "announced": "2026-12-14",
+      "effective": "2026-12-14",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "越谷アルファーズ",
+      "name": "田村 晋",
+      "announced": "2026-12-11",
+      "effective": "2026-12-11",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "香川ファイブアローズ",
+      "name": "ファイ パプ月瑠",
+      "announced": "2026-12-08",
+      "effective": "2026-12-06",
+      "status": "expired"
+    },
+    {
+      "category": "B.ONE",
+      "club": "岐阜スゥープス",
+      "name": "Erik McCree",
+      "announced": "2026-12-04",
+      "effective": "2026-12-03",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "香川ファイブアローズ",
+      "name": "Jordan Skipper-Brown",
+      "announced": "2026-12-04",
+      "effective": "2026-12-03",
+      "status": "terminated"
+    },
+    {
+      "category": "B.PREMIER",
+      "club": "アルティーリ千葉",
+      "name": "エヴァンス ルーク",
+      "announced": "2026-11-30",
+      "effective": "2026-11-30",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "愛媛オレンジバイキングス",
+      "name": "Stephen Hurt",
+      "announced": "2026-11-26",
+      "effective": "2026-11-26",
+      "status": "expired"
+    },
+    {
+      "category": "B.PREMIER",
+      "club": "佐賀バルーナーズ",
+      "name": "Christopher Olivier",
+      "announced": "2026-11-19",
+      "effective": "2026-11-19",
+      "status": "expired"
+    },
+    {
+      "category": "B.ONE",
+      "club": "福島ファイヤーボンズ",
+      "name": "Nigel Spikes",
+      "announced": "2026-11-16",
+      "effective": "2026-11-16",
+      "status": "terminated"
+    },
+    {
+      "category": "B.ONE",
+      "club": "アースフレンズ東京Z",
+      "name": "Dischon Thomas",
+      "announced": "2026-11-16",
+      "effective": "2026-11-15",
+      "status": "expired"
+    }
+  ]
+}

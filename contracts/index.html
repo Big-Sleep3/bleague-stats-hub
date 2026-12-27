@@ -38,6 +38,7 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 <button type="button" class="btn" id="clearFilters"></button>
 <div id="picks"></div><span class="small" id="pickHint" role="status"></span>
 </div>
+<details class="panel" id="moves" hidden><summary class="panel-head" style="cursor:pointer" id="movesTitle"></summary><div id="movesBody" style="padding:12px;line-height:1.9"></div></details>
 <section class="panel"><div class="panel-head"><strong>PLAYER CONTRACT BOARD</strong><span id="resultCount" class="small"></span></div><div class="table-wrap"><table class="board"><thead><tr><th>PLAYER</th><th>CLUB</th><th>POS</th><th id="agentTitle"></th><th>GP</th><th>PPG</th><th>3P%</th><th>APG</th><th id="termTitle">契約年数</th><th id="endTitle">最終シーズン</th><th>PO / TO</th><th>2026→30</th><th id="evidenceTitle">出典</th></tr></thead><tbody id="results"><tr><td colspan="13" class="empty">Loading...</td></tr></tbody></table></div></section>
 <div class="footer"><span id="footnote">リーグ公式719人（B.PREMIER 350／B.ONE 320／B.NEXT 49）。開幕契約と現行スタッツの基準日は異なる。個人年俸は非公表。</span><span>PUBLIC EVIDENCE ONLY · Private notes in staff portal</span></div></main>
 <div class="backdrop" id="overlay"><div class="drawer" role="dialog" aria-modal="true" aria-label="Player contract details" id="detail"></div></div>
@@ -164,7 +165,16 @@ function apply(){
  else if(filters.sort==='end')filtered.sort((a,b)=>(a.contract?.endYear??9999)-(b.contract?.endYear??9999));
  else {const field=filters.sort==='three'?'3FG%':'PPG';filtered.sort((a,b)=>(Number(b[field])||-1)-(Number(a[field])||-1))}
 }
+let notices=null;
+function renderNotices(){
+ const events=(notices?.events||[]).filter(r=>(!filters.category||filters.category===r.category)&&(!filters.club.length||filters.club.includes(r.club))&&norm([r.name,r.club,ContractDisplay.club(r.club,'en')].join(' ')).includes(norm(filters.query)));
+ $('#moves').hidden=!events.length;
+ if(!events.length)return;
+ $('#movesTitle').textContent=tr('自由交渉リスト掲載分（11/16〜12/25公示）','Free agent notices (Nov 16–Dec 25)')+' · '+events.length+' ▾';
+ $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 2026-12-25 時点','League list as of Dec 25, 2026')+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。開幕時点の契約表とは別に掲載。','Listed / former team / player / effective date. Opening terms shown separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+'</div>').join('');
+}
 function render(){
+ renderNotices();
  apply();counter();renderPicks();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
  $('#results').innerHTML=filtered.length?filtered.map(p=>{
  const c=p.contract;
@@ -195,6 +205,7 @@ async function init(){
   const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
   const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
   const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
+  notices=await fetch('./notices-20261225.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const one=await fetch('./b-one.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const bo=one?.season===stats.season&&one.category==='B.ONE'&&Array.isArray(one.players)?one.players.map(p=>({...p,category:'B.ONE'})):[];
   const allStats=[...stats.players,...bo];
