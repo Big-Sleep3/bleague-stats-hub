@@ -22,10 +22,10 @@
     "players": {
       "success": true,
       "rows": 349,
-      "changed": true,
+      "changed": false,
       "official_updated": "2026-12-28 01:26 JST (detail page values; official time not supplied)",
       "method": "club_detail/roster_detail fallback",
-      "checked_at": "2026-12-28 01:26 JST",
+      "checked_at": "2026-12-28 08:54 JST",
       "english_names": 349
     }
   },
