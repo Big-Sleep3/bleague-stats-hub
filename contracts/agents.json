@@ -648,6 +648,20 @@
       "agentSource": "https://basketball.realgm.com/international/agent-client-list/Sam-Cipriano/782",
       "listing": "RealGM",
       "checked": "2026-12-19"
+    },
+    {
+      "name": "富永 啓生",
+      "club": "レバンガ北海道",
+      "number": "30",
+      "agency": "Gersh Sports",
+      "source": "https://basketball.realgm.com/info/agent-client-list/Deirunas-Visockas/1105",
+      "agent": "Deirunas Visockas",
+      "agentEn": "Deirunas Visockas",
+      "agentSource": "https://basketball.realgm.com/player/Keisei-Tominaga/Bio/133958",
+      "listing": "RealGM",
+      "checked": "2026-12-28",
+      "agencyChecked": "2026-12-28",
+      "agentChecked": "2026-12-28"
     }
   ]
 }
