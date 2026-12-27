@@ -53,7 +53,12 @@ def run(page):
         page.wait_for_timeout(550)
         return page.content()
 
-    urls = club_urls(visit("https://www.bleague.jp/club/"))
+    visit("https://www.bleague.jp/club/")
+    buttons = page.get_by_role("button", name="B.ONE", exact=True)
+    next(b for b in buttons.all() if b.is_visible()).click()
+    page.get_by_text("福井ブローウィンズ", exact=True).first.wait_for(state="attached")
+    urls = club_urls(page.content())
+    print("Club links", len(urls), flush=True)
     players = {}
     for url in urls:
         html = visit(url)
@@ -63,7 +68,8 @@ def run(page):
         for p in roster_links(html):
             try:
                 row = player_detail(visit(p["url"]), CLUBS[club], **p, competition="BO")
-            except ValueError:
+            except ValueError as exc:
+                print(club, p["name"], str(exc), flush=True)
                 continue
             if not row.get("number") or not row.get("pos"):
                 continue
