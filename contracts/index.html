@@ -35,6 +35,7 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 <div class="filters"><input id="query" type="search" placeholder="選手・クラブ・英語名で検索"><select id="category" aria-label="League category"><option value="B.PREMIER">B.PREMIER</option><option value="B.ONE">B.ONE</option><option value="B.NEXT">B.NEXT</option><option value="">ALL CATEGORIES</option></select><select id="rosterStatus" aria-label="Opening roster status"><option value="">ALL ROSTER STATES</option><option value="opening_roster">OPENING ROSTER</option><option value="removed">DEREGISTERED BY NOV 10</option><option value="post_opening">POST-OPENING / STATS ONLY</option></select><select id="club"><option value="">ALL CLUBS</option></select><select id="term"><option value="">ALL CONTRACTS</option><option value="known">契約期間掲載</option><option value="unknown">未確認</option><option value="po">PLAYER OPTION</option><option value="to">TEAM OPTION</option><option value="2027">2026-27終了</option><option value="2028">2027-28終了</option><option value="2029">2028-29終了</option><option value="2030">2029-30終了</option></select><select id="targetSeason" aria-label="Target recruiting season"><option value="">ALL TARGET SEASONS</option><option value="2027">2027-28</option><option value="2028">2028-29</option><option value="2029">2029-30</option></select><select id="availability" aria-label="Recruiting candidate category"><option value="">ALL PLAYERS</option><option value="potential">EXPIRY / PO / TO</option><option value="expiry">CONTRACT EXPIRY</option><option value="option">PO / TO WINDOW</option></select><select id="position"><option value="">ALL POSITIONS</option></select><select id="agency"></select><select id="sort"><option value="name">CLUB / NAME</option><option value="ppg">PPG ↓</option><option value="three">3P% ↓</option><option value="end">END ↑</option></select><button type="button" class="btn primary" id="export">EXPORT CSV</button></div>
 <div class="pickbar">
 <button type="button" class="btn" id="savedOnly" aria-pressed="false"></button>
+<button type="button" class="btn" id="filmFav" disabled>★ HIGHLIGHTS</button>
 <button type="button" class="btn" id="clearFilters"></button>
 <div id="picks"></div><span class="small" id="pickHint" role="status"></span>
 </div>
@@ -126,6 +127,7 @@ function optionsForFilters(){
 }
 function renderPicks(){
  const count=joined.filter(p=>stars.has(idOf(p))).length;
+ $('#filmFav').disabled=false;$('#filmFav').textContent='▶ ★ '+tr('ハイライト','Highlights')+' ('+count+')';
  $('#savedOnly').textContent='★ '+tr('お気に入りのみ','Favorites only')+' ('+count+')';
  $('#savedOnly').setAttribute('aria-pressed',String(savedOnly));
  $('#clearFilters').textContent=tr('全カテゴリ・条件クリア','Clear filters · All leagues');
@@ -178,7 +180,7 @@ function render(){
  apply();counter();renderPicks();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
  $('#results').innerHTML=filtered.length?filtered.map(p=>{
  const c=p.contract;
- return '<tr><td>'+starButton(p)+'<button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button><div class="small">'+esc(ContractDisplay.secondary(p,language))+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td><td>'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
+ return '<tr><td>'+starButton(p)+'<button class="filmOne" data-film="'+esc(idOf(p))+'" aria-label="'+esc(playerLabel(p))+' Highlights">▶</button> <button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button><div class="small">'+esc(ContractDisplay.secondary(p,language))+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td><td>'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
  }).join(''):'<tr><td class="empty" colspan="13">'+tr('該当選手なし','No matching records')+'</td></tr>';
 }
 function show(id){
@@ -288,4 +290,127 @@ $('#export').addEventListener('click',exportCsv);$('#results').addEventListener(
 $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'||e.target.id==='close')closeDetail()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 updateWords();init();
-</script></body></html>
+</script><style>
+#film{width:min(840px,95vw);max-height:90dvh;border:1px solid #ad9147;border-radius:16px;background:#151519;color:#fafafa;padding:0;color-scheme:dark}
+#film::backdrop{background:#000b}
+#film header{position:sticky;top:0;background:#19191e;padding:16px;z-index:1;border-bottom:1px solid #555}
+#film section{padding:16px;border-bottom:1px solid #404043}
+#film .line{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:6px 0}
+#film a,#film strong{color:#f4ce70}
+#film small{color:#ccc}
+#film button,#film select,#film input[type=url],.filmOne{cursor:pointer;background:#28282e;color:white;border:1px solid #555;border-radius:7px;padding:7px;width:auto;min-height:30px;font-size:13px}
+#film input[type=url]{flex:1;min-width:120px;cursor:text}
+#film input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#efc251}
+#film button:disabled{opacity:.45;cursor:default}
+#film iframe{width:100%;aspect-ratio:16/9;border:0}
+#film button:hover,.filmOne:hover{border-color:#efc251}
+#film .filmClose{margin-left:auto}
+#filmList{overflow-wrap:anywhere}
+</style>
+<dialog id="film" aria-labelledby="filmTitle"></dialog>
+<script>
+(()=>{
+ const dialog=$('#film'), key='bleague.contracts.film.v1';
+ const catalog=[
+ ['富樫勇樹',2025,'LeNa1M0OgBM'],['馬場雄大',2025,'OnsbhjG7mlE'],
+ ['湧川颯斗',2026,'K0ux5P7WSqA'],['野本大智',2025,'wTVuwejT01Y'],['野本大智',2024,'uyDCkz5aBgo'],
+ ['青木保憲',2025,'gsyezMDsLJc'],['坂本聖芽',2025,'BLDfzz_dwrU'],['木下誠',2025,'rTupVZwOMuA'],
+ ['岡田雄三',2025,'GAnWHmUCmso'],['加藤嵩都',2025,'5pfkGB4t9Ts'],['杉浦佑成',2023,'ZjUStRA_c_Q'],
+ ['杉浦佑成',2021,'sgXAvJA5d2o'],['森川正明',2022,'QRwhIlb_ANo'],['上田隼輔',2024,'XSWJCyNil5Y','Short']
+ ];
+ function youtube(u){
+  const host=u.hostname.replace(/^(www|m|music)\./,'');
+  const id=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?
+    (u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]):'';
+  return /^[\w-]{11}$/.test(id||'')?id:'';
+ }
+ function valid(url){
+  try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!(/(^|\.)youtube\.com$|^youtu\.be$/.test(u.hostname)&&!youtube(u))}catch{return false}
+ }
+ let db={links:[],seen:[]},error=false,one='',year='',unseen=false;
+ function read(){
+  try{
+   const d=JSON.parse(localStorage.getItem(key)||'{"links":[],"seen":[]}');
+   if(!Array.isArray(d.links)||!Array.isArray(d.seen))throw Error();
+   db={links:d.links.filter(v=>v&&valid(v.url)&&Number.isInteger(v.y)),seen:d.seen};error=false;
+  }catch{error=true}
+ }
+ read();
+ function save(){
+  try{localStorage.setItem(key,JSON.stringify(db));error=false}catch{error=true}
+ }
+ const anchor=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
+ const search=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+ function open(id=''){
+  one=id;year='';unseen=false;draw();dialog.showModal();dialog.scrollTop=0;
+ }
+ function draw(){
+  const players=joined.filter(p=>one?idOf(p)===one:stars.has(idOf(p)));
+  const videos=[],queries=[];
+  const rows=players.map((p,i)=>{
+   const pid=idOf(p),name=playerLabel(p),q=[p.name,year?labelYear(+year):'','Bリーグ ハイライト'].join(' ');
+   queries.push(name+' '+search(q));
+   const list=catalog.filter(([n])=>norm(n)===norm(p.name)).map(([,y,id,title])=>({y,url:'https://www.youtube.com/watch?v='+id,title}))
+    .concat(db.links.filter(v=>v.pid===pid)).filter(v=>(!year||v.y===+year)&&(!unseen||!db.seen.includes(v.url))).sort((a,b)=>b.y-a.y);
+   return '<section><div class="line"><strong>'+esc(name)+'</strong><small>'+esc(clubLabel(p.club))+' · '+esc(p.pos)+'</small></div>'+
+    (list.map(v=>{
+     const k=videos.push({...v,name})-1;
+     return '<div class="line">'+anchor(v.url,'▶ '+labelYear(v.y)+' · '+(v.title||new URL(v.url).hostname))+
+      '<label><input type="checkbox" data-seen="'+k+'" '+(db.seen.includes(v.url)?'checked':'')+'> '+tr('視聴済み','Watched')+'</label>'+
+      (v.pid?'<button data-remove="'+k+'">'+tr('削除','Remove')+'</button>':'')+'</div>';
+    }).join('')||'<small>'+tr('該当する登録動画なし','No matching videos')+'</small>')+
+    '<div class="line">'+anchor(search(q),tr('YouTube検索','YouTube search'))+' · '+anchor(search(q.replace('ハイライト','プレーまとめ')+' @BLEAGUE'),tr('公式プレーまとめ検索','League search'))+
+    '</div><details><summary>＋ '+tr('動画を登録','Add video')+'</summary><form class="line" data-add="'+i+'"><select name="season">'+seasons(year||'2026')+'</select><input name="url" type="url" required placeholder="https://… YouTube / Hudl / Synergy"><button>'+tr('保存','Save')+'</button></form></details></section>';
+  }).join('');
+  const ids=[...new Set(videos.map(v=>youtube(new URL(v.url))).filter(Boolean))];
+  dialog.innerHTML='<header><div class="line"><strong id="filmTitle">'+(one?'':'★ ')+tr(one?'ハイライト':'お気に入りハイライト',one?'Highlights':'Favorite highlights')+' · '+players.length+' / '+videos.length+tr('本',' videos')+'</strong><button class="filmClose">✕</button></div>'+
+   '<div class="line"><select id="filmYear"><option value="">'+tr('全シーズン','All seasons')+'</option>'+seasons(year)+'</select><label><input type="checkbox" id="unseen" '+(unseen?'checked':'')+'> '+tr('未視聴のみ','Unwatched only')+'</label></div>'+
+   '<div class="line"><button id="queue" '+(ids.length?'':'disabled')+'>▶ YouTube '+tr('連続再生','Play all')+' ('+ids.length+')</button><button id="copyFilm" '+(videos.length?'':'disabled')+'>'+tr('動画URLをコピー','Copy video links')+'</button><button id="copyQuery" '+(players.length?'':'disabled')+'>'+tr('検索URLをコピー','Copy searches')+'</button></div>'+
+   '<small role="status">'+(error?tr('保存できません。変更は一時的です','Storage unavailable'):tr('登録と視聴記録はこのブラウザのみ。動画URLのコピーには手動登録分も含む。','Saved in this browser only. Copy includes personal links.'))+'</small></header><div id="screen"></div><div id="filmList">'+(rows||'<section>'+tr('選手名の横の☆を押すとここに表示されるよ。','Star players in the table to see them here.')+'</section>')+'</div>';
+  $('#film .filmClose').onclick=()=>dialog.close();
+  $('#filmYear').onchange=e=>{year=e.target.value;draw()};
+  $('#unseen').onchange=e=>{unseen=e.target.checked;draw()};
+  $('#queue').onclick=()=>{
+   $('#screen').innerHTML='<iframe allow="autoplay; encrypted-media; fullscreen" title="Highlights" src="https://www.youtube-nocookie.com/embed/'+ids[0]+'?autoplay=1'+(ids.length>1?'&playlist='+ids.slice(1).join(','):'')+'"></iframe>';dialog.scrollTop=0;
+  };
+  async function copy(lines){
+   const msg=$('#film small[role=status]'),value=lines.join('\n');
+   try{await navigator.clipboard.writeText(value);msg.textContent=tr('コピー完了','Copied')+' · '+lines.length}
+   catch{const box=document.createElement('textarea');box.value=value;msg.replaceChildren(box);box.select()}
+  }
+  $('#copyFilm').onclick=()=>copy(videos.map(v=>v.name+' '+labelYear(v.y)+' '+v.url));
+  $('#copyQuery').onclick=()=>copy(queries);
+  dialog.onchange=e=>{
+   if(e.target.dataset.seen===undefined)return;
+   const url=videos[e.target.dataset.seen].url;
+   db.seen=db.seen.filter(x=>x!==url);if(e.target.checked)db.seen.push(url);save();
+   if(unseen||error)draw();
+  };
+  dialog.onclick=e=>{
+   if(e.target.dataset.remove===undefined)return;
+   const v=videos[e.target.dataset.remove];
+   if(confirm(tr('このリンクを削除？','Remove this link?'))){db.links=db.links.filter(x=>x.pid!==v.pid||x.url!==v.url);save();draw()}
+  };
+  dialog.onsubmit=e=>{
+   e.preventDefault();
+   const form=e.target,p=players[form.dataset.add],pid=idOf(p),raw=form.elements.url.value.trim();
+   if(!valid(raw))return alert(tr('動画のHTTPS直リンクを入力してね','Enter a direct HTTPS video link'));
+   const u=new URL(raw),id=youtube(u),url=id?'https://www.youtube.com/watch?v='+id:u.href;
+   if(db.links.some(v=>v.pid===pid&&v.url===url)||catalog.some(([n,,x])=>norm(n)===norm(p.name)&&x===id))return alert(tr('登録済み','Already added'));
+   const y=+form.elements.season.value;
+   db.links.push({pid,url,y});save();if(year)year=String(y);unseen=false;draw();
+  };
+ }
+ function seasons(value){return Array.from({length:11},(_,i)=>2026-i).map(y=>'<option value="'+y+'" '+(String(y)===value?'selected':'')+'>'+labelYear(y)+'</option>').join('')}
+ dialog.onclose=()=>dialog.replaceChildren();
+ $('#filmFav').onclick=()=>open();
+ $('#results').addEventListener('click',e=>{if(e.target.dataset.film)open(e.target.dataset.film)});
+ window.addEventListener('storage',e=>{
+  if(e.key===savedKey||e.key===null){
+   try{const ids=JSON.parse(localStorage.getItem(savedKey)||'[]');if(Array.isArray(ids)){stars.clear();ids.forEach(id=>stars.add(id));render()}}catch{}
+  }else if(e.key!==key)return;
+  read();if(dialog.open)draw();
+ });
+})();
+</script>
+</body></html>
