@@ -25,6 +25,12 @@ def full_game_ratings(pace, verified, comparison, official_points):
 
 
 def one_second_full_game_ratings(pace, rotation, comparison, official_points):
+    _validate_clock(pace, rotation)
+    game = _build_ratings(pace, rotation, comparison, official_points, ONE_SECOND_SCOPE, allow_zero_ft=True)
+    return dict(game, clock_evidence_scope=pace["scope"], player_clock_tolerance_seconds=1)
+
+
+def _validate_clock(pace, rotation):
     """Permit only independently audited <=1s per player, per period AND game."""
     if not pace or not rotation or pace.get("publishable") is not False or rotation.get("publishable") is not False:
         raise ValueError("Missing one-second clock evidence")
@@ -53,15 +59,41 @@ def one_second_full_game_ratings(pace, rotation, comparison, official_points):
             raise ValueError("Player/game clock difference exceeds one second or does not reconcile")
     if not any_delta:
         raise ValueError("No one-second clock differences")
-    game = _build_ratings(pace, rotation, comparison, official_points, ONE_SECOND_SCOPE, allow_zero_ft=True)
-    return dict(game, clock_evidence_scope=pace["scope"], player_clock_tolerance_seconds=1)
 
 
-def _build_ratings(pace, verified, comparison, official_points, scope, *, allow_zero_ft=False):
-    if not comparison or comparison.get("match") is not True:
+
+def single_club_ratings(pace, rotation, comparison, official_points):
+    """Separate reference when only the opponent changed at a scoring event."""
+    from lineup_pace_reference import SCOPE as EXACT_PACE
+    if (not pace or not rotation or not comparison or comparison.get("publishable") is not False
+            or comparison.get("match") is not False or pace.get("publishable") is not False
+            or str(rotation["game_id"]) != pace["game_id"] or rotation["clubs"] != pace["clubs"]):
+        raise ValueError("Missing single-club provenance")
+    exact = pace["scope"] in (EXACT_PACE, FT_SCOPE)
+    if exact:
+        if rotation.get("exact_box_match") is not True or rotation.get("exact_period_match") is not True:
+            raise ValueError("Invalid exact exposure")
+    else:
+        _validate_clock(pace, rotation)
+    sides = comparison["sides"]
+    clean = [s for s in SIDES if sides[s]["differences"] == [] and sides[s]["affected_lineups"] == 0
+             and sides[s]["displaced_scoring_events"] == sides[s]["affected_possessions"] == 0
+             and sides[s]["gross_redistributed_points"] == {"pts":0,"opp_pts":0}]
+    if len(clean) != 1:
+        raise ValueError("No unique unaffected side")
+    other = sides["away" if clean[0]=="home" else "home"]
+    if not other["differences"] or not other["displaced_scoring_events"]:
+        raise ValueError("Missing opponent displacement")
+    return _build_ratings(pace, rotation, comparison, official_points,
+                          "single_club_exact" if exact else "single_club_one_second",
+                          allow_zero_ft=pace["scope"] != EXACT_PACE, only=clean[0])
+
+
+def _build_ratings(pace, verified, comparison, official_points, scope, *, allow_zero_ft=False, only=None):
+    if only is None and (not comparison or comparison.get("match") is not True):
         raise ValueError("Possession ending and scoring lineups differ")
     output = {}
-    for side in SIDES:
+    for side in ((only,) if only else SIDES):
         other = "away" if side == "home" else "home"
         moved = comparison["sides"][side]["gross_redistributed_points"]
         if moved != {"pts": 0, "opp_pts": 0}:
@@ -71,8 +103,12 @@ def _build_ratings(pace, verified, comparison, official_points, scope, *, allow_
         if len(score) != len(verified["lineups"][side]):
             raise ValueError("Duplicate scoring lineup")
         output[side] = []
+        used = set()
         for row in pace["lineups"][side]:
             key = tuple(sorted(map(str, row["players"])))
+            if len(set(key)) != 5 or len(key) != 5 or key in used:
+                raise ValueError("Duplicate or invalid five")
+            used.add(key)
             if key not in score:
                 raise ValueError("Possession lineup lacks scoring evidence")
             pts, opp_pts, seconds = score.pop(key)

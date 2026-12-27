@@ -18,16 +18,30 @@ from lineup_pace_zero_clock import aggregate_ft_buckets
 from lineup_zero_tov_reference import aggregate_tov_buckets
 from lineup_pace_near_clock import aggregate_near_pace,aggregate_unbalanced_pace,aggregate_repaired_pace
 
+def fetch_games(games):
+    # Bound in-flight downloads and preserve the original audit order.
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import deque
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pending = deque()
+        for g in games:
+            pending.append((g, pool.submit(fetch_v2, str(g["game_id"]))))
+            if len(pending) == 3:
+                yield pending.popleft()
+        yield from pending
+
+
 def run(games,out, *, trace_scoring=False):
     out.mkdir(parents=True,exist_ok=True)
     records=[]; statuses=[]; clock=[]; unbalanced=[]; partial=[]; strict=[]; pace=[]; pace_ft=[]; pace_tov=[]; pace_near=[]; pace_low=[]; pace_repaired=[]; pace_partial=[]
     scoring=[]; full_rtg=[]; clock_rtg=[]
-    for g in games:
+    single=[]
+    for g, future in fetch_games(games):
         gid=str(g["game_id"])
         s=dict(game_id=gid,date=g.get("date"),clubs={k:g[k+"_abbr"] for k in ("home","away")})
         fresh=[]; near=[]; low=[]
         try:
-            raw=fetch_v2(gid)
+            raw=future.result()
             try:scoring.append(scoring_bins(g,raw));s['minute_scoring']=True
             except ValueError as e:s['minute_scoring_error']=str(e)
             try:
@@ -79,6 +93,20 @@ def run(games,out, *, trace_scoring=False):
                     s["one_second_full_game_rtg_candidate"]=False
                     s["one_second_full_game_rtg_blocker"]=str(err)
 
+            if (not s.get("full_game_rtg_candidate") and not s.get("one_second_full_game_rtg_candidate")
+                    and not diag.get("error") and s["possession_candidate"] and not s["box_mismatches"]
+                    and (diag.get("raw_vs_ending_points") or {}).get("match") is False):
+                from lineup_full_game_ratings import single_club_ratings
+                try:
+                    pace_input=(diag.get("pace_reference") or diag.get("pace_ft_bucket_reference")) if fresh else (
+                        diag.get("pace_near_reference") or diag.get("pace_low_reference"))
+                    rotation_input=fresh or (near if diag.get("pace_near_reference") else low)
+                    result=single_club_ratings(pace_input, rotation_input[0] if rotation_input else None,
+                        diag["raw_vs_ending_points"], {k:g[k]["box"]["PTS"] for k in ("home","away")})
+                    s["single_club_side"]=next(iter(result["lineups"]))
+                    single.append(result)
+                except (ValueError,KeyError,TypeError) as err:
+                    s["single_club_blocker"]=str(err)
             if diag.get("pace_ft_bucket_reference"):pace_ft.append(diag["pace_ft_bucket_reference"])
             s["pace_ft_reference"]=bool(diag.get("pace_ft_bucket_reference"))
             if diag.get("pace_tov_bucket_reference"):pace_tov.append(diag["pace_tov_bucket_reference"])
@@ -207,6 +235,8 @@ def run(games,out, *, trace_scoring=False):
     (out/"full-game-rtg-candidates.json").write_text(
         json.dumps(dict(publishable=False,games=full_rtg),ensure_ascii=False))
     (out/"minute-scoring.json").write_text(json.dumps(scoring,ensure_ascii=False))
+    summary["single_club_candidates"]=len(single)
+    (out/"single-club.json").write_text(json.dumps(single,ensure_ascii=False))
     (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2))
     print(json.dumps(summary,ensure_ascii=False),flush=True)
 

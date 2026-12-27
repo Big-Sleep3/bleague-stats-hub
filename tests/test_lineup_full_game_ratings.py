@@ -120,3 +120,35 @@ class ZeroClockFreeThrowTests(RatingFixture, unittest.TestCase):
         self.pace["scope"] = "possession_end_attributed_per40_exact_clock_reference"
         with self.assertRaisesRegex(ValueError, "Unverified zero clock"):
             self.run_candidate()
+
+
+class SingleClubTests(RatingFixture, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        from lineup_pace_reference import SCOPE
+        self.pace["scope"]=SCOPE
+        self.rotation.update(game_id="1",clubs=self.pace["clubs"])
+        self.compare.update(match=False,publishable=False)
+        for side in self.compare["sides"].values():
+            side.update(displaced_scoring_events=0,affected_possessions=0,affected_lineups=0,differences=[])
+        self.compare["sides"]["away"].update(displaced_scoring_events=1,affected_possessions=1,
+            affected_lineups=2,differences=[1,-1],gross_redistributed_points={"pts":1,"opp_pts":0})
+
+    def single(self):
+        from lineup_full_game_ratings import single_club_ratings
+        return single_club_ratings(self.pace,self.rotation,self.compare,self.score)
+
+    def test_opponent_only(self):
+        self.assertEqual(list(self.single()["lineups"]),["home"])
+        with self.assertRaises(ValueError):
+            self.run_candidate()
+
+    def test_opposite_shifts_do_not_cancel(self):
+        self.compare["sides"]["home"]["gross_redistributed_points"]["pts"]=2
+        with self.assertRaises(ValueError):
+            self.single()
+
+    def test_opponent_score_still_checked(self):
+        self.score["away"]+=1
+        with self.assertRaises(ValueError):
+            self.single()

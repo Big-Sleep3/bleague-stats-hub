@@ -52,6 +52,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_lineup_reference_refresh_gate.py' -v
           python -m unittest discover -s tests -p 'test_lineup_sample_aggregate.py' -v
           python -m unittest discover -s tests -p 'test_lineup_pace_near_clock.py' -v
+          python -m unittest discover -s tests -p 'test_lineup_full_game*.py' -v
           python scripts/lineup_league_audit.py
           python scripts/lineup_league_viewer.py lineup-league-audit data/stats.json scripts/lineup_diagnostic_viewer.html
           python scripts/lineup_heatmap_export.py --audit-dir lineup-league-audit
