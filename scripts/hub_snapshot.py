@@ -66,6 +66,7 @@ class Snapshot:
         self.shots = defaultdict(Counter)
         self.games = []
         self.latest = set()
+        self.rejected = {}
         self.errors = Counter()
 
     def add(self, game, raw):
@@ -87,6 +88,7 @@ class Snapshot:
             matched = intervals(game, raw)
         except (KeyError, ValueError, TypeError) as exc:
             self.errors[str(exc)] += 1
+            self.rejected[str(game["game_id"])] = str(exc)
             return
         self.games.append(str(game["game_id"]))
         for side, opp in (("home","away"), ("away","home")):
@@ -111,9 +113,11 @@ class Snapshot:
                             return
                         row[side] = {k:dict(verified=True, attempts=c[k], total_seconds=c[k+"_seconds"],
                                             total_attempts=c["fga"]) for k in ("dreb","steal","oreb")}
-                t.update(game_ids=self.games, status="matched_live_ball_only", updated_at=now(),
+                t.update(game_ids=self.games, excluded=self.rejected, status="matched_live_ball_only", updated_at=now(),
                          notes="Forward/reverse matched DREB, OREB and steal to FGA only. Shares use all FGA in accepted games.")
-                save(folder/"tts.json", t)
+                previous = json.loads((folder/"tts.json").read_text())
+                if dict(t, updated_at=previous.get("updated_at")) != previous:
+                    save(folder/"tts.json", t)
         if len(self.latest) == 26 and all(b["players"] for b in self.boxes):
             scout = json.loads((folder/"scout-game-boxes.json").read_text())
             seen = {str(b["game_id"]) for b in self.boxes}
@@ -159,8 +163,14 @@ def run():
                 continue
     snapshot.publish(games, strict)
     print("Strict", len(strict), "games", len(games))
-    if len(snapshot.games) == len(games) and all(b["players"] for b in snapshot.boxes):
-        save(ROOT/"data/hub-box-digest.json", {"digest":inventory(data)[1]})
+    saved = json.loads((ROOT/"data/tts.json").read_text())
+    accounted = set(snapshot.games) | set(snapshot.rejected)
+    ids, digest = inventory(data)
+    if (accounted != ids or not set(snapshot.rejected.values()) <= {"FGA mismatch", "BOX mismatch"}
+            or saved.get("game_ids") != snapshot.games or len(snapshot.latest) != 26
+            or not all(b["players"] for b in snapshot.boxes)):
+        raise ValueError("Incomplete data retrieval or export, retry required")
+    save(ROOT/"data/hub-box-digest.json", {"digest":digest, "excluded":snapshot.rejected})
 
 
 if __name__ == "__main__":

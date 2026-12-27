@@ -36,6 +36,7 @@ jobs:
           if [ "$EVENT" = workflow_run ] && grep -q "$initial" data/hub-box-digest.json; then exit 0; fi
           python -m unittest discover -s tests -p 'test_tts*.py'
           python scripts/hub_snapshot.py
+          test -s data/hub-box-digest.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/tts.json data/scout-game-boxes.json data/rotation-verified.json
