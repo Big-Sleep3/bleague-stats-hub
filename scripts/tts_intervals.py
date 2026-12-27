@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 import re
 
 
-def reverse_audit(pbp, forward, box_ok):
+def reverse_audit(pbp, forward, box_ok, *, matched=None):
     """Classify every FGA once. Only count exact endpoint and time matches."""
     sides = {1: "home", 2: "away"}
     rows = []
@@ -77,6 +77,8 @@ def reverse_audit(pbp, forward, box_ok):
         source = {9: "dreb", 10: "oreb", 14: "steal"}[action]
         if candidates[side, key, n, elapsed, source] != 1:
             return "forward_disagreement"
+        if matched is not None:
+            matched.append((side, source, elapsed))
         return "matched_" + source
 
     for i, (q, t, n, action, side) in enumerate(rows):

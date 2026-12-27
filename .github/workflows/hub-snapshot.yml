@@ -1,0 +1,49 @@
+name: Refresh matched TTS, strict rotations and scout player boxes
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Refresh verified B.PREMIER DEFENSE']
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['scripts/hub_snapshot.py', '.github/workflows/hub-snapshot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: hub-box-snapshot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and publish only derived datasets
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          digest() { PYTHONPATH=scripts python -c 'from lineup_reference_refresh_gate import inventory;import json;print(inventory(json.load(open("data/defense-games.json")))[1])'; }
+          initial=$(digest)
+          if [ "$EVENT" = workflow_run ] && grep -q "$initial" data/hub-box-digest.json; then exit 0; fi
+          python -m unittest discover -s tests -p 'test_tts*.py'
+          python scripts/hub_snapshot.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/tts.json data/scout-game-boxes.json data/rotation-verified.json
+          if test -f data/hub-box-digest.json; then git add data/hub-box-digest.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update matched PBP timing, player boxes and strict rotations'
+            git pull --rebase origin main
+            test "$(digest)" = "$initial"
+            git push origin HEAD:main
+          fi
+          python -c 'import json; assert json.load(open("data/hub-box-digest.json"))["digest"] == "'$initial'"'
