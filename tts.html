@@ -85,6 +85,7 @@ function render(){
  $('blueText').textContent=ja?'平均より長い／割合が高い':'Longer / higher share than reference';
  $('redText').textContent=ja?'平均より短い／割合が低い':'Shorter / lower share than reference';
  $('meaning').textContent=ja?'※良し悪しではなく、プレースタイルの違い':'Style only — not quality';
+ if(mode==='pbp'&&data?.status==='matched_live_ball_only'&&!['dreb','steal','oreb'].includes(sort.replace('_share','')))sort='dreb';
  $('metric').replaceChildren(...cols.map(d=>{const o=document.createElement('option');o.value=d[0];o.textContent=d[ja?1:2];o.selected=sort===d[0];return o}));
  const sorted=[...rows].sort((a,b)=>{const x=valid(a,sort),y=valid(b,sort);return x===null?(y===null?a.abbr.localeCompare(b.abbr):1):y===null?-1:(ascending?x-y:y-x)||a.abbr.localeCompare(b.abbr)});
  const ranks=new Map();let last=null,rank=0;sorted.forEach((r,i)=>{const v=valid(r,sort);if(v!==null){if(last===null||Math.abs(v-last)>1e-9)rank=i+1;last=v;ranks.set(r.abbr,rank)}});
@@ -106,6 +107,10 @@ function render(){
  }else{
   $('status').textContent=ready?(ja?'公式PBPから検証済みの数値のみ表示中。':'Verified official-PBP-derived values only.'):(ja?'公式PBPを使った全試投のTTS検証は未完了。未検証値は — のまま。':'Full-coverage PBP validation is incomplete. Unknown values remain —.');
   $('method').textContent=ja?'検証済みショットまでの総秒数÷対象試投数。リーグ平均は26クラブ分の検証が済み、攻守の合計が一致した項目だけを試投数で加重。':'Verified total shot-seconds / shot attempts. The weighted league mean requires verified data for all 26 clubs and matching offensive and defensive totals.';
+  if(data?.status==='matched_live_ball_only'){
+   $('status').textContent=(data.game_ids?.length||0)+(ja?'試合 · リバウンド／スティールからの検証済み試投のみ。全体・デッドボール・初回合計は未集計。':' games · Matched rebound/steal shots only. Overall, dead-ball and first-shot totals unavailable.');
+   $('method').textContent=ja?'公式BOXと照合し、PBPを順方向・逆方向で追って一致した試投のみ。%の分母は対象試合の全FGA。平均秒数は一致した本数で加重。':'BOX-checked PBP with matching forward and reverse timing. Shares use all FGA in accepted games. Means are weighted by matched attempts.';
+  }
   $('source').textContent=(ja?'自前集計の更新：':'Own PBP audit updated: ')+(data?.updated_at||'—');
  }
 }
@@ -121,7 +126,7 @@ Promise.allSettled([
  fetch('./data/tts-impactmetrics.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
 ]).then(results=>{
  if(results[0].status==='fulfilled'&&results[0].value?.schema===1&&results[0].value.season==='2026-27'&&completeLeague(results[0].value.clubs))data=results[0].value;
- if(results[1].status==='fulfilled'){const r=results[1].value;if(r.schema===1&&r.season==='2026-27'&&Object.keys(r.offense||{}).length===26&&Object.keys(r.defense||{}).length===26){reference=r;mode='reference'}}
+ if(results[1].status==='fulfilled'){const r=results[1].value;if(r.schema===1&&r.season==='2026-27'&&Object.keys(r.offense||{}).length===26&&Object.keys(r.defense||{}).length===26){reference=r;if(data?.status!=='matched_live_ball_only')mode='reference'}}
  render()
 });render();
 </script></body></html>
