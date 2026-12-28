@@ -44,6 +44,8 @@
     "https://www.storks.jp/news/detail/id=22230",
     "https://www.sunrockers.jp/news/detail/id=23461",
     "https://www.sunrockers.jp/news/detail/id=23462",
+    "https://www.sunrockers.jp/news/detail/id=23609",
+    "https://www.sunrockers.jp/news/detail/id=23610",
     "https://www.susanoo-m.com/news/detail/id=21211",
     "https://www.utsunomiyabrex.com/news/detail/id=27396",
     "https://www.velca.jp/news/detail/id=50952",
@@ -427,6 +429,20 @@
       "source": "league_official",
       "firstSeen": "2026-12-26",
       "digest": "99cd71edfd9f86fc38cef8173eda462935e790049f379306485958b29740e04a"
+    },
+    {
+      "club": "東京SR",
+      "title": "2026/12/28 堀健太郎 アシスタントゼネラルマネージャー 退団のお知らせ TEAM",
+      "url": "https://www.sunrockers.jp/news/detail/id=23609",
+      "source": "club_official",
+      "firstSeen": "2026-12-28"
+    },
+    {
+      "club": "東京SR",
+      "title": "2026/12/28 松岡亮太ゼネラルマネージャー退団のお知らせ TEAM",
+      "url": "https://www.sunrockers.jp/news/detail/id=23610",
+      "source": "club_official",
+      "firstSeen": "2026-12-28"
     }
   ],
   "faDigests": {
