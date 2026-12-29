@@ -76,14 +76,14 @@ function metrics(label,[s,p,a,o,d]){
 }
 function compute(g,n,inc,exc){
  const rows=g.rows.filter(r=>(!inc||r.players.includes(inc))&&(!exc||!r.players.includes(exc)));
- if(!n)return g.players.flatMap(p=>[true,false].map(on=>metrics(nameOf(p)+(on?' · ON':' · OFF'),sum(rows.filter(r=>r.players.includes(p)===on)))));
+ if(!n)return g.players.flatMap(p=>[true,false].map(on=>{const eligible=(g.games||[g]).filter(x=>x.players.includes(p));const items=eligible.flatMap(x=>x.rows.filter(r=>(!inc||r.players.includes(inc))&&(!exc||!r.players.includes(exc))&&r.players.includes(p)===on));return [...metrics(nameOf(p)+(on?' · ON':' · OFF'),sum(items)),eligible.filter(x=>x.rows.some(r=>(!inc||r.players.includes(inc))&&(!exc||!r.players.includes(exc))&&r.players.includes(p)===on)).length]}));
  const groups=new Map();
  for(const r of rows)combine(r.players,n,0,[],group=>{
   const key=JSON.stringify(group);
   if(!groups.has(key))groups.set(key,{group,items:[]});
   groups.get(key).items.push(r);
  });
- return [...groups.values()].map(({group,items})=>metrics(group.map(nameOf).join(' / '),sum(items)));
+ return [...groups.values()].map(({group,items})=>[...metrics(group.map(nameOf).join(' / '),sum(items)),(g.games||[g]).filter(x=>x.rows.some(r=>(!inc||r.players.includes(inc))&&(!exc||!r.players.includes(exc))&&group.every(p=>r.players.includes(p)))).length]);
 }
 // Retain the raw player key for grouping, even after a mid-season move.
 // Verified on the league roster pages https://www.bleague.jp/roster_detail/?PlayerID={id}
@@ -104,17 +104,17 @@ function options(id,pairs,old){
  const el=$(id);el.replaceChildren(...pairs.map(([v,t])=>new Option(t,v)));
  if(pairs.some(([v])=>String(v)===old))el.value=old;
 }
-const headers=()=>[tr('組み合わせ','Unit'),'MIN','PTS','OPP','±','OFF POSS','DEF POSS','OFF RTG','DEF RTG','NET RTG','PACE'];
-const current=()=>fixtures.find(f=>f.club===$('club').value&&f.id===$('game').value);
+const headers=()=>[tr('組み合わせ','Unit'),'MIN','PTS','OPP','±','OFF POSS','DEF POSS','OFF RTG','DEF RTG','NET RTG','PACE','GP'];
+const current=()=>{const gs=fixtures.filter(f=>f.club===$('club').value);if($('game').value!=='all')return gs.find(f=>f.id===$('game').value);return gs.length?{club:$('club').value,id:'all',date:'ALL GAMES',opp:'ALL',games:gs,rows:gs.flatMap(g=>g.rows),players:[...new Set(gs.flatMap(g=>g.players))].sort()}:null};
 function setup(reset=false){
  document.documentElement.lang=en?'en':'ja';$('lang').textContent=en?'日本語':'EN';
  ['lc','lg','ls','lm','li','lo','lr'].forEach((id,i)=>$(id).textContent=tr(['クラブ','対象試合','表示','最低POSS（攻守各）','出場必須','不在必須','並び順'][i],['Club','Game','View','Min POSS each way','On court','Off court','Sort by'][i]));
- $('lead').textContent=tr('単試合限定の参考値。試合・検証区分をまたいだ合算なし。','Single-game estimates. Each game and validation tier is separate.');
+ $('lead').textContent=tr('検証済み試合の参考値。全試合では得失点・POSSを合算してRTGを算出。','Validated-game estimates. ALL GAMES pools points and possessions before calculating ratings.');
  $('note').textContent=tr('POSS終了時の5人に得失点と攻守POSSを集計。出場・不在条件は5人組に先に適用。2〜4人組は重複するため行どうしの合算不可。ON/OFFは各選手の出場中と不在時。','Points and possessions use the five at possession end. On/off filters apply before grouping. Groups of 2–4 overlap. ON/OFF compares time with and without each player.')+' '+tr('RTGは100POSS換算、PACEは攻守の平均POSSを40分換算。0秒のFTは件数に含み、時間または分母がゼロの指標は非表示。少数POSSに注意。','RTG per 100 possessions. PACE per 40 minutes uses mean offensive and defensive possessions. Stopped-clock FTs count. No rate for zero time or missing denominator. Beware small samples.');
  $('raw').textContent=tr('元の5人組・検証結果','Source lineups & audit');
  options('club',Object.keys(manifest.clubs).map(c=>[c,c+' ('+fixtures.filter(g=>g.club===c).length+')']),$('club').value||params.get('club')||'信州');
  const club=$('club').value,gs=fixtures.filter(f=>f.club===club);
- options('game',gs.map(g=>[g.id,g.date+' vs '+g.opp+' · '+tiers()[g.tier]]),reset?'':$('game').value||params.get('game'));
+ options('game',[['all','ALL GAMES ('+gs.length+' GP)'],...gs.map(g=>[g.id,g.date+' vs '+g.opp+' · '+tiers()[g.tier]])],reset?'all':$('game').value||params.get('game')||'all');
  options('size',[5,4,3,2,0].map(n=>[n,n?n+tr('人組',' players'):'ON/OFF']),$('size').value);
  options('sort',[1,9,7,8,4,5,6,10].map(n=>[n,headers()[n]+(n===8?' ↑':' ↓')]),$('sort').value);
  for(const id of ['inc','exc'])options(id,[['',tr('指定なし','Any')],...(current()?.players||[]).map(p=>[p,nameOf(p)])],reset?'':$(id).value);
@@ -124,18 +124,18 @@ function setup(reset=false){
 function fmt(x,i){
  if(x===null)return '—';
  if(i===1)return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
- return i>=7?x.toFixed(1):String(x);
+ return i>=7&&i<=10?x.toFixed(1):String(x);
 }
 function draw(){
  const g=current(),c=$('club').value,sort=Number($('sort').value),min=Math.max(0,Number($('min').value)||0);
- $('rows').replaceChildren();$('head').replaceChildren();$('csv').disabled=true;$('box').hidden=!g;visible=[];
+ $('rows').replaceChildren();$('head').replaceChildren();$('csv').disabled=true;$('box').hidden=!g||g.id==='all';visible=[];
  const count=fixtures.filter(f=>f.club===c).length,all=manifest.clubs[c].games;
  $('status').textContent=c+' · '+count+' / '+all+tr('試合でRTGを確認',' games with RTG')+' ('+(100*count/all).toFixed(1)+'%)';
  if(!g){$('status').textContent+=tr(' · 対象試合なし。',' · No eligible games.');return}
  $('box').href='https://www.bleague.jp/game_detail/?ScheduleKey='+g.id+'&tab=4';
  visible=compute(g,Number($('size').value),$('inc').value,$('exc').value).filter(r=>r[5]>=min&&r[6]>=min&&(r[1]||r[5]||r[6]));
  visible.sort((a,b)=>a[sort]===b[sort]?b[1]-a[1]:a[sort]===null?1:b[sort]===null?-1:sort===8?a[sort]-b[sort]:b[sort]-a[sort]);
- $('status').textContent+=' · '+visible.length+tr('行',' rows')+' · '+tiers()[g.tier];
+ $('status').textContent+=' · '+visible.length+tr('行',' rows')+' · '+(g.id==='all'?tr('検証済み試合のみ・POSS加重','Validated games only · possession weighted'):tiers()[g.tier]);
  const hr=$('head').insertRow();
  for(const h of headers()){const th=document.createElement('th');th.textContent=h;hr.append(th)}
  for(const row of visible){
@@ -147,7 +147,7 @@ function draw(){
 $('csv').onclick=()=>{
  const g=current();if(!g||!visible.length)return;
  const cols=['Game ID','Date','Club','Opponent','Tier','View','On court','Off court','Min POSS',...headers(),'Seconds'];
- const rows=visible.map(r=>[g.id,g.date,g.club,g.opp,tiers()[g.tier],$('size').selectedOptions[0].textContent,nameOf($('inc').value),nameOf($('exc').value),$('min').value,...r.map(fmt),r[1]]);
+ const rows=visible.map(r=>[g.id,g.date,g.club,g.opp,g.id==='all'?'Mixed validated tiers':tiers()[g.tier],$('size').selectedOptions[0].textContent,nameOf($('inc').value),nameOf($('exc').value),$('min').value,...r.map(fmt),r[1]]);
  const csv=[cols,...rows].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='lineup-'+g.id+'-'+g.club+'-'+($('size').value||'on-off')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
