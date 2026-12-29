@@ -7,6 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const base=process.argv[2];
   await page.goto(base+'lineup-game.html?club='+encodeURIComponent('信州'),{waitUntil:'networkidle'});
   assert.equal(await page.evaluate(()=>ready),true,await page.innerText('#status'));
+  assert.equal(await page.inputValue('#game'),'all');
   const report=await page.evaluate(()=>{
    let players=0,groups=0;
    for(const g of fixtures){
@@ -19,7 +20,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
      const combos=compute(g,n,'','');groups+=combos.length;
      [1,2,3,5,6].forEach((col,k)=>check(combos.reduce((s,r)=>s+r[col],0)===total[k]*factor));
      for(const r of combos){
-      if(!r[1])check(r.slice(7).every(x=>x===null));
+      if(!r[1])check(r.slice(7,11).every(x=>x===null));
+      check(r[11]===1); // GP is a count, not a time-normalized rating.
       if(!r[5]||!r[6])check(r[9]===null);
      }
     }
