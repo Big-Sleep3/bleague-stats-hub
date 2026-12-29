@@ -1,0 +1,355 @@
+[
+ {
+  "name": "リード・トラビス",
+  "club": "秋田ノーザンハピネッツ",
+  "height_cm": 203,
+  "weight_kg": 111,
+  "birth_date": "1995-11-25",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=33095"
+ },
+ {
+  "name": "中村 功平",
+  "club": "茨城ロボッツ",
+  "height_cm": 182,
+  "weight_kg": 79,
+  "birth_date": "1996-09-16",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=18845"
+ },
+ {
+  "name": "平尾 充庸",
+  "club": "茨城ロボッツ",
+  "height_cm": 178,
+  "weight_kg": 74,
+  "birth_date": "1989-04-04",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8561"
+ },
+ {
+  "name": "田臥 勇太",
+  "club": "宇都宮ブレックス",
+  "height_cm": 173,
+  "weight_kg": 77,
+  "birth_date": "1980-10-05",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8650"
+ },
+ {
+  "name": "ブランドン・アシュリー",
+  "club": "アルティーリ千葉",
+  "height_cm": 206,
+  "weight_kg": 101,
+  "birth_date": "1994-07-15",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000189"
+ },
+ {
+  "name": "エヴァンス ルーク",
+  "club": "アルティーリ千葉",
+  "height_cm": 203,
+  "weight_kg": 106,
+  "birth_date": "1991-03-16",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=9418"
+ },
+ {
+  "name": "ネイト・ウィリアムズ",
+  "club": "千葉ジェッツ",
+  "height_cm": 196,
+  "weight_kg": 93,
+  "birth_date": "1999-02-12",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000641"
+ },
+ {
+  "name": "ルーク・メイ",
+  "club": "千葉ジェッツ",
+  "height_cm": 203,
+  "weight_kg": 106,
+  "birth_date": "1997-03-07",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000374"
+ },
+ {
+  "name": "水戸 健史",
+  "club": "富山グラウジーズ",
+  "height_cm": 185,
+  "weight_kg": 75,
+  "birth_date": "1985-04-23",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8501"
+ },
+ {
+  "name": "青木 保憲",
+  "club": "大阪エヴェッサ",
+  "height_cm": 182,
+  "weight_kg": 84,
+  "birth_date": "1995-06-23",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=15817"
+ },
+ {
+  "name": "合田 怜",
+  "club": "大阪エヴェッサ",
+  "height_cm": 183,
+  "weight_kg": 80,
+  "birth_date": "1993-08-31",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8690"
+ },
+ {
+  "name": "ジェイレン・マクダニエルズ",
+  "club": "神戸ストークス",
+  "height_cm": 206,
+  "weight_kg": 86,
+  "birth_date": "1998-01-31",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000636"
+ },
+ {
+  "name": "ジェームズ・マイケル・マカドゥ",
+  "club": "島根スサノオマジック",
+  "height_cm": 206,
+  "weight_kg": 104,
+  "birth_date": "1993-01-04",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=32992"
+ },
+ {
+  "name": "大友 隆太郎",
+  "club": "長崎ヴェルカ",
+  "height_cm": 191,
+  "weight_kg": 97,
+  "birth_date": "1994-04-04",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=10872"
+ },
+ {
+  "name": "岩下 准平",
+  "club": "長崎ヴェルカ",
+  "height_cm": 180,
+  "weight_kg": 82,
+  "birth_date": "2003-04-02",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000586"
+ },
+ {
+  "name": "グラント・ジェレット",
+  "club": "琉球ゴールデンキングス",
+  "height_cm": 208,
+  "weight_kg": 110,
+  "birth_date": "1993-07-08",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=18430"
+ },
+ {
+  "name": "イ ジョンヒョン",
+  "club": "山形ワイヴァンズ",
+  "height_cm": 206,
+  "weight_kg": 110,
+  "birth_date": "1994-02-05",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000555"
+ },
+ {
+  "name": "アズバヤル・アルタンゲレル",
+  "club": "福島ファイヤーボンズ",
+  "height_cm": 204,
+  "weight_kg": 85,
+  "birth_date": "2005-03-28",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000669"
+ },
+ {
+  "name": "栗原 ルイス",
+  "club": "さいたまブロンコス",
+  "height_cm": 188,
+  "weight_kg": 86,
+  "birth_date": "1996-11-03",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=18428"
+ },
+ {
+  "name": "宮田 諭",
+  "club": "東京ユナイテッドバスケットボールクラブ",
+  "height_cm": 177,
+  "weight_kg": 71,
+  "birth_date": "1978-01-09",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8708"
+ },
+ {
+  "name": "ブラ ブサナ グロリダ",
+  "club": "東京ユナイテッドバスケットボールクラブ",
+  "height_cm": 196,
+  "weight_kg": 102,
+  "birth_date": "1999-03-27",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=39532"
+ },
+ {
+  "name": "田中 晴大",
+  "club": "アースフレンズ東京Z",
+  "height_cm": 179,
+  "weight_kg": 76,
+  "birth_date": "2006-03-08",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=49613"
+ },
+ {
+  "name": "大﨑 翔太",
+  "club": "立川ダイス",
+  "height_cm": 193,
+  "weight_kg": 90,
+  "birth_date": "1998-01-23",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=30516"
+ },
+ {
+  "name": "ジャスティン・バーレル",
+  "club": "新潟アルビレックスBB",
+  "height_cm": 204,
+  "weight_kg": 120,
+  "birth_date": "1988-04-18",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=9383"
+ },
+ {
+  "name": "松尾 河秋",
+  "club": "金沢サムライズ",
+  "height_cm": 183,
+  "weight_kg": 80,
+  "birth_date": "2002-10-12",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=49592"
+ },
+ {
+  "name": "エリック・マクリー",
+  "club": "岐阜スゥープス",
+  "height_cm": 203,
+  "weight_kg": 104,
+  "birth_date": "1993-12-20",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000162"
+ },
+ {
+  "name": "イージェ・ホアン",
+  "club": "ベルテックス静岡",
+  "height_cm": 188,
+  "weight_kg": 87,
+  "birth_date": "2003-11-26",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000687"
+ },
+ {
+  "name": "マイロ・マーフィー",
+  "club": "ファイティングイーグルス名古屋",
+  "height_cm": 198,
+  "weight_kg": 88,
+  "birth_date": "2006-03-08",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000501"
+ },
+ {
+  "name": "エリック・パスカル",
+  "club": "バンビシャス奈良",
+  "height_cm": 198,
+  "weight_kg": 115,
+  "birth_date": "1996-11-04",
+  "source": "https://bambitious.jp/news/detail/id=22037"
+ },
+ {
+  "name": "横川 俊樹",
+  "club": "トライフープ岡山",
+  "height_cm": 177,
+  "weight_kg": 77,
+  "birth_date": "1995-06-23",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=32975"
+ },
+ {
+  "name": "小寺 ハミルトンゲイリー",
+  "club": "香川ファイブアローズ",
+  "height_cm": 206,
+  "weight_kg": 140,
+  "birth_date": "1984-08-07",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=9456"
+ },
+ {
+  "name": "ジョーダン・スキッパーブラウン",
+  "club": "香川ファイブアローズ",
+  "height_cm": 200,
+  "weight_kg": 109,
+  "birth_date": "1998-01-07",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000619"
+ },
+ {
+  "name": "マット・ハームス",
+  "club": "愛媛オレンジバイキングス",
+  "height_cm": 221,
+  "weight_kg": 112,
+  "birth_date": "1997-04-22",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000411"
+ },
+ {
+  "name": "ナイジェル・スパイクス",
+  "club": "ライジングゼファー福岡",
+  "height_cm": 208,
+  "weight_kg": 105,
+  "birth_date": "1989-10-18",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=9332"
+ },
+ {
+  "name": "セージ・トルバート三世",
+  "club": "ライジングゼファー福岡",
+  "height_cm": 203,
+  "weight_kg": 99,
+  "birth_date": "1999-07-16",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000689"
+ },
+ {
+  "name": "モッチ ラミン",
+  "club": "熊本ヴォルターズ",
+  "height_cm": 202,
+  "weight_kg": 108,
+  "birth_date": "1997-09-11",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=30405"
+ },
+ {
+  "club": "茨城ロボッツ",
+  "name": "久岡 幸太郎",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=18478"
+ },
+ {
+  "club": "宇都宮ブレックス",
+  "name": "石川 裕大",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000425"
+ },
+ {
+  "club": "東京サンロッカーズ",
+  "name": "ラウリー・アルキンズ",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000515"
+ },
+ {
+  "club": "東京サンロッカーズ",
+  "name": "大森 康瑛",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=55000162"
+ },
+ {
+  "club": "川崎ブレイブサンダース",
+  "name": "伊久江 ロイ英輝",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000491"
+ },
+ {
+  "club": "横浜ビー・コルセアーズ",
+  "name": "兪 龍海",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=5100000025"
+ },
+ {
+  "club": "横浜ビー・コルセアーズ",
+  "name": "谷口 光貴",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=8488"
+ },
+ {
+  "club": "シーホース三河",
+  "name": "西田 公陽",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000362"
+ },
+ {
+  "club": "名古屋ダイヤモンドドルフィンズ",
+  "name": "今西 優斗",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000222"
+ },
+ {
+  "club": "滋賀レイクス",
+  "name": "田中 流嘉州",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000590"
+ },
+ {
+  "club": "琉球ゴールデンキングス",
+  "name": "平良 宗龍",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=55000079"
+ },
+ {
+  "club": "横浜エクセレンス",
+  "name": "新井 翔太",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000603"
+ },
+ {
+  "club": "香川ファイブアローズ",
+  "name": "サルダール・カルフーン",
+  "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000630"
+ }
+]

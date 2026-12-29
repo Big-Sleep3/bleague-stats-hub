@@ -10,7 +10,7 @@ BASE='https://www.bleague.jp/roster_detail/?PlayerID='
 NEXT={'しながわシティバスケットボールクラブ':748,'ウォルガ湘南':2728,'ヴィアティン三重':2726,'山口パッツファイブ':2487}
 
 def norm(v):
-    return re.sub(r'\s+','',unicodedata.normalize('NFKC',v or ''))
+    return re.sub(r'[\s・]+','',unicodedata.normalize('NFKC',v or ''))
 
 def parse(html,name):
     soup=BeautifulSoup(html,'html.parser')
@@ -22,6 +22,10 @@ def parse(html,name):
                                  ('weight_kg',r'体重(?:\d{3}cm/)?(\d{2,3}(?:\.\d+)?)kg',40,210)]:
         vals={float(v) for v in re.findall(pattern,text,re.I) if low<=float(v)<=high}
         if len(vals)==1: result[key]=vals.pop()
+    # Prefer the roster header over older values in the player's Q&A.
+    registered=re.search(r'身長/体重(\d{3})cm/(\d{2,3}(?:\.\d+)?)kg',text,re.I)
+    if registered and 140<=int(registered[1])<=240 and 40<=float(registered[2])<=210:
+        result.update(height_cm=int(registered[1]),weight_kg=float(registered[2]))
     dates=set()
     for y,m,d in re.findall(r'生年月日(\d{4})[年/-](\d{1,2})[月/-](\d{1,2})',text):
         try: date=dt.date(int(y),int(m),int(d))

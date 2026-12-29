@@ -15,6 +15,37 @@ class ContractTests(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):
   cls.browser.close();cls.pw.stop();cls.http.shutdown();cls.http.server_close()
+ def test_profile_columns(self):
+  page=self.browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
+  page.goto(self.base,wait_until='networkidle')
+  page.click('#ja')
+  self.assertEqual(page.locator('.board th').all_text_contents()[2:7],['POS','身長','体重','年齢','代理店 / 代理人'])
+  self.assertEqual(page.evaluate("""['2000-12-29','2000-12-30','2000-02-31',null].map(b=>ageAt(b,'2026-12-29'))"""),[26,25,None,None])
+  self.assertEqual(page.evaluate("""[tokyoDate.format(new Date('2026-12-28T14:59:59Z')),tokyoDate.format(new Date('2026-12-28T15:00:00Z'))]"""),['2026-12-28','2026-12-29'])
+  for category in ('B.PREMIER','B.ONE','B.NEXT'):
+   page.select_option('#category',category)
+   row=page.locator('#results tr').first
+   values=row.locator('.bioCell').all_text_contents()
+   self.assertEqual(len(values),3)
+   if (ROOT/'contracts'/'profiles.json').exists():
+    self.assertGreater(page.evaluate('filtered.filter(p=>p.height_cm&&p.weight_kg&&p.birth_date).length / filtered.length'),0.95)
+    self.assertIn('cm',values[0])
+    self.assertIn('kg',values[1])
+    self.assertIn('歳',values[2])
+   row.locator('.name').click()
+   self.assertEqual(page.locator('#bioData strong').all_text_contents(),values)
+   page.click('#close')
+  page.select_option('#category','B.PREMIER')
+  page.click('#en')
+  self.assertEqual(page.locator('.board th').all_text_contents()[2:7],['POS','HEIGHT','WEIGHT','AGE','AGENCY / AGENT'])
+  with page.expect_download() as download:page.click('#export')
+  import csv
+  with open(download.value.path(),encoding='utf-8-sig') as f:rows=list(csv.DictReader(f))
+  self.assertTrue(rows[0]['height_cm'])
+  self.assertIn('weight_kg',rows[0])
+  self.assertIn('age',rows[0])
+  print('BIOS',page.evaluate("""['B.PREMIER','B.ONE','B.NEXT'].map(c=>{const a=joined.filter(p=>p.category===c);return [c,a.length,a.filter(p=>p.height_cm&&p.weight_kg&&p.birth_date).length]})"""))
+  page.close()
  def test_agent_directory(self):
   page=self.browser.new_page(accept_downloads=True)
   page.goto(self.base,wait_until='domcontentloaded')
@@ -41,7 +72,7 @@ class ContractTests(unittest.TestCase):
   self.assertTrue(row['agentSource'].startswith('https://'))
   page.click('#clearFilters')
   page.select_option('#agency','?')
-  expect(page.locator('#results tr').first.locator('td').nth(3)).to_have_text('Unverified')
+  expect(page.locator('#results tr').first.locator('.agentCell')).to_have_text('Unverified')
   page.close()
  def test_shortlist_and_multi_filters(self):
   page=self.browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
