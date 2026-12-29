@@ -50,7 +50,7 @@ class ContractTests(unittest.TestCase):
   expect(page.locator('#results .name')).to_have_count(0)
   page.reload(wait_until='networkidle')
   expect(page.locator('#memoOnly')).to_have_text('With notes (0)')
-  page.evaluate("""Storage.prototype.setItem=function(){throw Error('quota')}""")
+  page.evaluate("""() => {Storage.prototype.setItem=function(){throw Error('quota')}}""")
   page.locator('.memoLink').first.click()
   page.fill('#memoText','unsaved note')
   expect(page.locator('#memoStatus')).to_have_attribute('data-error','true')

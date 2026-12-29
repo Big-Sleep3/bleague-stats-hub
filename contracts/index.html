@@ -491,7 +491,7 @@ $('#export').addEventListener('click',exportCsv);$('#results').addEventListener(
  }
  const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'||e.target.id==='close')closeDetail()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)closeDetail()});
+document.addEventListener('keydown',e=>{if(detailId&&e.key==='Escape'&&!e.isComposing)closeDetail()});
 const videoIndex=new Map();
 for(const [name,y,code,title] of [
  ["D.J・ニュービル",2025,"7FO5P41eI8o","B.LEAGUE · 04/18"],
