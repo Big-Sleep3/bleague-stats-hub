@@ -1,7 +1,7 @@
 {
   "season": "2026-27",
   "category": "B.ONE",
-  "retrieved": "2026-12-29 09:04 JST",
+  "retrieved": "2026-12-30 06:38 JST",
   "players": [
     {
       "club": "さいたまブロンコス",
@@ -889,7 +889,7 @@
       "FDPG": 1.0,
       "EFFPG": 4.1,
       "+/-": -5.5,
-      "name_en": "Yuma IshiBashi"
+      "name_en": "Yuma Ishibashi"
     },
     {
       "club": "アースフレンズ東京Z",
@@ -1814,7 +1814,7 @@
       "FDPG": 0.8,
       "EFFPG": 2.0,
       "+/-": -4.1,
-      "name_en": "AoBa Ueda"
+      "name_en": "Aoba Ueda"
     },
     {
       "club": "バンビシャス奈良",
@@ -2665,7 +2665,7 @@
       "FDPG": 0.1,
       "EFFPG": 0.0,
       "+/-": 1.2,
-      "name_en": "Kaito GiamBalvo"
+      "name_en": "Kaito Giambalvo"
     },
     {
       "club": "ベルテックス静岡",
@@ -3442,7 +3442,7 @@
       "FDPG": 2.6,
       "EFFPG": 7.1,
       "+/-": -1.9,
-      "name_en": "Takanobu Nishikawa"
+      "name_en": "TakanoBu Nishikawa"
     },
     {
       "club": "ライジングゼファー福岡",
@@ -4552,7 +4552,7 @@
       "FDPG": 4.2,
       "EFFPG": 18.5,
       "+/-": 2.4,
-      "name_en": "JacoB Polakovich"
+      "name_en": "Jacob Polakovich"
     },
     {
       "club": "岩手ビッグブルズ",
@@ -5958,7 +5958,7 @@
       "FDPG": 5.9,
       "EFFPG": 19.8,
       "+/-": 0.3,
-      "name_en": "Jeremy ComBs"
+      "name_en": "Jeremy Combs"
     },
     {
       "club": "新潟アルビレックスBB",
@@ -6291,7 +6291,7 @@
       "FDPG": 0.0,
       "EFFPG": -3.5,
       "+/-": 1.0,
-      "name_en": "Kohaku WatanaBe"
+      "name_en": "Kohaku Watanabe"
     },
     {
       "club": "新潟アルビレックスBB",
@@ -6439,7 +6439,7 @@
       "FDPG": 2.2,
       "EFFPG": 6.4,
       "+/-": 2.2,
-      "name_en": "TomonoBu Hasegawa"
+      "name_en": "Tomonobu Hasegawa"
     },
     {
       "club": "東京ユナイテッドバスケットボールクラブ",
@@ -6957,7 +6957,7 @@
       "FDPG": 0.6,
       "EFFPG": 2.4,
       "+/-": -5.7,
-      "name_en": "JagshaanBir Jhawar"
+      "name_en": "Jagshaanbir Jhawar"
     },
     {
       "club": "東京八王子ビートレインズ",
@@ -7327,7 +7327,7 @@
       "FDPG": 1.1,
       "EFFPG": 3.3,
       "+/-": -2.8,
-      "name_en": "Towa Ishibashi"
+      "name_en": "Towa IshiBashi"
     },
     {
       "club": "東京八王子ビートレインズ",
@@ -7549,7 +7549,7 @@
       "FDPG": 3.3,
       "EFFPG": 7.6,
       "+/-": 6.3,
-      "name_en": "Serignemourtalla CouliBaly"
+      "name_en": "Serignemourtalla Coulibaly"
     },
     {
       "club": "横浜エクセレンス",
@@ -8955,7 +8955,7 @@
       "FDPG": 2.0,
       "EFFPG": 7.2,
       "+/-": -4.7,
-      "name_en": "AzBayar Altangerel"
+      "name_en": "Azbayar Altangerel"
     },
     {
       "club": "福島ファイヤーボンズ",
@@ -9288,7 +9288,7 @@
       "FDPG": 0.3,
       "EFFPG": 0.8,
       "+/-": 1.7,
-      "name_en": "Shota WatanaBe"
+      "name_en": "Shota Watanabe"
     },
     {
       "club": "福島ファイヤーボンズ",
@@ -11249,7 +11249,7 @@
       "FDPG": 1.7,
       "EFFPG": 7.5,
       "+/-": -3.3,
-      "name_en": "Masahiro OkaBe"
+      "name_en": "Masahiro Okabe"
     },
     {
       "club": "青森ワッツ",
@@ -11434,7 +11434,7 @@
       "FDPG": 0.8,
       "EFFPG": 1.4,
       "+/-": -3.8,
-      "name_en": "Ryusei NaBeta"
+      "name_en": "Ryusei Nabeta"
     },
     {
       "club": "青森ワッツ",
@@ -11586,43 +11586,6 @@
     },
     {
       "club": "香川ファイブアローズ",
-      "name": "チュクゥディエベレ・マドゥアバム",
-      "number": "28",
-      "pos": "PF/C",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=9432",
-      "G": 9.0,
-      "GS": 7.0,
-      "MIN": "219:30",
-      "MINPG": "24:23",
-      "PPG": 7.1,
-      "FGMPG": 2.4,
-      "FGAPG": 4.9,
-      "FG%": 50.0,
-      "2FGMPG": 2.3,
-      "2FGAPG": 4.6,
-      "2FG%": 51.2,
-      "3FGMPG": 0.1,
-      "3FGAPG": 0.3,
-      "3FG%": 33.3,
-      "FTMPG": 2.1,
-      "FTAPG": 4.4,
-      "FT%": 47.5,
-      "ORPG": 2.6,
-      "DRPG": 4.4,
-      "RPG": 7.0,
-      "APG": 1.7,
-      "TOPG": 1.1,
-      "STPG": 0.6,
-      "BSPG": 1.1,
-      "BSRPG": 0.8,
-      "FPG": 2.9,
-      "FDPG": 3.7,
-      "EFFPG": 11.4,
-      "+/-": -3.0,
-      "name_en": "ChukwudieBere MaduaBum"
-    },
-    {
-      "club": "香川ファイブアローズ",
       "name": "五十嵐 貴志",
       "number": "22",
       "pos": "PF",
@@ -11693,7 +11656,7 @@
       "FDPG": 2.5,
       "EFFPG": 10.5,
       "+/-": -1.6,
-      "name_en": "Hajime Imabayashi"
+      "name_en": "Hajime ImaBayashi"
     },
     {
       "club": "香川ファイブアローズ",
@@ -12067,43 +12030,6 @@
     },
     {
       "club": "鹿児島レブナイズ",
-      "name": "ジョーダン・グリン",
-      "number": "7",
-      "pos": "SF/PF",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=5100000007",
-      "G": 25.0,
-      "GS": 5.0,
-      "MIN": "506:10",
-      "MINPG": "20:14",
-      "PPG": 11.0,
-      "FGMPG": 3.6,
-      "FGAPG": 8.2,
-      "FG%": 43.6,
-      "2FGMPG": 1.6,
-      "2FGAPG": 3.1,
-      "2FG%": 51.9,
-      "3FGMPG": 2.0,
-      "3FGAPG": 5.1,
-      "3FG%": 38.6,
-      "FTMPG": 2.0,
-      "FTAPG": 2.7,
-      "FT%": 73.1,
-      "ORPG": 1.8,
-      "DRPG": 4.1,
-      "RPG": 5.9,
-      "APG": 1.7,
-      "TOPG": 1.3,
-      "STPG": 0.9,
-      "BSPG": 0.2,
-      "BSRPG": 0.1,
-      "FPG": 2.6,
-      "FDPG": 2.9,
-      "EFFPG": 13.3,
-      "+/-": -3.4,
-      "name_en": "Jordan Glynn"
-    },
-    {
-      "club": "鹿児島レブナイズ",
       "name": "マシュー・アキノ",
       "number": "13",
       "pos": "PF",
@@ -12286,43 +12212,6 @@
       "EFFPG": -0.9,
       "+/-": -0.3,
       "name_en": "Masato Ichikawa"
-    },
-    {
-      "club": "鹿児島レブナイズ",
-      "name": "細谷 将司",
-      "number": "0",
-      "pos": "PG",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=8712",
-      "G": 25.0,
-      "GS": 12.0,
-      "MIN": "417:26",
-      "MINPG": "16:41",
-      "PPG": 6.1,
-      "FGMPG": 1.9,
-      "FGAPG": 5.0,
-      "FG%": 38.1,
-      "2FGMPG": 0.6,
-      "2FGAPG": 1.6,
-      "2FG%": 39.0,
-      "3FGMPG": 1.3,
-      "3FGAPG": 3.4,
-      "3FG%": 37.6,
-      "FTMPG": 1.0,
-      "FTAPG": 1.0,
-      "FT%": 96.0,
-      "ORPG": 0.4,
-      "DRPG": 0.4,
-      "RPG": 0.8,
-      "APG": 1.5,
-      "TOPG": 1.0,
-      "STPG": 0.3,
-      "BSPG": 0.0,
-      "BSRPG": 0.1,
-      "FPG": 1.2,
-      "FDPG": 1.2,
-      "EFFPG": 4.4,
-      "+/-": -5.0,
-      "name_en": "Masashi Hosoya"
     },
     {
       "club": "鹿児島レブナイズ",
