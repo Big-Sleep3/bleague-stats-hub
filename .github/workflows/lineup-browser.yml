@@ -1,6 +1,10 @@
 name: Lineup browser smoke test
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Full-season substitution audit']
+    branches: [main]
+    types: [completed]
   push:
     paths:
       - lineup-preview.html
@@ -14,12 +18,19 @@ on:
       - .github/workflows/lineup-browser.yml
 permissions:
   contents: read
+concurrency:
+  group: lineup-browser-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -48,14 +59,16 @@ jobs:
             assert.equal(await page.inputValue('#club'),'広島');
             await page.unroute('**/substitutions/index.json');
             await page.goto('http://localhost:8765/lineup-preview.html');
-            await page.waitForFunction(()=>document.querySelector('#lineups').rows.length>1);
-            for(const id of ['lineups','onoff','roles','profile']) assert.ok(await page.locator('#'+id+' tr').count()>1,id);
-            await page.waitForFunction(()=>fullReady&&officialGames?.length);
+            await page.waitForFunction(()=>fullReady&&officialGames?.length&&document.querySelector('#lineups').rows.length>1);
+            assert.equal(await page.inputValue('#game'),'all');
+            for(const id of ['lineups','onoff','roles']) assert.ok(await page.locator('#'+id+' tr').count()>1,id);
+            assert.ok((await page.locator('#profile-note').textContent()).trim());
             const coverage=await page.evaluate(()=>{
               const counts={};
               for(const c of clubs){
                 club.value=c;club.onchange();
-                const ids=Array.from(game.options).map(o=>o.value).filter(Boolean);
+                if(game.value!=='all'||game.querySelectorAll('option[value=all]').length!==1)throw Error('Missing ALL GAMES '+c);
+                const ids=Array.from(game.options).map(o=>o.value).filter(id=>id&&id!=='all');
                 const expected=officialGames.filter(x=>[x.home_abbr,x.away_abbr].includes(c)).map(x=>String(x.game_id));
                 if(!game.value||ids.length!==expected.length||expected.some(id=>!ids.includes(id)))throw Error('Selector mismatch '+c);
                 counts[c]=ids.length;
