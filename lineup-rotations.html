@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Rotation Log β | STATS HUB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:#191a1b;font:15px/1.55 system-ui,sans-serif}
+main,header div{max-width:1280px;margin:auto;padding:18px}header{background:#171819;color:white;border-bottom:4px solid #dfb843}a{color:inherit}header a{color:#f6d46b;font-weight:700;text-decoration:none}
+h1{font-size:clamp(24px,4vw,38px);margin:8px 0}header p{margin:0;color:#dedede}button,select,input{font:inherit;color:inherit;border:1px solid #bbb;border-radius:6px;background:#fff;padding:8px;max-width:100%;min-height:42px}button{cursor:pointer;background:#f2cb59;border-color:#deb842;font-weight:700;color:#181818}
+input,select{min-width:0;width:100%}label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:600;min-width:0}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#min{width:92px}.panel{background:white;border:1px solid #deded8;border-radius:10px;padding:14px;margin-bottom:14px}
+#scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}th,td{padding:10px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}th{position:sticky;top:0;background:#242525;color:white;z-index:2}
+td:first-child,th:first-child{white-space:normal;text-align:left;position:sticky;left:0;min-width:clamp(138px,38vw,330px);max-width:360px}td:first-child{background:inherit}th:first-child{z-index:3}tr{background:white}tbody tr:nth-child(even){background:#f7f7f4}tbody tr:hover{background:#fef4d3}.pos{color:#056956}.neg{color:#ad3434}#status{font-weight:700}small{color:#595959;font-size:13px}#lang{float:right}#links{display:flex;gap:16px;flex-wrap:wrap}button:disabled{opacity:.45}
+@media(max-width:620px){main,header div{padding:12px;overflow-wrap:anywhere}.filters>*{min-width:0}.filters select{width:100%;text-overflow:ellipsis}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:span 2}.panel{padding:10px}td,th{padding:8px;font-size:13px}#min{width:100%}}
+#log,#audit{overflow:auto;max-height:55vh}#log td,#audit td{white-space:normal;min-width:100px;max-width:250px}#log th:first-child,#audit th:first-child{min-width:96px}
+summary{font-weight:bold;cursor:pointer;padding:6px 0}.warn{background:#fff1cf;padding:10px}h2{font-size:18px}#diff{overflow-wrap:anywhere}
+</style>
+<header><div><button id="lang">EN</button><a id="back" href="lineup-preview.html">← LINEUP ANALYTICS</a><h1>ROTATION LOG <span style="color:#edcb68">β</span></h1><p id="lead"></p></div></header>
+<main>
+<div class="panel filters">
+<label><span id="lc"></span><select id="club"></select></label><label class="wide"><span id="lg"></span><select id="game"></select></label>
+<label><span id="lq"></span><select id="period"></select></label>
+<a id="box" target="_blank" rel="noopener">BOX / PBP ↗</a>
+</div>
+<div class="panel"><strong id="status" role="status">Loading…</strong><p id="diff"></p>
+<details id="timeline"><summary id="logLabel"></summary><p id="start"></p><div id="log"></div></details></div>
+<div class="filters panel">
+<label><span id="ls"></span><select id="size"></select></label>
+<label><span id="li"></span><select id="inc"></select></label>
+<label><span id="lo"></span><select id="exc"></select></label>
+<label><span id="lr"></span><select id="sort"></select></label>
+<button id="csv" disabled>CSV ↓</button>
+</div>
+<div class="panel"><div id="scroll"></div><small id="note"></small></div>
+<details class="panel" id="review"><summary id="auditLabel"></summary><div id="audit"></div></details>
+</main><script src="rotation-table.js"></script>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),params=new URLSearchParams(location.search);
+let en=params.get('lang')==='en',data,record,replay,g,side,seq=0,exportRows=[],labels=[],players=new Map([['12607',['クリストファー・オリビエ','Christopher Olivier']],['32952',['パブロ・アギラール','Pablo Aguilar']]]),clubs=[],months=new Map();
+const tr=(ja,eng)=>en?eng:ja;
+const period=q=>q<=4?'Q'+q:'OT'+(q-4);
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const issue=x=>x.alerts?.length||['review','blocked'].includes(x.scope);
+const tier=x=>({exact:tr('BOX一致','Exact'),near:tr('各Q・選手差1秒以内','≤1s per player per period'),unbalanced:tr('各Q・選手差1秒以内／BOX合計差','≤1s per period · BOX total discrepancy'),review:tr('時計差あり・参考','Clock discrepancy'),blocked:tr('要確認','Unavailable')})[x.scope];
+const name=p=>players.get(p)?.[Number(en)]||players.get(p)?.[0]||'#'+p;
+function options(id,values,fallback){
+ const el=$(id),old=fallback??el.value;
+ el.replaceChildren(...values.map(([k,v])=>new Option(v,k)));
+ if(values.some(([k])=>String(k)===old))el.value=old;
+}
+function table(id,headers,rows){
+ const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(const label of headers){const c=document.createElement('th');c.textContent=label;h.append(c)}
+ for(const row of rows){const line=b.insertRow();row.forEach((v,i)=>{
+  const c=line.insertCell();if(v instanceof Node)c.append(v);else c.textContent=v;
+  if(headers[i]==='±'&&v)c.className=v>0?'pos':'neg';
+ })}
+ $(id).replaceChildren(t);
+}
+async function get(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path);return r.json()}
+function warning(x){
+ return (x.alerts||[]).map(a=>period(a.q)+' '+clock(a.clock)+' · '+a.sides.map(i=>x.teams[i]).join('/')+' · '+name(a.scorer)+' '+a.points+' PTS · '+(a.sides.some(i=>a.sizes[i]!==5)?tr('交代の途中に得点記録','Scoring during substitution'):tr('得点者が出場記録外','Scorer not on court'))).join(' / ');
+}
+function setup(club,id){
+ document.documentElement.lang=en?'en':'ja';$('lang').textContent=en?'日本語':'EN';
+ $('lead').textContent=tr('全試合の交代履歴と得点時の5人組。出場時間は公式PBPの時計を使用。','Substitution log and scoring lineups using official play-by-play clocks.');
+ for(const [key,j,e] of [['lc','クラブ','Club'],['lg','試合','Game'],['lq','区間','Period'],['ls','組み合わせ','Unit'],['li','出場必須','On court'],['lo','不在必須','Off court'],['lr','並び順','Sort']])$(key).textContent=tr(j,e);
+ options('club',clubs.map(c=>[c,c]),club);
+ club=$('club').value;
+ const games=data.games.filter(x=>x.teams.includes(club));
+ options('game',games.map(x=>[x.id,x.date+' vs '+x.teams.find(c=>c!==club)+(issue(x)?' ⚠':'')]),id||'');
+ options('size',[5,4,3,2,0].map(x=>[x,x?x+tr('人組',' players'):'ON/OFF']));
+ options('sort',[['sec','MIN ↓'],['pm','± ↓'],['pf','PTS ↓'],['pa','OPP ↓']]);
+ $('back').href='lineup-preview.html?club='+encodeURIComponent(club);
+ const issues=data.games.filter(issue);
+ $('auditLabel').textContent=tr('全クラブの要確認試合','League review')+' · '+issues.length+' / '+data.games.length;
+ table('audit',[tr('日付','Date'),tr('対戦','Match'),tr('区分','Status')],issues.map(x=>{
+  const a=document.createElement('a');a.href='?club='+encodeURIComponent(x.teams[0])+'&game='+x.id+(en?'&lang=en':'');a.textContent=x.date;
+  return [a,x.teams.join(' vs '),x.alerts?.length?warning(x):tier(x)];
+ }));
+ $('note').textContent=tr('得点時点の5人組に加算。2〜4人組の各行は重複します。ON/OFFは条件適用後の出場中・不在時。交代欄は同一時計・得点を挟まない交代をまとめて表示。POSS・RTGは別画面で検証済みの試合のみ表示。','Points use the five on court at scoring time. Groups of 2–4 overlap. ON/OFF uses filtered minutes. Same-clock changes without intervening scores are grouped. Ratings have separate validation.');
+}
+async function loadGame(){
+ const token=++seq;
+ g=data.games.find(x=>x.id===$('game').value);side=g.teams.indexOf($('club').value);
+ $('csv').disabled=true;replay=null;exportRows=[];
+ for(const key of ['scroll','log','diff','start','inc','exc','period'])$(key).replaceChildren();
+ $('timeline').hidden=true;$('status').textContent='Loading…';
+ $('box').href='https://www.bleague.jp/game_detail/?ScheduleKey='+g.id+'&tab=4';
+ history.replaceState(null,'','?club='+encodeURIComponent(g.teams[side])+'&game='+g.id+(en?'&lang=en':''));
+ if(g.scope==='blocked'){$('status').textContent=tier(g)+' · '+g.reason;return}
+ try{
+  const month=g.date.slice(0,7);
+  if(!months.has(month))months.set(month,get('substitutions/'+month+'.json'));
+  const pack=await months.get(month);if(token!==seq)return;
+  if(pack.digest!==data.digest)throw Error('Snapshot changed');
+  record=pack.records[g.id];replay=rotationTable(g,record);
+  display(true);
+ }catch(e){if(token!==seq)return;replay=null;$('status').textContent=tr('再読み込みが必要です。','Refresh required.');console.error(e)}
+}
+function display(reset){
+ if(!replay)return;
+ const ids=[...new Set(replay.segments.flatMap(r=>r.units[side]))];
+ options('period',[[0,tr('試合全体','Full game')],...Array.from({length:g.periods},(_,i)=>[i+1,period(i+1)])],reset?'0':undefined);
+ for(const key of ['inc','exc'])options(key,[['',tr('指定なし','Any')],...ids.map(p=>[p,name(p)])],reset?'':undefined);
+ $('timeline').hidden=false;
+ $('status').textContent=g.teams.join(' vs ')+' · '+g.pts.join('–')+' · '+tier(g)+' · '+tr('交代OUT数 ','OUT events ')+g.counts.join(' / ');
+ $('diff').className=g.scope==='review'?'warn':'';
+ $('diff').textContent=g.deltas.length?tr('PBP − BOX（秒） ','PBP − BOX (s) ')+g.deltas.map(([s,q,d])=>g.teams[s]+' '+period(q)+' '+Object.entries(d).map(([p,n])=>name(p)+' '+(n>0?'+':'')+n).join(', ')).join(' ｜ '):'';
+ if(g.alerts?.length){
+  $('diff').className='warn';
+  $('diff').textContent=warning(g)+' · '+tr('該当チームの当該Q・試合全体は得失点と±を保留。','Points and ± withheld for the affected team in that period and full game.')+' '+$('diff').textContent;
+ }
+ $('start').textContent=tr('先発 ','Starters ')+record.starters[side].map(name).join(' / ');
+ draw();
+}
+function draw(){
+ if(!replay)return;
+ const q=+$('period').value,n=+$('size').value;
+ const held=g.alerts?.some(a=>a.sides.includes(side)&&(!q||a.q===q));
+ const segments=replay.segments.filter(r=>!q||q===r.q);
+ const changes=replay.changes.filter(r=>r.s===side&&(!q||q===r.q));
+ $('logLabel').textContent=g.teams[side]+tr(' 交代履歴',' · Changes')+' ('+changes.length+')';
+ table('log',[tr('残り','Clock'),'OUT','IN',tr('交代後','After'),tr('得点','Score')],changes.map(r=>[period(r.q)+' '+clock(r.t),r.out.map(name).join(' / '),r.inc.map(name).join(' / '),r.five.map(name).join(' / '),r.score]));
+ if(held)$('sort').value='sec';
+ $('sort').disabled=!!held;
+ const result=unitStats(segments,side,n,$('inc').value,$('exc').value),key=$('sort').value;
+ result.sort((a,b)=>b[key]-a[key]||b.sec-a.sec);
+ labels=[tr('組み合わせ','Unit'),'MIN','PTS','OPP','±'];
+ exportRows=result.map(r=>[r.players.map(name).join(' / ')+(r.mode?' · '+r.mode:''),clock(r.sec),...(held?['—','—','—']:[r.pf,r.pa,r.pm]),r.sec]);
+ table('scroll',labels,exportRows.map(r=>r.slice(0,5)));$('csv').disabled=!result.length;
+}
+$('csv').onclick=()=>{
+ if(!exportRows.length)return;
+ const header=['Game','Date','Team','Opponent','Clock check','Period','View','On','Off',...labels,'Seconds'];
+ const lines=exportRows.map(r=>[g.id,g.date,g.teams[side],g.teams[1-side],tier(g)+(g.alerts?.length?' / '+warning(g):''),...['period','size','inc','exc'].map(k=>$(k).selectedOptions[0].text),...r]);
+ const csv=[header,...lines].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='rotation-'+g.id+'-'+g.teams[side]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+async function init(){
+ const [index,stats,profiles]=await Promise.all([get('substitutions/index.json'),get('data/stats.json'),get('contracts/profiles.json').catch(()=>({profiles:{}}))]);
+ data=index;clubs=stats.advanced.map(x=>x.abbr);
+ for(const [id,p] of Object.entries(profiles.profiles))players.set(id,[p.name]);
+ for(const p of stats.players)players.set(p.url.split('PlayerID=')[1],[p.name,p.name_en]);
+ setup(params.get('club')||'信州',params.get('game'));await loadGame();
+ $('club').onchange=()=>{setup($('club').value);loadGame()};
+ $('game').onchange=loadGame;
+ $('lang').onclick=()=>{en=!en;setup($('club').value,$('game').value);if(replay)display(false);else loadGame()};
+ for(const key of ['period','size','inc','exc','sort'])$(key).onchange=draw;
+}
+init().catch(e=>{$('status').textContent='データ取得エラー / Could not load data';console.error(e)});
+</script></html>

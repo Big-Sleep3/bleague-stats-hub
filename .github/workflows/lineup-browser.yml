@@ -5,6 +5,9 @@ on:
     paths:
       - lineup-preview.html
       - lineup-game.html
+      - lineup-rotations.html
+      - rotation-table.js
+      - check-rotations.cjs
       - scripts/check_game_ratings.cjs
       - lineup-reference/full-game-ratings.html
       - data/rotation-verified.json
@@ -59,5 +62,35 @@ jobs:
             assert.ok(await page.locator('#lineups').isVisible());
             assert.deepEqual(errors,[]);
           } finally {await browser.close();}
+          JS
+          node check-rotations.cjs
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const b=await chromium.launch();
+          try{
+            const p=await b.newPage({viewport:{width:390,height:844}});
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://127.0.0.1:8765/lineup-rotations.html?club='+encodeURIComponent('信州'),{waitUntil:'networkidle'});
+            assert.equal(await p.locator('#club option').count(),26);
+            for(const club of await p.locator('#club option').allTextContents()){
+              await p.selectOption('#club',club);
+              await p.waitForFunction(()=>document.querySelector('#status').textContent!=='Loading…');
+              assert.ok(await p.evaluate(()=>g.scope==='blocked'||exportRows.length>0));
+            }
+            await p.selectOption('#club','信州');
+            await p.selectOption('#game','506704');
+            await p.waitForFunction(()=>g.id==='506704'&&document.querySelector('#status').textContent!=='Loading…');
+            if(await p.evaluate(()=>g.scope==='blocked'))await p.selectOption('#game','506630');
+            await p.waitForSelector('#scroll tbody tr');
+            await p.click('#lang');await p.click('#logLabel');
+            assert.ok(await p.locator('#log tbody tr').count()>0);
+            await p.selectOption('#period','1');await p.selectOption('#size','2');
+            assert.equal(await p.evaluate(()=>exportRows.reduce((n,r)=>n+r[5],0)),6000);
+            await p.selectOption('#size','0');
+            const dl=p.waitForEvent('download');await p.click('#csv');
+            assert.ok((await dl).suggestedFilename().endsWith('.csv'));
+            assert.deepEqual(errors,[]);
+          }finally{await b.close()}
           JS
           node scripts/check_game_ratings.cjs http://127.0.0.1:8765/
