@@ -18,6 +18,14 @@ def parse(html,name):
     text=norm(soup.get_text())
     if norm(name) not in norm(soup.title.get_text() if soup.title else ''): return {}
     result={}
+    parts=[unicodedata.normalize('NFKC',v).strip() for v in soup.stripped_strings]
+    values=set()
+    for i,part in enumerate(parts):
+        if part.startswith('リーグ登録国籍'):
+            v=part[len('リーグ登録国籍'):].strip(': ') or (parts[i+1] if i+1<len(parts) else '')
+            if not v.startswith('は') and re.fullmatch(r'[ァ-ヿ一-鿿ー・]{2,26}',v):
+                values.add(v)
+    if len(values)==1:result['registration']=values.pop()
     for key,pattern,low,high in [('height_cm',r'身長(?:/体重)?(\d{3})cm',140,240),
                                  ('weight_kg',r'体重(?:\d{3}cm/)?(\d{2,3}(?:\.\d+)?)kg',40,210)]:
         vals={float(v) for v in re.findall(pattern,text,re.I) if low<=float(v)<=high}
@@ -44,6 +52,9 @@ async def run():
         for p in read(f)['players']:
             pid=re.search(r'[?&]PlayerID=(\d+)',p['url'])[1]
             players[pid]={'name':p['name']}
+    for entry in read('contracts/opening-bios.json'):
+        if entry['source'].startswith(BASE):
+            players.setdefault(entry['source'][len(BASE):],{'name':entry['name'],'club':entry['club']})
     roster=read('contracts/official-2026-27.json')['players']
     async with async_playwright() as pw:
         api=await pw.request.new_context(extra_http_headers={'Accept-Language':'ja-JP,ja;q=0.9'},timeout=20000)
@@ -70,7 +81,7 @@ async def run():
         queue=asyncio.Queue()
         for pid,p in players.items():
             old=profiles.get(pid,{})
-            if norm(old.get('name'))!=norm(p['name']) or not all(old.get(k) for k in ('height_cm','weight_kg','birth_date')):
+            if norm(old.get('name'))!=norm(p['name']) or not all(old.get(k) for k in ('height_cm','weight_kg','birth_date','registration')):
                 queue.put_nowait((pid,p))
         async def worker():
             while not queue.empty():
@@ -81,14 +92,16 @@ async def run():
                     old=profiles.get(pid,{})
                     if fields:
                         profiles[pid]={**(old if norm(old.get('name'))==norm(p['name']) else {}),**p,**fields}
-                    if len(fields)<3:print('Incomplete',pid,p['name'],list(fields),len(raw),flush=True)
+                    if len(fields)<4:print('Incomplete',pid,p['name'],list(fields),len(raw),flush=True)
                 except Exception as exc:print(pid,str(exc)[:120],flush=True)
                 finally:queue.task_done()
                 await asyncio.sleep(.45)
         await asyncio.gather(*(worker() for _ in range(4)))
         await api.dispose()
     if len(profiles)<len(players)*.85:raise RuntimeError('Insufficient verified player profiles')
-    print('Profiles',len(profiles),{k:sum(bool(v.get(k)) for v in profiles.values()) for k in ['height_cm','weight_kg','birth_date','club']})
+    print('Profiles',len(profiles),{k:sum(bool(v.get(k)) for v in profiles.values()) for k in ['height_cm','weight_kg','birth_date','registration','club']})
+    from collections import Counter
+    print('Registration counts',Counter(v.get('registration') for v in profiles.values()))
     if profiles!=original:
         OUT.write_text(json.dumps({'season':'2026-27','source':BASE,'profiles':dict(sorted(profiles.items()))},ensure_ascii=False,indent=1)+'\n')
 if __name__=='__main__':asyncio.run(run())
