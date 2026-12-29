@@ -38,18 +38,41 @@ jobs:
             // Hold rotation data until a club without exact BOX coverage is selected.
             let release;
             const pending=new Promise(resolve=>{release=resolve});
-            await page.route('**/rotation-verified.json',async route=>{await pending;await route.continue()});
+            await page.route('**/substitutions/index.json',async route=>{await pending;await route.continue()});
             await page.goto('http://localhost:8765/lineup-preview.html',{waitUntil:'domcontentloaded'});
             await page.selectOption('#club','広島');
-            const received=page.waitForResponse(r=>r.url().endsWith('/rotation-verified.json'));
+            const received=page.waitForResponse(r=>r.url().endsWith('/substitutions/index.json'));
             release();
             await (await received).finished();
             await page.waitForFunction(()=>games.length>0);
             assert.equal(await page.inputValue('#club'),'広島');
-            await page.unroute('**/rotation-verified.json');
+            await page.unroute('**/substitutions/index.json');
             await page.goto('http://localhost:8765/lineup-preview.html');
             await page.waitForFunction(()=>document.querySelector('#lineups').rows.length>1);
             for(const id of ['lineups','onoff','roles','profile']) assert.ok(await page.locator('#'+id+' tr').count()>1,id);
+            await page.waitForFunction(()=>fullReady&&officialGames?.length);
+            const coverage=await page.evaluate(()=>{
+              const counts={};
+              for(const c of clubs){
+                club.value=c;club.onchange();
+                const ids=Array.from(game.options).map(o=>o.value).filter(Boolean);
+                const expected=officialGames.filter(x=>[x.home_abbr,x.away_abbr].includes(c)).map(x=>String(x.game_id));
+                if(!game.value||ids.length!==expected.length||expected.some(id=>!ids.includes(id)))throw Error('Selector mismatch '+c);
+                counts[c]=ids.length;
+              }
+              return counts;
+            });
+            console.log('PREVIEW_GAME_COUNTS',JSON.stringify(coverage));
+            await page.selectOption('#club','信州');
+            for(const id of ['506704','506630','506618']){
+              await page.selectOption('#game',id);
+              assert.ok((await page.getAttribute('#selectedRotation','href')).includes('game='+id));
+              assert.ok(await page.locator('#lineups tr').count()>1);
+              assert.ok(await page.locator('#profile tr').count()>1);
+            }
+            await page.selectOption('#scope','all');
+            await page.selectOption('#game','506704');
+            assert.equal(await page.inputValue('#scope'),'game');
             await page.selectOption('#size','2');
             assert.ok(await page.locator('#lineups tr').count()>1);
             await page.selectOption('#size','5');

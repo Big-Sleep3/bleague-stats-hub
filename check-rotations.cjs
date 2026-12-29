@@ -30,3 +30,18 @@ for(const game of data.games){
  }
 }
 console.log({sides,units,plays,missing:[...missing]});
+const {previewRotation}=require('./rotation-table.js');
+const exact=require('./data/rotation-verified.json').games;
+let verified=0;
+for(const g of data.games){
+ if(g.scope==='blocked')continue;
+ const x=previewRotation(g,require('./substitutions/'+g.date.slice(0,7)+'.json').records[g.id]);
+ const old=exact.find(y=>String(y.game_id)===x.game_id);
+ if(old){assert.deepEqual(x.intervals,old.intervals);assert.deepEqual(x.bins,old.bins);verified++}
+ for(const [i,s] of ['home','away'].entries()){
+  for(let q=0;q<g.periods;q++)for(let m=0;m<x.lengths[q]/60;m++)assert.equal(Object.values(x.bins[s]).reduce((v,b)=>v+b[q][m],0),300);
+  if(g.alerts?.some(a=>a.sides.includes(i)))assert.equal(x.lineups[s],undefined);
+  else assert.equal(x.lineups[s].reduce((v,r)=>v+r.pts,0),g.pts[i]);
+ }
+}
+console.log('PREVIEW_EXACT_MATCHES',verified);

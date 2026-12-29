@@ -71,3 +71,32 @@ function unitStats(segments,side,size,include,exclude){
  return [...groups.values()].map(r=>({...r,pm:r.pf-r.pa}));
 }
 if(typeof module!=='undefined')module.exports={rotationTable,unitStats};
+
+// Convert one replay into the preview's time bins, intervals and scoring units.
+// Missing scoring attribution must not turn into zero points for a team.
+function previewRotation(meta,record){
+ const {segments}=rotationTable(meta,record);
+ const lengths=Array.from({length:meta.periods},(_,i)=>i<4?600:300);
+ const game={game_id:meta.id,date:meta.date,clubs:{home:meta.teams[0],away:meta.teams[1]},
+  scope:meta.scope,alerts:meta.alerts||[],lengths,bins:{},intervals:{},lineups:{},pts:meta.pts};
+ for(const [side,key] of ['home','away'].entries()){
+  const bins=game.bins[key]={},intervals=game.intervals[key]={},cursor=lengths.map(()=>0);
+  for(const {q,sec,units} of segments){
+   if(!sec)continue;
+   const i=q-1,a=cursor[i],b=a+sec;cursor[i]=b;
+   for(const id of units[side]){
+    const spans=intervals[id]??=[],last=spans.at(-1);
+    if(last&&last[0]===q&&last[2]===a)last[2]=b;
+    else spans.push([q,a,b]);
+    const cells=(bins[id]??=lengths.map(n=>Array(n/60).fill(0)))[i];
+    for(let m=Math.floor(a/60);m*60<b;m++)cells[m]+=Math.min(b,(m+1)*60)-Math.max(a,m*60);
+   }
+  }
+  if(cursor.some((s,i)=>s!==lengths[i]))throw Error('Incomplete rotation '+meta.id);
+  if(!game.alerts.some(a=>a.sides.includes(side))){
+   game.lineups[key]=unitStats(segments,side,5,'','').map(x=>({players:x.players,seconds:x.sec,pts:x.pf,opp_pts:x.pa,plus_minus:x.pm}));
+  }
+ }
+ return game;
+}
+if(typeof module!=='undefined')module.exports.previewRotation=previewRotation;
