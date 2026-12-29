@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: python3 .github/checks/substitution_audit.py ${{ github.event_name == 'workflow_run' && '--changed-only' || '' }}
+      - run: python3 .github/checks/substitution_audit.py ${{ github.event_name == 'workflow_run' && '--changed-only' || '--retry' }}
       - name: Save validated substitution traces
         run: |
           git add substitutions/

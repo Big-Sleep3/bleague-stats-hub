@@ -16,17 +16,49 @@ DEST=ROOT/'substitutions'
 def check(ok,msg):
     if not ok:raise ValueError(msg)
 
+def clock_only(rows):
+    # Same-clock changes separated by a score cannot always be ordered.
+    # Collapse for elapsed time only. Never infer the scoring five.
+    from itertools import groupby
+    made={1:3,3:2,4:2,7:1}
+    clean=[r for r in rows if integer(r['ActionCD1']) not in made]
+    starters,events=normalize({'PlayByPlays':clean})
+    active={s:set(v) for s,v in starters.items()}
+    alerts=[]
+    def key(r):return (integer(r['Period']),-clock_seconds(r['RestTime']),integer(r['No']))
+    ordered=sorted(rows,key=key)
+    for (q,neg),group in groupby(ordered,key=lambda r:key(r)[:2]):
+        for r in group:
+            code=integer(r.get('ActionCD1'))
+            side=team_side(r)
+            player=str(r.get('PlayerID1'))
+            if code in (86,87):
+                if code==86:active[side].add(player)
+                else:active[side].discard(player)
+            elif code in made:
+                bad=[s for s in SIDES if len(active[s])!=5 or (s==side and player not in active[s])]
+                if bad:
+                    alerts.append(dict(q=q,clock=-neg,sides=[SIDES.index(s) for s in bad],
+                                       scorer=player,points=made[code],sizes=[len(active[s]) for s in SIDES]))
+    check(alerts,'no evidence for clock-only scope')
+    return starters,events,alerts
+
 def inspect_game(g,raw):
     check(str(raw['Game']['ScheduleKey'])==str(g['game_id']),'identity')
     rows=raw['PlayByPlays']
-    starters,events=normalize(raw)
+    alerts=[]
+    try:starters,events=normalize(raw)
+    except ValueError as exc:
+        if not str(exc).startswith(('Scorer not on court','Unpaired substitution')):raise
+        starters,events,alerts=clock_only(rows)
+        print('CLOCK_ONLY',g['game_id'],alerts,flush=True)
     periods=max(integer(r['Period']) for r in rows)
     lengths=[600]*4+[300]*(periods-4)
     check(periods>=4 and {e['period'] for e in events if e['kind']=='marker'}==set(range(1,periods+1)),'period coverage')
     rot=rotation(starters,events,lengths,{s:{} for s in SIDES})
     # Raw exposure and scoreboard must conserve independently of BOX clock rounding.
     observed={s:{pid:sum(b-a for _,a,b in spans) for pid,spans in rot['intervals'][s].items()} for s in SIDES}
-    reconstruct(starters,events,lengths,observed,{s:g[s]['box']['PTS'] for s in SIDES})
+    reconstruct(starters,events,lengths,observed,{s:0 if alerts else g[s]['box']['PTS'] for s in SIDES})
     trace=[]
     for e in events:
         if e['kind']=='marker':continue
@@ -57,7 +89,7 @@ def inspect_game(g,raw):
         batch.append(sum(len(e[3]) for e in trace if e[2]==i and len(e)==5))
     maximum=max((abs(v) for _,_,d in deltas for v in d.values()),default=0)
     scope='review' if maximum>1 else 'unbalanced' if any(sum(d.values()) for _,_,d in deltas) else 'near' if maximum else 'exact'
-    return dict(scope=scope,counts=counts,net_changes=batch,starters=[starters[s] for s in SIDES],events=trace,periods=periods,deltas=deltas)
+    return dict(scope=scope,alerts=alerts,counts=counts,net_changes=batch,starters=[starters[s] for s in SIDES],events=trace,periods=periods,deltas=deltas)
 
 def process(g):
     gid=str(g['game_id'])
@@ -87,8 +119,18 @@ def main():
     if '--changed-only' in sys.argv and prior.get('digest')==digest:
         print('Unchanged BOX inventory');return
     DEST.mkdir(exist_ok=True)
+    old={}
+    if prior.get('digest')==digest and '--retry' in sys.argv:
+        for g in prior['games']:
+            if g['scope']=='blocked':continue
+            pack=json.loads((DEST/(g['date'][:7]+'.json')).read_text())
+            check(pack['digest']==digest,'prior revision')
+            old[g['id']]={**g,**pack['records'][g['id']]}
+    def load(g):
+        gid=str(g['game_id'])
+        return old[gid] if gid in old else process(g)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        games=list(pool.map(process,sorted(data['games'].values(),key=lambda g:(g['date'],str(g['game_id'])),reverse=True)))
+        games=list(pool.map(load,sorted(data['games'].values(),key=lambda g:(g['date'],str(g['game_id'])),reverse=True)))
     check({g['id'] for g in games}==ids and len(games)==len(ids),'game inventory')
     previous={g['id'] for g in prior.get('games',[]) if g['scope']!='blocked'}
     check(previous<={g['id'] for g in games if g['scope']!='blocked'},'coverage regression')
