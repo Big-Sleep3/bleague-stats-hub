@@ -1,6 +1,10 @@
 name: Lineup browser smoke test
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Full-season substitution audit']
+    branches: [main]
+    types: [completed]
   push:
     paths:
       - lineup-preview.html
@@ -14,12 +18,19 @@ on:
       - .github/workflows/lineup-browser.yml
 permissions:
   contents: read
+concurrency:
+  group: lineup-browser-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
