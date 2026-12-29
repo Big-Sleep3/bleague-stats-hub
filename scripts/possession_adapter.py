@@ -49,7 +49,20 @@ def _standalone_technical_context(rows, i, fouling_side, active):
     same_clock_retention = bool(before and active is None and same_clock_retention_foul
                                 and code(before) in (1,3,4) and side(before)==recipient
                                 and before.get("RestTime")==clock)
-    if not (rebound_context or made_context or same_clock_retention):
+    # 506720 Q2: a zero-award offensive foul and the recorded turnover
+    # end the fouling team's possession before the technical. Only recognize
+    # this context if the FT recipient then demonstrably resumes play.
+    post_offensive_foul_turnover = False
+    if (before and active is None and code(before) in (13,17)
+            and side(before)==fouling_side and before.get("RestTime")==clock):
+        # The immediately preceding substantive event must be the matching foul.
+        before_turnover = next((x for x in reversed(rows[:i])
+                                if code(x) not in admin and x is not before), None)
+        post_offensive_foul_turnover = bool(
+            before_turnover and same_period(before_turnover)
+            and code(before_turnover)==23 and side(before_turnover)==fouling_side
+            and award(before_turnover)==0 and before_turnover.get("RestTime")==clock)
+    if not (rebound_context or made_context or same_clock_retention or post_offensive_foul_turnover):
         return False
     following=(x for x in rows[i+1:] if code(x) not in admin)
     attempt=next(following,None)
