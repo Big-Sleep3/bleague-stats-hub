@@ -1,0 +1,40 @@
+name: STATS HUB snapshot check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/checks/hub_status.py', '.github/workflows/hub-health.yml']
+  workflow_run:
+    workflows:
+      - 'Refresh lineup reference beta'
+      - 'Refresh matched TTS, strict rotations and scout player boxes'
+      - 'Refresh B.ONE player stats for Contract Hub'
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: hub-read-only-snapshot-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Compare published datasets and notification revisions
+        run: python3 .github/checks/hub_status.py
+      - name: Test rotation, possession, ratings and shot timing offline
+        run: |
+          set -eu
+          for suite in rotation_core lineup_core possession_core lineup_full_game_ratings tts_probe; do
+            PYTHONPATH=scripts python3 -m unittest discover -s tests -p "test_${suite}.py"
+          done
+      - name: Flag unsuccessful upstream execution
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+        run: |
+          echo "Upstream workflow needs review. Snapshot checks do not prove a successful refresh." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
