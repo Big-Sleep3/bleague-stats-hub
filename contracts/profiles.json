@@ -1,0 +1,4456 @@
+{
+ "season": "2026-27",
+ "source": "https://www.bleague.jp/roster_detail/?PlayerID=",
+ "profiles": {
+  "10258": {
+   "name": "土屋 アリスター時生",
+   "height_cm": 201.0,
+   "weight_kg": 104.0,
+   "birth_date": "1995-12-31"
+  },
+  "10263": {
+   "name": "澤邉 圭太",
+   "height_cm": 185.0,
+   "weight_kg": 87.0,
+   "birth_date": "1995-03-05"
+  },
+  "10297": {
+   "name": "田原 隆徳",
+   "height_cm": 181.0,
+   "weight_kg": 85.0,
+   "birth_date": "1994-04-25"
+  },
+  "10815": {
+   "name": "安藤 周人",
+   "height_cm": 190.0,
+   "weight_kg": 88.0,
+   "birth_date": "1994-06-13"
+  },
+  "10818": {
+   "name": "高橋 耕陽",
+   "height_cm": 192.0,
+   "weight_kg": 90.0,
+   "birth_date": "1994-06-16"
+  },
+  "10820": {
+   "name": "杉浦 佑成",
+   "height_cm": 196.0,
+   "weight_kg": 95.0,
+   "birth_date": "1995-06-24"
+  },
+  "10821": {
+   "name": "中村 太地",
+   "height_cm": 190.0,
+   "weight_kg": 87.0,
+   "birth_date": "1997-06-29"
+  },
+  "10824": {
+   "name": "會田 圭佑",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "1995-03-29"
+  },
+  "10832": {
+   "name": "澁田 怜音",
+   "height_cm": 176.0,
+   "weight_kg": 71.0,
+   "birth_date": "1998-08-22"
+  },
+  "10834": {
+   "name": "アンドリュー・ランダル",
+   "height_cm": 198.0,
+   "weight_kg": 109.0,
+   "birth_date": "1990-01-05"
+  },
+  "10842": {
+   "name": "三ツ井 利也",
+   "height_cm": 190.0,
+   "weight_kg": 95.0,
+   "birth_date": "1994-06-02"
+  },
+  "10844": {
+   "name": "満田 丈太郎",
+   "height_cm": 188.0,
+   "weight_kg": 78.0,
+   "birth_date": "1994-04-18"
+  },
+  "10848": {
+   "name": "中山 拓哉",
+   "height_cm": 182.0,
+   "weight_kg": 83.0,
+   "birth_date": "1994-07-24"
+  },
+  "10849": {
+   "name": "伊藤 達哉",
+   "height_cm": 172.0,
+   "weight_kg": 72.0,
+   "birth_date": "1994-11-26"
+  },
+  "10850": {
+   "name": "関野 剛平",
+   "height_cm": 183.0,
+   "weight_kg": 80.0,
+   "birth_date": "1994-08-01"
+  },
+  "10851": {
+   "name": "森井 健太",
+   "height_cm": 178.0,
+   "weight_kg": 77.0,
+   "birth_date": "1995-09-22"
+  },
+  "10852": {
+   "name": "水野 幹太",
+   "height_cm": 185.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-06-04"
+  },
+  "10877": {
+   "name": "門馬 圭二郎",
+   "height_cm": 185.0,
+   "weight_kg": 88.0,
+   "birth_date": "1994-11-15"
+  },
+  "10878": {
+   "name": "保岡 龍斗",
+   "height_cm": 188.0,
+   "weight_kg": 87.0,
+   "birth_date": "1995-04-27"
+  },
+  "10880": {
+   "name": "川邉 亮平",
+   "height_cm": 188.0,
+   "weight_kg": 90.0,
+   "birth_date": "1995-03-12"
+  },
+  "10885": {
+   "name": "青木 ブレイク",
+   "height_cm": 205.0,
+   "weight_kg": 102.0,
+   "birth_date": "1993-11-13"
+  },
+  "10892": {
+   "name": "中野 広大",
+   "club": "ウォルガ湘南",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "1994-05-08"
+  },
+  "10893": {
+   "name": "松本 健児リオン",
+   "height_cm": 183.0,
+   "weight_kg": 85.0,
+   "birth_date": "1994-05-30"
+  },
+  "10894": {
+   "name": "柏倉 哲平",
+   "height_cm": 180.0,
+   "weight_kg": 82.0,
+   "birth_date": "1995-01-20"
+  },
+  "11309": {
+   "name": "山﨑 一渉",
+   "height_cm": 201.0,
+   "weight_kg": 98.0,
+   "birth_date": "2003-07-10"
+  },
+  "11482": {
+   "name": "大西 一輝",
+   "club": "ヴィアティン三重",
+   "height_cm": 185.0,
+   "weight_kg": 86.0,
+   "birth_date": "2003-10-25"
+  },
+  "11501": {
+   "name": "丸山 賢人",
+   "height_cm": 193.0,
+   "weight_kg": 88.0,
+   "birth_date": "2002-09-09"
+  },
+  "12454": {
+   "name": "田渡 凌",
+   "height_cm": 180.0,
+   "weight_kg": 80.0,
+   "birth_date": "1993-06-29"
+  },
+  "12500": {
+   "name": "古牧 昌也",
+   "height_cm": 186.0,
+   "weight_kg": 85.0,
+   "birth_date": "1993-06-19"
+  },
+  "12577": {
+   "name": "馬場 雄大",
+   "height_cm": 196.0,
+   "weight_kg": 91.0,
+   "birth_date": "1995-11-07"
+  },
+  "12582": {
+   "name": "アレックス・カーク",
+   "height_cm": 211.0,
+   "weight_kg": 114.0,
+   "birth_date": "1991-11-14"
+  },
+  "12591": {
+   "name": "ジュフ・伴馬",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "1993-09-30"
+  },
+  "12597": {
+   "name": "宮﨑 恭行",
+   "club": "ヴィアティン三重",
+   "height_cm": 170.0,
+   "weight_kg": 68.0,
+   "birth_date": "1986-01-27"
+  },
+  "12598": {
+   "name": "ジョシュ・ホーキンソン",
+   "height_cm": 208.0,
+   "weight_kg": 106.0,
+   "birth_date": "1995-06-23"
+  },
+  "12605": {
+   "name": "髙比良 寛治",
+   "height_cm": 183.0,
+   "weight_kg": 85.0,
+   "birth_date": "1993-09-14"
+  },
+  "12613": {
+   "name": "フォファナ ママドゥ",
+   "height_cm": 187.0,
+   "weight_kg": 85.0,
+   "birth_date": "1998-01-09"
+  },
+  "12631": {
+   "name": "ジョシュ・スコット",
+   "height_cm": 210.0,
+   "weight_kg": 114.0,
+   "birth_date": "1993-07-13"
+  },
+  "12642": {
+   "name": "アンジェロ・チョル",
+   "height_cm": 206.0,
+   "weight_kg": 102.0,
+   "birth_date": "1993-07-15"
+  },
+  "12648": {
+   "name": "ジョーダン・フェイゾン",
+   "height_cm": 201.0,
+   "weight_kg": 107.0,
+   "birth_date": "1994-10-17"
+  },
+  "14301": {
+   "name": "齋藤 拓実",
+   "height_cm": 172.0,
+   "weight_kg": 69.0,
+   "birth_date": "1995-08-11"
+  },
+  "14302": {
+   "name": "今村 佳太",
+   "height_cm": 191.0,
+   "weight_kg": 92.0,
+   "birth_date": "1996-01-25"
+  },
+  "15750": {
+   "name": "木田 貴明",
+   "height_cm": 188.0,
+   "weight_kg": 86.0,
+   "birth_date": "1995-07-16"
+  },
+  "15752": {
+   "name": "岡田 雄三",
+   "height_cm": 181.0,
+   "weight_kg": 90.0,
+   "birth_date": "1996-02-09"
+  },
+  "15756": {
+   "name": "阿部 諒",
+   "height_cm": 184.0,
+   "weight_kg": 82.0,
+   "birth_date": "1995-05-04"
+  },
+  "15811": {
+   "name": "佐藤 卓磨",
+   "height_cm": 197.0,
+   "weight_kg": 93.0,
+   "birth_date": "1995-05-10"
+  },
+  "15815": {
+   "name": "井上 宗一郎",
+   "height_cm": 201.0,
+   "weight_kg": 105.0,
+   "birth_date": "1999-05-07"
+  },
+  "15816": {
+   "name": "林 翔太郎",
+   "height_cm": 195.0,
+   "weight_kg": 93.0,
+   "birth_date": "1995-09-13"
+  },
+  "15818": {
+   "name": "葛原 大智",
+   "height_cm": 189.0,
+   "weight_kg": 90.0,
+   "birth_date": "1996-02-05"
+  },
+  "15824": {
+   "name": "新川 敬大",
+   "height_cm": 187.0,
+   "weight_kg": 87.0,
+   "birth_date": "1995-05-03"
+  },
+  "15826": {
+   "name": "飯田 遼",
+   "height_cm": 185.0,
+   "weight_kg": 86.0,
+   "birth_date": "1995-04-11"
+  },
+  "15828": {
+   "name": "バローン マーテル",
+   "height_cm": 194.0,
+   "weight_kg": 95.0,
+   "birth_date": "1995-01-10"
+  },
+  "15829": {
+   "name": "長谷川 暢",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1996-12-21"
+  },
+  "15832": {
+   "name": "白戸 大聖",
+   "height_cm": 183.0,
+   "weight_kg": 83.0,
+   "birth_date": "1995-05-25"
+  },
+  "15834": {
+   "name": "半澤 凌太",
+   "height_cm": 192.0,
+   "weight_kg": 95.0,
+   "birth_date": "2000-01-10"
+  },
+  "15835": {
+   "name": "卜部 兼慎",
+   "height_cm": 189.0,
+   "weight_kg": 90.0,
+   "birth_date": "1995-04-05"
+  },
+  "15838": {
+   "name": "平岩 玄",
+   "height_cm": 200.0,
+   "weight_kg": 105.0,
+   "birth_date": "1997-12-05"
+  },
+  "15839": {
+   "name": "秋山 熙",
+   "height_cm": 174.0,
+   "weight_kg": 77.0,
+   "birth_date": "1995-08-31"
+  },
+  "15841": {
+   "name": "東 宏輝",
+   "height_cm": 184.0,
+   "weight_kg": 79.0,
+   "birth_date": "1995-06-24"
+  },
+  "15853": {
+   "name": "野﨑 零也",
+   "height_cm": 185.0,
+   "weight_kg": 87.0,
+   "birth_date": "1995-09-08"
+  },
+  "15855": {
+   "name": "神里 和",
+   "height_cm": 170.0,
+   "weight_kg": 66.0,
+   "birth_date": "1995-05-02"
+  },
+  "16023": {
+   "name": "中嶋 正尭",
+   "club": "ヴィアティン三重",
+   "height_cm": 190.0,
+   "weight_kg": 95.0,
+   "birth_date": "2003-06-09"
+  },
+  "18148": {
+   "name": "寺園 脩斗",
+   "height_cm": 172.0,
+   "weight_kg": 71.0,
+   "birth_date": "1994-06-28"
+  },
+  "18167": {
+   "name": "笠井 康平",
+   "height_cm": 176.0,
+   "weight_kg": 77.0,
+   "birth_date": "1993-08-12"
+  },
+  "18170": {
+   "name": "臼井 弘樹",
+   "height_cm": 193.0,
+   "weight_kg": 100.0,
+   "birth_date": "1996-01-11"
+  },
+  "18174": {
+   "name": "伊集 貴也",
+   "height_cm": 182.0,
+   "weight_kg": 76.0,
+   "birth_date": "1993-02-22"
+  },
+  "18399": {
+   "name": "長野 誠史",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1995-07-07"
+  },
+  "18412": {
+   "name": "田中 幸之介",
+   "height_cm": 170.0,
+   "weight_kg": 72.0,
+   "birth_date": "1997-01-25"
+  },
+  "18429": {
+   "name": "大崎 裕太",
+   "height_cm": 177.0,
+   "weight_kg": 79.0,
+   "birth_date": "1994-06-01"
+  },
+  "18432": {
+   "name": "グレゴリー・エチェニケ",
+   "height_cm": 208.0,
+   "weight_kg": 130.0,
+   "birth_date": "1990-11-23"
+  },
+  "18441": {
+   "name": "トレイ・ジョーンズ",
+   "height_cm": 196.0,
+   "weight_kg": 98.0,
+   "birth_date": "1990-08-27"
+  },
+  "18442": {
+   "name": "ベンジャミン・ローソン",
+   "height_cm": 216.0,
+   "weight_kg": 118.0,
+   "birth_date": "1995-06-12"
+  },
+  "18461": {
+   "name": "岸田 篤生",
+   "height_cm": 175.0,
+   "weight_kg": 73.0,
+   "birth_date": "1995-10-28"
+  },
+  "18475": {
+   "name": "岡田 侑大",
+   "height_cm": 189.0,
+   "weight_kg": 85.0,
+   "birth_date": "1998-06-10"
+  },
+  "18478": {
+   "name": "久岡 幸太郎",
+   "height_cm": 182.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-01-04"
+  },
+  "19755": {
+   "name": "富永 啓生",
+   "height_cm": 188.0,
+   "weight_kg": 85.0,
+   "birth_date": "2001-02-01"
+  },
+  "19956": {
+   "name": "シェーファー アヴィ幸樹",
+   "height_cm": 206.0,
+   "weight_kg": 106.0,
+   "birth_date": "1998-01-28"
+  },
+  "19957": {
+   "name": "熊谷 航",
+   "height_cm": 173.0,
+   "weight_kg": 70.0,
+   "birth_date": "1996-05-07"
+  },
+  "19998": {
+   "name": "盛實 海翔",
+   "height_cm": 187.0,
+   "weight_kg": 83.0,
+   "birth_date": "1997-08-26"
+  },
+  "20000": {
+   "name": "綱井 勇介",
+   "height_cm": 185.0,
+   "weight_kg": 82.0,
+   "birth_date": "1996-04-04"
+  },
+  "20003": {
+   "name": "玉木 祥護",
+   "height_cm": 195.0,
+   "weight_kg": 100.0,
+   "birth_date": "1996-08-30"
+  },
+  "20004": {
+   "name": "林 瑛司",
+   "height_cm": 188.0,
+   "weight_kg": 86.0,
+   "birth_date": "1997-06-14"
+  },
+  "20017": {
+   "name": "ケビン・ジョーンズ",
+   "height_cm": 203.0,
+   "weight_kg": 110.0,
+   "birth_date": "1989-08-25"
+  },
+  "20018": {
+   "name": "増田 啓介",
+   "height_cm": 196.0,
+   "weight_kg": 93.0,
+   "birth_date": "1998-01-22"
+  },
+  "20019": {
+   "name": "鶴田 美勇士",
+   "height_cm": 201.0,
+   "weight_kg": 110.0,
+   "birth_date": "1996-06-22"
+  },
+  "20021": {
+   "name": "吉井 裕鷹",
+   "height_cm": 196.0,
+   "weight_kg": 94.0,
+   "birth_date": "1998-06-04"
+  },
+  "20022": {
+   "name": "髙橋 浩平",
+   "height_cm": 200.0,
+   "weight_kg": 100.0,
+   "birth_date": "1996-05-20"
+  },
+  "20023": {
+   "name": "松山 駿",
+   "height_cm": 175.0,
+   "weight_kg": 73.0,
+   "birth_date": "1996-09-27"
+  },
+  "20024": {
+   "name": "前田 悟",
+   "height_cm": 192.0,
+   "weight_kg": 89.0,
+   "birth_date": "1997-03-06"
+  },
+  "20027": {
+   "name": "濵高 康明",
+   "height_cm": 184.0,
+   "weight_kg": 81.0,
+   "birth_date": "1997-01-18"
+  },
+  "20031": {
+   "name": "中野 司",
+   "height_cm": 185.0,
+   "weight_kg": 84.0,
+   "birth_date": "1996-10-28"
+  },
+  "20034": {
+   "name": "木下 誠",
+   "height_cm": 185.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-03-31"
+  },
+  "20037": {
+   "name": "佐々木 隆成",
+   "height_cm": 180.0,
+   "weight_kg": 77.0,
+   "birth_date": "1996-05-02"
+  },
+  "20795": {
+   "name": "柳澤 舜",
+   "height_cm": 176.0,
+   "weight_kg": 76.0,
+   "birth_date": "2004-11-17"
+  },
+  "22393": {
+   "name": "吉田 健太郎",
+   "height_cm": 173.0,
+   "weight_kg": 65.0,
+   "birth_date": "1995-09-27"
+  },
+  "22395": {
+   "name": "長島 蓮",
+   "height_cm": 177.0,
+   "weight_kg": 75.0,
+   "birth_date": "1997-03-03"
+  },
+  "22401": {
+   "name": "岡田 泰希",
+   "height_cm": 176.0,
+   "weight_kg": 76.0,
+   "birth_date": "1999-07-28"
+  },
+  "22403": {
+   "name": "塚本 雄貴",
+   "height_cm": 177.0,
+   "weight_kg": 74.0,
+   "birth_date": "1997-01-02"
+  },
+  "22405": {
+   "name": "鶴巻 啓太",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "1996-04-24"
+  },
+  "22491": {
+   "name": "森山 修斗",
+   "height_cm": 195.0,
+   "weight_kg": 93.0,
+   "birth_date": "1996-04-13"
+  },
+  "22497": {
+   "name": "コー・フリッピン",
+   "height_cm": 188.0,
+   "weight_kg": 75.0,
+   "birth_date": "1996-05-20"
+  },
+  "25272": {
+   "name": "若狭 功希",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "1997-03-20"
+  },
+  "25275": {
+   "name": "向井 祐介",
+   "height_cm": 181.0,
+   "weight_kg": 80.0,
+   "birth_date": "1991-09-10"
+  },
+  "26874": {
+   "name": "ジョーダン・ヒース",
+   "height_cm": 210.0,
+   "weight_kg": 115.0,
+   "birth_date": "1991-08-20"
+  },
+  "26876": {
+   "name": "青木 龍史",
+   "height_cm": 178.0,
+   "weight_kg": 83.0,
+   "birth_date": "1998-03-19"
+  },
+  "26886": {
+   "name": "マット・ボンズ",
+   "height_cm": 196.0,
+   "weight_kg": 103.0,
+   "birth_date": "1995-11-06"
+  },
+  "26888": {
+   "name": "井上 諒汰",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "1995-04-19"
+  },
+  "26890": {
+   "name": "メイヨ ニック",
+   "height_cm": 206.0,
+   "weight_kg": 113.0,
+   "birth_date": "1997-08-18"
+  },
+  "26912": {
+   "name": "ショーン・オマラ",
+   "height_cm": 208.0,
+   "weight_kg": 116.0,
+   "birth_date": "1995-09-05"
+  },
+  "26914": {
+   "name": "ジャック・クーリー",
+   "height_cm": 206.0,
+   "weight_kg": 115.0,
+   "birth_date": "1991-04-12"
+  },
+  "26921": {
+   "name": "セバスチャン・サイズ",
+   "height_cm": 205.0,
+   "weight_kg": 106.0,
+   "birth_date": "1994-07-15"
+  },
+  "26922": {
+   "name": "チャールズ・ジャクソン",
+   "height_cm": 208.0,
+   "weight_kg": 108.0,
+   "birth_date": "1993-05-22"
+  },
+  "26926": {
+   "name": "ホール 百音 アレックス",
+   "height_cm": 190.0,
+   "weight_kg": 95.0,
+   "birth_date": "1999-05-19"
+  },
+  "26932": {
+   "name": "田中 翔大",
+   "club": "山口パッツファイブ",
+   "height_cm": 179.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-01-17"
+  },
+  "27048": {
+   "name": "ダマ ムッサ",
+   "height_cm": 207.0,
+   "weight_kg": 97.0,
+   "birth_date": "1996-07-03"
+  },
+  "27051": {
+   "name": "ユージーン・フェルプス",
+   "height_cm": 198.0,
+   "weight_kg": 113.0,
+   "birth_date": "1990-01-23"
+  },
+  "30347": {
+   "name": "笹倉 怜寿",
+   "height_cm": 187.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-07-08"
+  },
+  "30348": {
+   "name": "小酒部 泰暉",
+   "height_cm": 187.0,
+   "weight_kg": 88.0,
+   "birth_date": "1998-07-15"
+  },
+  "30349": {
+   "name": "中村 浩陸",
+   "height_cm": 177.0,
+   "weight_kg": 76.0,
+   "birth_date": "1997-11-29"
+  },
+  "30350": {
+   "name": "奥田 雄伍",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "1999-02-18"
+  },
+  "30351": {
+   "name": "大倉 颯太",
+   "height_cm": 185.0,
+   "weight_kg": 83.0,
+   "birth_date": "1999-05-28"
+  },
+  "30395": {
+   "name": "濱田 貴流馬",
+   "height_cm": 178.0,
+   "weight_kg": 76.0,
+   "birth_date": "1997-07-01"
+  },
+  "30396": {
+   "name": "三谷 桂司朗",
+   "height_cm": 192.0,
+   "weight_kg": 97.0,
+   "birth_date": "2001-06-15"
+  },
+  "30397": {
+   "name": "栗原 翼",
+   "height_cm": 182.0,
+   "weight_kg": 92.0,
+   "birth_date": "1997-08-16"
+  },
+  "30398": {
+   "name": "牧 隼利",
+   "height_cm": 188.0,
+   "weight_kg": 88.0,
+   "birth_date": "1997-12-14"
+  },
+  "30399": {
+   "name": "納見 悠仁",
+   "height_cm": 182.0,
+   "weight_kg": 83.0,
+   "birth_date": "1997-04-10"
+  },
+  "30400": {
+   "name": "寺嶋 良",
+   "height_cm": 175.0,
+   "weight_kg": 77.0,
+   "birth_date": "1997-10-23"
+  },
+  "30401": {
+   "name": "大庭 岳輝",
+   "height_cm": 184.0,
+   "weight_kg": 85.0,
+   "birth_date": "1997-07-29"
+  },
+  "30402": {
+   "name": "前田 怜緒",
+   "height_cm": 191.0,
+   "weight_kg": 86.0,
+   "birth_date": "1997-09-15"
+  },
+  "30403": {
+   "name": "西田 優大",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "1999-03-13"
+  },
+  "30404": {
+   "name": "飴谷 由毅",
+   "height_cm": 193.0,
+   "weight_kg": 80.0,
+   "birth_date": "1999-03-16"
+  },
+  "30434": {
+   "name": "松脇 圭志",
+   "height_cm": 185.0,
+   "weight_kg": 90.0,
+   "birth_date": "1997-05-15"
+  },
+  "30436": {
+   "name": "星野 曹樹",
+   "height_cm": 195.0,
+   "weight_kg": 90.0,
+   "birth_date": "1997-11-05"
+  },
+  "30437": {
+   "name": "山口 颯斗",
+   "height_cm": 195.0,
+   "weight_kg": 90.0,
+   "birth_date": "1998-10-01"
+  },
+  "30438": {
+   "name": "テーブス 海",
+   "height_cm": 188.0,
+   "weight_kg": 85.0,
+   "birth_date": "1998-09-17"
+  },
+  "30441": {
+   "name": "髙木 慎哉",
+   "club": "ウォルガ湘南",
+   "height_cm": 187.0,
+   "weight_kg": 84.0,
+   "birth_date": "1997-09-10"
+  },
+  "30443": {
+   "name": "ウィタカ ケンタ",
+   "height_cm": 202.0,
+   "weight_kg": 106.0,
+   "birth_date": "1997-12-15"
+  },
+  "30444": {
+   "name": "上良 潤起",
+   "height_cm": 187.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-08-26"
+  },
+  "30457": {
+   "name": "多田 武史",
+   "height_cm": 186.0,
+   "weight_kg": 85.0,
+   "birth_date": "1997-11-25"
+  },
+  "30458": {
+   "name": "荒川 颯",
+   "height_cm": 182.0,
+   "weight_kg": 80.0,
+   "birth_date": "1997-07-25"
+  },
+  "30459": {
+   "name": "平良 彰吾",
+   "height_cm": 170.0,
+   "weight_kg": 72.0,
+   "birth_date": "1997-04-02"
+  },
+  "30462": {
+   "name": "磯野 寛晃",
+   "height_cm": 186.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-03-11"
+  },
+  "30463": {
+   "name": "ジャワラ ジョゼフ",
+   "height_cm": 197.0,
+   "weight_kg": 93.0,
+   "birth_date": "1998-02-09"
+  },
+  "30465": {
+   "name": "赤穂 雷太",
+   "height_cm": 196.0,
+   "weight_kg": 102.0,
+   "birth_date": "1998-08-28"
+  },
+  "30466": {
+   "name": "佐藤 誠人",
+   "height_cm": 190.0,
+   "weight_kg": 82.0,
+   "birth_date": "1997-10-14"
+  },
+  "30468": {
+   "name": "西野 曜",
+   "height_cm": 199.0,
+   "weight_kg": 94.0,
+   "birth_date": "1998-07-27"
+  },
+  "30469": {
+   "name": "久保田 義章",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1997-10-05"
+  },
+  "30470": {
+   "name": "増本 優太",
+   "height_cm": 192.0,
+   "weight_kg": 100.0,
+   "birth_date": "1997-06-16"
+  },
+  "30510": {
+   "name": "中村 ジャズ",
+   "height_cm": 188.0,
+   "weight_kg": 87.0,
+   "birth_date": "1997-06-18"
+  },
+  "30512": {
+   "name": "杉本 天昇",
+   "height_cm": 186.0,
+   "weight_kg": 86.0,
+   "birth_date": "1998-07-20"
+  },
+  "30513": {
+   "name": "大浦 颯太",
+   "height_cm": 182.0,
+   "weight_kg": 76.0,
+   "birth_date": "1997-12-23"
+  },
+  "30519": {
+   "name": "細川 一輝",
+   "height_cm": 187.0,
+   "weight_kg": 92.0,
+   "birth_date": "1997-11-17"
+  },
+  "30521": {
+   "name": "ラシード ファラーズ",
+   "height_cm": 202.0,
+   "weight_kg": 102.0,
+   "birth_date": "1997-09-13"
+  },
+  "30522": {
+   "name": "鈴木 悠介",
+   "height_cm": 200.0,
+   "weight_kg": 100.0,
+   "birth_date": "1997-06-06"
+  },
+  "30526": {
+   "name": "渡辺 翔太",
+   "height_cm": 168.0,
+   "weight_kg": 70.0,
+   "birth_date": "1998-11-24"
+  },
+  "32953": {
+   "name": "菅原 暉",
+   "height_cm": 183.0,
+   "weight_kg": 83.0,
+   "birth_date": "1998-05-27"
+  },
+  "32956": {
+   "name": "須藤 昂矢",
+   "height_cm": 186.0,
+   "weight_kg": 93.0,
+   "birth_date": "1997-05-15"
+  },
+  "32978": {
+   "name": "大矢 孝太朗",
+   "height_cm": 193.0,
+   "weight_kg": 90.0,
+   "birth_date": "1994-08-16"
+  },
+  "32980": {
+   "name": "サーディ・ラベナ",
+   "height_cm": 189.0,
+   "weight_kg": 93.0,
+   "birth_date": "1996-12-17"
+  },
+  "32982": {
+   "name": "角野 亮伍",
+   "height_cm": 192.0,
+   "weight_kg": 90.0,
+   "birth_date": "1996-06-14"
+  },
+  "32983": {
+   "name": "駒水 大雅 ジャック",
+   "height_cm": 200.0,
+   "weight_kg": 95.0,
+   "birth_date": "1998-11-04"
+  },
+  "32984": {
+   "name": "エリエット・ドンリー",
+   "height_cm": 198.0,
+   "weight_kg": 91.0,
+   "birth_date": "1996-12-11"
+  },
+  "32985": {
+   "name": "寺嶋 恭之介",
+   "height_cm": 179.0,
+   "weight_kg": 77.0,
+   "birth_date": "1991-10-17"
+  },
+  "32989": {
+   "name": "LJ・ピーク",
+   "height_cm": 196.0,
+   "weight_kg": 97.0,
+   "birth_date": "1996-02-02"
+  },
+  "32995": {
+   "name": "アイザイア・マーフィー",
+   "height_cm": 196.0,
+   "weight_kg": 88.0,
+   "birth_date": "1998-04-10"
+  },
+  "33026": {
+   "name": "森田 雄次",
+   "height_cm": 173.0,
+   "weight_kg": 68.0,
+   "birth_date": "1996-07-21"
+  },
+  "33027": {
+   "name": "リース・ヴァーグ",
+   "height_cm": 206.0,
+   "weight_kg": 104.0,
+   "birth_date": "1996-01-17"
+  },
+  "33038": {
+   "name": "ジョーダン・ハミルトン",
+   "height_cm": 201.0,
+   "weight_kg": 100.0,
+   "birth_date": "1990-10-06"
+  },
+  "33040": {
+   "name": "ロバーツ ケイン",
+   "height_cm": 185.0,
+   "weight_kg": 81.0,
+   "birth_date": "2002-07-05"
+  },
+  "33045": {
+   "name": "アレックス・デイビス",
+   "height_cm": 206.0,
+   "weight_kg": 95.0,
+   "birth_date": "1992-01-28"
+  },
+  "33083": {
+   "name": "ストックマンJr. ケドリック",
+   "height_cm": 183.0,
+   "weight_kg": 80.0,
+   "birth_date": "2000-07-05"
+  },
+  "33085": {
+   "name": "D.J・ニュービル",
+   "height_cm": 193.0,
+   "weight_kg": 96.0,
+   "birth_date": "1992-05-22"
+  },
+  "33097": {
+   "name": "ドウェイン・エバンス",
+   "height_cm": 201.0,
+   "weight_kg": 104.0,
+   "birth_date": "1992-01-24"
+  },
+  "33100": {
+   "name": "レイナルド・ガルシア",
+   "height_cm": 187.0,
+   "weight_kg": 95.0,
+   "birth_date": "1990-05-29"
+  },
+  "34423": {
+   "name": "島﨑 輝",
+   "height_cm": 195.0,
+   "weight_kg": 83.0,
+   "birth_date": "2003-06-29"
+  },
+  "34486": {
+   "name": "横山 蒼太",
+   "height_cm": 195.0,
+   "weight_kg": 93.0,
+   "birth_date": "2004-06-08"
+  },
+  "34615": {
+   "name": "宮本 龍世",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "2003-05-15"
+  },
+  "34704": {
+   "name": "久岡 賢太郎",
+   "height_cm": 183.0,
+   "weight_kg": 77.0,
+   "birth_date": "2003-07-02"
+  },
+  "34792": {
+   "name": "中村 瀬那",
+   "club": "ヴィアティン三重",
+   "height_cm": 179.0,
+   "weight_kg": 72.0,
+   "birth_date": "2002-06-03"
+  },
+  "36414": {
+   "name": "ワース・スミス",
+   "height_cm": 198.0,
+   "weight_kg": 100.0,
+   "birth_date": "1993-04-19"
+  },
+  "36420": {
+   "name": "野原 暉央",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 188.0,
+   "weight_kg": 78.0,
+   "birth_date": "1998-07-24"
+  },
+  "36795": {
+   "name": "タッカー・ヘイモンド",
+   "height_cm": 195.0,
+   "weight_kg": 97.0,
+   "birth_date": "1994-10-30"
+  },
+  "36799": {
+   "name": "アンソニー・ゲインズ・ジュニア",
+   "height_cm": 193.0,
+   "birth_date": "1993-12-05"
+  },
+  "36857": {
+   "name": "古賀 森人",
+   "height_cm": 191.0,
+   "weight_kg": 82.0,
+   "birth_date": "1998-06-24"
+  },
+  "36969": {
+   "name": "富田 一成",
+   "height_cm": 188.0,
+   "weight_kg": 88.0,
+   "birth_date": "1998-12-28"
+  },
+  "37809": {
+   "name": "ジャンバルボ 海斗",
+   "height_cm": 193.0,
+   "weight_kg": 90.0,
+   "birth_date": "2003-09-29"
+  },
+  "37911": {
+   "name": "舘山 洸騎",
+   "height_cm": 180.0,
+   "weight_kg": 81.0,
+   "birth_date": "2005-11-17"
+  },
+  "39442": {
+   "name": "古河 ウェスリー",
+   "height_cm": 195.0,
+   "weight_kg": 99.0,
+   "birth_date": "1999-05-16"
+  },
+  "39518": {
+   "name": "山崎 玲緒",
+   "height_cm": 180.0,
+   "weight_kg": 83.0,
+   "birth_date": "1999-11-04"
+  },
+  "39533": {
+   "name": "石川 晴道",
+   "height_cm": 170.0,
+   "weight_kg": 70.0,
+   "birth_date": "1999-12-27"
+  },
+  "40134": {
+   "name": "長尾 光輝",
+   "height_cm": 174.0,
+   "weight_kg": 72.0,
+   "birth_date": "1999-04-28"
+  },
+  "40138": {
+   "name": "川島 蓮",
+   "height_cm": 180.0,
+   "weight_kg": 85.0,
+   "birth_date": "1994-10-20"
+  },
+  "40140": {
+   "name": "堀内 星夜",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1997-12-26"
+  },
+  "40142": {
+   "name": "高橋 育実",
+   "height_cm": 186.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-06-10"
+  },
+  "40145": {
+   "name": "町井 丈太",
+   "height_cm": 182.0,
+   "weight_kg": 81.0,
+   "birth_date": "1999-07-18"
+  },
+  "40163": {
+   "name": "佐脇 考哉",
+   "club": "ヴィアティン三重",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "1997-07-21"
+  },
+  "40168": {
+   "name": "河井 竜",
+   "club": "ヴィアティン三重",
+   "height_cm": 185.0,
+   "weight_kg": 82.0,
+   "birth_date": "1997-05-18"
+  },
+  "40560": {
+   "name": "深谷 ナナ",
+   "height_cm": 187.0,
+   "weight_kg": 87.0,
+   "birth_date": "2004-04-30"
+  },
+  "41165": {
+   "name": "クベマ スティーブ",
+   "height_cm": 203.0,
+   "weight_kg": 110.0,
+   "birth_date": "2001-08-18"
+  },
+  "42537": {
+   "name": "元澤 誠",
+   "height_cm": 184.0,
+   "weight_kg": 75.0,
+   "birth_date": "2000-10-26"
+  },
+  "42539": {
+   "name": "小栗 瑛哉",
+   "height_cm": 174.0,
+   "weight_kg": 75.0,
+   "birth_date": "2001-03-01"
+  },
+  "42546": {
+   "name": "請田 祐哉",
+   "height_cm": 173.0,
+   "weight_kg": 67.0,
+   "birth_date": "2000-09-19"
+  },
+  "42597": {
+   "name": "タレン・サリバン",
+   "height_cm": 198.0,
+   "weight_kg": 100.0,
+   "birth_date": "1995-07-30"
+  },
+  "42616": {
+   "name": "狩野 富成",
+   "height_cm": 210.0,
+   "weight_kg": 105.0,
+   "birth_date": "2001-10-06"
+  },
+  "42617": {
+   "name": "青山 晃也",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-05-02"
+  },
+  "42689": {
+   "name": "テイブリオン・ドーソン",
+   "height_cm": 203.0,
+   "weight_kg": 105.0,
+   "birth_date": "1996-12-24"
+  },
+  "42691": {
+   "name": "ジェレミー・コームズ",
+   "height_cm": 201.0,
+   "weight_kg": 98.0,
+   "birth_date": "1995-11-24"
+  },
+  "43239": {
+   "name": "ジェイコブ・ランプキン",
+   "height_cm": 206.0,
+   "weight_kg": 107.0,
+   "birth_date": "1996-03-12"
+  },
+  "43437": {
+   "name": "ハイデン・コヴァル",
+   "club": "ウォルガ湘南",
+   "height_cm": 214.0,
+   "weight_kg": 109.0,
+   "birth_date": "1997-03-08"
+  },
+  "43445": {
+   "name": "トレイ・ボイド",
+   "height_cm": 193.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-12-08"
+  },
+  "43451": {
+   "name": "田中 勇樹",
+   "club": "山口パッツファイブ",
+   "height_cm": 177.0,
+   "weight_kg": 70.0,
+   "birth_date": "2000-11-11"
+  },
+  "43452": {
+   "name": "ダモンテ・ドッド",
+   "height_cm": 211.0,
+   "weight_kg": 113.0,
+   "birth_date": "1994-05-10"
+  },
+  "43466": {
+   "name": "関野 日久",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 184.0,
+   "weight_kg": 85.0,
+   "birth_date": "1997-06-29"
+  },
+  "43471": {
+   "name": "山根 響",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "1998-04-10"
+  },
+  "44306": {
+   "name": "ローカス・ガスティス",
+   "height_cm": 206.0,
+   "weight_kg": 110.0,
+   "birth_date": "1994-08-22"
+  },
+  "45881": {
+   "name": "アディリ クエルバン",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 191.0,
+   "weight_kg": 86.0,
+   "birth_date": "1998-07-03"
+  },
+  "45917": {
+   "name": "坂本 亮雅",
+   "club": "ウォルガ湘南",
+   "height_cm": 170.0,
+   "weight_kg": 70.0,
+   "birth_date": "2001-11-12"
+  },
+  "45951": {
+   "name": "下田平 翔",
+   "club": "山口パッツファイブ",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "2001-06-07"
+  },
+  "46074": {
+   "name": "エライジャ・ウィリアムス",
+   "height_cm": 201.0,
+   "weight_kg": 100.0,
+   "birth_date": "1998-09-22"
+  },
+  "46082": {
+   "name": "シェイク・ケイタ",
+   "height_cm": 203.0,
+   "weight_kg": 105.0,
+   "birth_date": "1999-12-12"
+  },
+  "46249": {
+   "name": "酒井 達晶",
+   "height_cm": 171.0,
+   "weight_kg": 70.0,
+   "birth_date": "1997-05-06"
+  },
+  "46255": {
+   "name": "樋口 蒼生",
+   "height_cm": 172.0,
+   "weight_kg": 74.0,
+   "birth_date": "2001-07-04"
+  },
+  "46901": {
+   "name": "ブレイク・プレストン",
+   "height_cm": 206.0,
+   "weight_kg": 109.0,
+   "birth_date": "2000-04-20"
+  },
+  "46904": {
+   "name": "サム・ティミンズ",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 211.0,
+   "weight_kg": 119.0,
+   "birth_date": "1997-05-23"
+  },
+  "46907": {
+   "name": "ライアン・ローガン",
+   "club": "ウォルガ湘南",
+   "height_cm": 200.0,
+   "weight_kg": 99.0,
+   "birth_date": "1994-05-22"
+  },
+  "47047": {
+   "name": "ジョン ヒヒョン",
+   "height_cm": 203.0,
+   "weight_kg": 100.0,
+   "birth_date": "2000-03-31"
+  },
+  "47100": {
+   "name": "ジュウ イーサン龍英",
+   "height_cm": 195.0,
+   "weight_kg": 120.0,
+   "birth_date": "2003-01-02"
+  },
+  "47407": {
+   "name": "矢作 拓真",
+   "height_cm": 190.0,
+   "weight_kg": 91.0,
+   "birth_date": "2011-03-04"
+  },
+  "49493": {
+   "name": "山際 爽吾",
+   "height_cm": 180.0,
+   "weight_kg": 78.0,
+   "birth_date": "2002-04-12"
+  },
+  "49494": {
+   "name": "ジャンピエール・ムトンボ",
+   "height_cm": 206.0,
+   "weight_kg": 110.0,
+   "birth_date": "2002-11-27"
+  },
+  "49517": {
+   "name": "オリバー・シュウ",
+   "height_cm": 191.0,
+   "weight_kg": 88.0,
+   "birth_date": "1996-12-19"
+  },
+  "49518": {
+   "name": "伊藤 治輝",
+   "height_cm": 196.0,
+   "weight_kg": 98.0,
+   "birth_date": "2002-09-15"
+  },
+  "49519": {
+   "name": "広瀬 翔一",
+   "height_cm": 201.0,
+   "weight_kg": 110.0,
+   "birth_date": "2002-07-25"
+  },
+  "49520": {
+   "name": "ポーグ 健",
+   "height_cm": 188.0,
+   "weight_kg": 89.0,
+   "birth_date": "2002-11-22"
+  },
+  "49593": {
+   "name": "小林 巧",
+   "height_cm": 183.0,
+   "birth_date": "2002-09-26"
+  },
+  "49607": {
+   "name": "小川翔矢",
+   "height_cm": 184.0,
+   "weight_kg": 82.0,
+   "birth_date": "2002-10-13"
+  },
+  "49610": {
+   "name": "木下 大南帆",
+   "height_cm": 192.0,
+   "weight_kg": 90.0,
+   "birth_date": "2002-09-01"
+  },
+  "49611": {
+   "name": "中村 瑞稀",
+   "height_cm": 183.0,
+   "weight_kg": 76.0,
+   "birth_date": "2002-04-30"
+  },
+  "49709": {
+   "name": "ジェイディエル・コルディリア",
+   "height_cm": 206.0,
+   "weight_kg": 95.0,
+   "birth_date": "2002-02-11"
+  },
+  "49710": {
+   "name": "ケーレン ジョエル・アレン",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 198.0,
+   "weight_kg": 115.0,
+   "birth_date": "2000-08-17"
+  },
+  "49995": {
+   "name": "トレント・バットリック",
+   "height_cm": 206.0,
+   "weight_kg": 109.0,
+   "birth_date": "1998-10-18"
+  },
+  "50002": {
+   "name": "ケレンベアガー マシュウ翔",
+   "club": "山口パッツファイブ",
+   "height_cm": 189.0,
+   "weight_kg": 88.0,
+   "birth_date": "2001-01-29"
+  },
+  "50003": {
+   "name": "景井 武蔵",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 183.0,
+   "weight_kg": 75.0,
+   "birth_date": "2002-11-28"
+  },
+  "50005": {
+   "name": "高橋 龍生",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 180.0,
+   "weight_kg": 78.0,
+   "birth_date": "2001-02-12"
+  },
+  "50008": {
+   "name": "ジェイコブ・ポラコヴィッチ",
+   "height_cm": 208.0,
+   "weight_kg": 111.0,
+   "birth_date": "2000-05-01"
+  },
+  "50010": {
+   "name": "ジョーダン・ジャイルズ",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 198.0,
+   "weight_kg": 102.0,
+   "birth_date": "1998-02-27"
+  },
+  "50011": {
+   "name": "新本 風河",
+   "club": "ヴィアティン三重",
+   "height_cm": 171.0,
+   "weight_kg": 72.0,
+   "birth_date": "2002-10-05"
+  },
+  "5100000006": {
+   "name": "池田 祐一",
+   "height_cm": 183.0,
+   "weight_kg": 75.0,
+   "birth_date": "1997-04-13"
+  },
+  "5100000007": {
+   "name": "ジョーダン・グリン",
+   "height_cm": 200.0,
+   "weight_kg": 104.0,
+   "birth_date": "1989-06-26"
+  },
+  "5100000008": {
+   "name": "東野 恒紀",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 183.0,
+   "weight_kg": 78.0,
+   "birth_date": "1999-10-20"
+  },
+  "5100000010": {
+   "name": "藤本 巧太",
+   "height_cm": 175.0,
+   "weight_kg": 76.0,
+   "birth_date": "1998-06-28"
+  },
+  "5100000011": {
+   "name": "津屋 一球",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "1998-06-07"
+  },
+  "5100000012": {
+   "name": "荒谷 裕秀",
+   "height_cm": 189.0,
+   "weight_kg": 86.0,
+   "birth_date": "1998-12-05"
+  },
+  "5100000014": {
+   "name": "佐土原 遼",
+   "height_cm": 192.0,
+   "weight_kg": 97.0,
+   "birth_date": "1999-10-24"
+  },
+  "5100000015": {
+   "name": "川真田 紘也",
+   "height_cm": 204.0,
+   "weight_kg": 117.0,
+   "birth_date": "1998-06-16"
+  },
+  "5100000016": {
+   "name": "八村 阿蓮",
+   "height_cm": 198.0,
+   "weight_kg": 102.0,
+   "birth_date": "1999-12-20"
+  },
+  "5100000017": {
+   "name": "土家 大輝",
+   "height_cm": 173.0,
+   "weight_kg": 72.0,
+   "birth_date": "2000-04-05"
+  },
+  "5100000019": {
+   "name": "藤澤 尚之",
+   "height_cm": 172.0,
+   "weight_kg": 70.0,
+   "birth_date": "1998-06-19"
+  },
+  "5100000021": {
+   "name": "星川 堅信",
+   "height_cm": 190.0,
+   "weight_kg": 92.0,
+   "birth_date": "2001-11-01"
+  },
+  "5100000022": {
+   "name": "米須 玲音",
+   "height_cm": 177.0,
+   "weight_kg": 74.0,
+   "birth_date": "2003-01-14"
+  },
+  "5100000023": {
+   "name": "中村 拓人",
+   "height_cm": 184.0,
+   "weight_kg": 79.0,
+   "birth_date": "2001-03-03"
+  },
+  "5100000024": {
+   "name": "キング 開",
+   "height_cm": 185.0,
+   "weight_kg": 90.0,
+   "birth_date": "2000-02-29"
+  },
+  "5100000025": {
+   "name": "兪 龍海",
+   "height_cm": 197.0,
+   "weight_kg": 100.0,
+   "birth_date": "2001-07-09"
+  },
+  "5100000027": {
+   "name": "坂本 聖芽",
+   "height_cm": 182.0,
+   "weight_kg": 82.0,
+   "birth_date": "1999-09-13"
+  },
+  "5100000028": {
+   "name": "野本 大智",
+   "height_cm": 183.0,
+   "weight_kg": 80.0,
+   "birth_date": "1998-06-25"
+  },
+  "5100000030": {
+   "name": "植松 義也",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "1998-12-18"
+  },
+  "5100000031": {
+   "name": "金田 龍弥",
+   "height_cm": 195.0,
+   "weight_kg": 82.0,
+   "birth_date": "2000-09-29"
+  },
+  "5100000032": {
+   "name": "駒沢 颯",
+   "height_cm": 188.0,
+   "weight_kg": 78.0,
+   "birth_date": "1998-04-05"
+  },
+  "5100000033": {
+   "name": "小川 麻斗",
+   "height_cm": 176.0,
+   "weight_kg": 77.0,
+   "birth_date": "2001-08-23"
+  },
+  "5100000034": {
+   "name": "ジャン・ローレンス・ハーパージュニア",
+   "height_cm": 181.0,
+   "weight_kg": 82.0,
+   "birth_date": "2003-02-09"
+  },
+  "5100000035": {
+   "name": "渡部 琉",
+   "height_cm": 193.0,
+   "weight_kg": 95.0,
+   "birth_date": "2000-10-03"
+  },
+  "5100000036": {
+   "name": "高島 紳司",
+   "height_cm": 191.0,
+   "weight_kg": 90.0,
+   "birth_date": "2000-10-13"
+  },
+  "5100000038": {
+   "name": "板橋 真平",
+   "club": "山口パッツファイブ",
+   "height_cm": 168.0,
+   "weight_kg": 70.0,
+   "birth_date": "1998-12-28"
+  },
+  "5100000039": {
+   "name": "上澤 俊喜",
+   "height_cm": 176.0,
+   "weight_kg": 77.0,
+   "birth_date": "1998-06-02"
+  },
+  "5100000040": {
+   "name": "常田 耕平",
+   "height_cm": 186.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-11-06"
+  },
+  "5100000041": {
+   "name": "ワン ウェイジャ",
+   "height_cm": 198.0,
+   "weight_kg": 104.0,
+   "birth_date": "1998-09-03"
+  },
+  "5100000044": {
+   "name": "遠藤 善",
+   "height_cm": 183.0,
+   "weight_kg": 79.0,
+   "birth_date": "1998-11-05"
+  },
+  "5100000046": {
+   "name": "スコット・エサトン",
+   "height_cm": 208.0,
+   "weight_kg": 102.0,
+   "birth_date": "1991-12-26"
+  },
+  "5100000049": {
+   "name": "渡邉 飛勇",
+   "height_cm": 207.0,
+   "weight_kg": 106.0,
+   "birth_date": "1998-12-23"
+  },
+  "5100000050": {
+   "name": "シャキール・ハインズ",
+   "height_cm": 201.0,
+   "weight_kg": 90.0,
+   "birth_date": "1993-03-23"
+  },
+  "5100000055": {
+   "name": "クリストファー・スミス",
+   "height_cm": 195.0,
+   "weight_kg": 102.0,
+   "birth_date": "1994-03-08"
+  },
+  "5100000057": {
+   "name": "デビン・オリバー",
+   "height_cm": 203.0,
+   "weight_kg": 102.0,
+   "birth_date": "1992-07-02"
+  },
+  "5100000062": {
+   "name": "キーファー・ラベナ",
+   "height_cm": 183.0,
+   "weight_kg": 82.0,
+   "birth_date": "1993-10-27"
+  },
+  "5100000063": {
+   "name": "ザック・モーア",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "1997-03-26"
+  },
+  "5100000066": {
+   "name": "木村 圭吾",
+   "height_cm": 188.0,
+   "weight_kg": 82.0,
+   "birth_date": "2000-11-08"
+  },
+  "5100000069": {
+   "name": "レイ・パークスジュニア",
+   "height_cm": 193.0,
+   "weight_kg": 96.0,
+   "birth_date": "1993-02-19"
+  },
+  "5100000076": {
+   "name": "重冨 周希",
+   "club": "ウォルガ湘南",
+   "height_cm": 174.0,
+   "weight_kg": 74.0,
+   "birth_date": "1998-06-09"
+  },
+  "5100000079": {
+   "name": "チェイス・フィーラー",
+   "height_cm": 203.0,
+   "weight_kg": 109.0,
+   "birth_date": "1992-06-10"
+  },
+  "5100000081": {
+   "name": "アイザック・フォトゥ",
+   "height_cm": 203.0,
+   "weight_kg": 108.0,
+   "birth_date": "1993-12-18"
+  },
+  "5100000087": {
+   "name": "トビン マーカス海舟",
+   "height_cm": 198.0,
+   "weight_kg": 93.0,
+   "birth_date": "2001-03-07"
+  },
+  "5100000088": {
+   "name": "ニック・ケイ",
+   "height_cm": 206.0,
+   "weight_kg": 106.0,
+   "birth_date": "1992-08-03"
+  },
+  "5100000090": {
+   "name": "マーク・バートン",
+   "height_cm": 182.0,
+   "weight_kg": 78.0,
+   "birth_date": "1998-01-30"
+  },
+  "51000097": {
+   "name": "阿部 龍星",
+   "height_cm": 183.0,
+   "weight_kg": 80.0,
+   "birth_date": "1995-09-19"
+  },
+  "51000100": {
+   "name": "マックス・ヒサタケ",
+   "height_cm": 203.0,
+   "weight_kg": 105.0,
+   "birth_date": "1998-04-10"
+  },
+  "51000101": {
+   "name": "ライアン・クリーナー",
+   "height_cm": 208.0,
+   "weight_kg": 118.0,
+   "birth_date": "1998-04-24"
+  },
+  "51000102": {
+   "name": "ドワイト・ラモス",
+   "height_cm": 193.0,
+   "weight_kg": 95.0,
+   "birth_date": "1998-09-02"
+  },
+  "51000104": {
+   "name": "マシュー・アキノ",
+   "height_cm": 205.0,
+   "weight_kg": 100.0,
+   "birth_date": "1996-09-28"
+  },
+  "51000108": {
+   "name": "星野 京介",
+   "height_cm": 184.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-06-01"
+  },
+  "51000109": {
+   "name": "小室 昂大",
+   "height_cm": 190.0,
+   "weight_kg": 82.0,
+   "birth_date": "1999-12-04"
+  },
+  "51000110": {
+   "name": "井手 拓実",
+   "height_cm": 174.0,
+   "weight_kg": 72.0,
+   "birth_date": "1999-10-12"
+  },
+  "51000111": {
+   "name": "角田 太輝",
+   "height_cm": 182.0,
+   "weight_kg": 79.0,
+   "birth_date": "1999-09-28"
+  },
+  "51000112": {
+   "name": "二上 耀",
+   "height_cm": 190.0,
+   "weight_kg": 87.0,
+   "birth_date": "1999-04-13"
+  },
+  "51000113": {
+   "name": "飯尾 文哉",
+   "height_cm": 187.0,
+   "weight_kg": 85.0,
+   "birth_date": "2000-06-10"
+  },
+  "51000115": {
+   "name": "川島 聖那",
+   "height_cm": 187.0,
+   "weight_kg": 85.0,
+   "birth_date": "2000-03-14"
+  },
+  "51000116": {
+   "name": "脇 真大",
+   "height_cm": 193.0,
+   "weight_kg": 86.0,
+   "birth_date": "2002-03-11"
+  },
+  "51000117": {
+   "name": "小西 聖也",
+   "height_cm": 184.0,
+   "weight_kg": 80.0,
+   "birth_date": "1999-12-28"
+  },
+  "51000118": {
+   "name": "宮本 一樹",
+   "height_cm": 196.0,
+   "weight_kg": 96.0,
+   "birth_date": "1999-06-17"
+  },
+  "51000119": {
+   "name": "加藤 嵩都",
+   "height_cm": 178.0,
+   "weight_kg": 73.0,
+   "birth_date": "2000-01-15"
+  },
+  "51000121": {
+   "name": "石井 智大",
+   "club": "ウォルガ湘南",
+   "height_cm": 183.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-04-28"
+  },
+  "51000122": {
+   "name": "石橋 侑磨",
+   "height_cm": 190.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-10-21"
+  },
+  "51000123": {
+   "name": "松下 裕汰",
+   "height_cm": 180.0,
+   "weight_kg": 79.0,
+   "birth_date": "1999-05-02"
+  },
+  "51000124": {
+   "name": "宇都宮 陸",
+   "height_cm": 177.0,
+   "weight_kg": 71.0,
+   "birth_date": "2002-12-06"
+  },
+  "51000129": {
+   "name": "髙岡 圭汰朗",
+   "height_cm": 182.0,
+   "weight_kg": 88.0,
+   "birth_date": "1999-06-14"
+  },
+  "51000132": {
+   "name": "横地 聖真",
+   "height_cm": 192.0,
+   "weight_kg": 100.0,
+   "birth_date": "2001-10-03"
+  },
+  "51000133": {
+   "name": "岡島 和真",
+   "height_cm": 171.0,
+   "weight_kg": 71.0,
+   "birth_date": "2003-10-29"
+  },
+  "51000136": {
+   "name": "野﨑 由之",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "2000-02-08"
+  },
+  "51000137": {
+   "name": "上田 隼輔",
+   "height_cm": 188.0,
+   "weight_kg": 80.0,
+   "birth_date": "1999-09-18"
+  },
+  "51000138": {
+   "name": "松本 礼太",
+   "height_cm": 187.0,
+   "weight_kg": 89.0,
+   "birth_date": "1999-09-18"
+  },
+  "51000140": {
+   "name": "今林 萌",
+   "height_cm": 184.0,
+   "weight_kg": 83.0,
+   "birth_date": "1999-08-17"
+  },
+  "51000144": {
+   "name": "ネイサン・ブース",
+   "height_cm": 208.0,
+   "weight_kg": 106.0,
+   "birth_date": "1994-02-03"
+  },
+  "51000145": {
+   "name": "ケリー・ブラックシアー・ジュニア",
+   "height_cm": 208.0,
+   "weight_kg": 116.0,
+   "birth_date": "1997-01-28"
+  },
+  "51000154": {
+   "name": "井手 優希",
+   "club": "山口パッツファイブ",
+   "height_cm": 176.0,
+   "weight_kg": 80.0,
+   "birth_date": "1996-05-26"
+  },
+  "51000156": {
+   "name": "山本 翔太",
+   "height_cm": 188.0,
+   "weight_kg": 85.0,
+   "birth_date": "1999-10-19"
+  },
+  "51000159": {
+   "name": "ジョナサン・ウィリアムズ",
+   "height_cm": 206.0,
+   "weight_kg": 103.0,
+   "birth_date": "1995-05-22"
+  },
+  "51000166": {
+   "name": "ヴィック・ロー",
+   "height_cm": 201.0,
+   "weight_kg": 94.0,
+   "birth_date": "1995-12-19"
+  },
+  "51000167": {
+   "name": "鍵冨 太雅",
+   "height_cm": 195.0,
+   "weight_kg": 89.0,
+   "birth_date": "1999-03-08"
+  },
+  "51000172": {
+   "name": "ジェームズ・ベル",
+   "height_cm": 196.0,
+   "weight_kg": 104.0,
+   "birth_date": "1992-01-07"
+  },
+  "51000174": {
+   "name": "サイモン 拓海",
+   "height_cm": 190.0,
+   "weight_kg": 81.0,
+   "birth_date": "2000-03-10"
+  },
+  "51000177": {
+   "name": "榎田 拓真",
+   "club": "山口パッツファイブ",
+   "height_cm": 184.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-05-22"
+  },
+  "51000180": {
+   "name": "トロイ・マーフィージュニア",
+   "height_cm": 193.0,
+   "weight_kg": 93.0,
+   "birth_date": "2002-11-12"
+  },
+  "51000181": {
+   "name": "イージェイ・モンゴメリー",
+   "height_cm": 208.0,
+   "weight_kg": 111.0,
+   "birth_date": "1999-09-12"
+  },
+  "51000187": {
+   "name": "マシュー・ライト",
+   "height_cm": 193.0,
+   "weight_kg": 94.0,
+   "birth_date": "1991-02-07"
+  },
+  "51000188": {
+   "name": "高橋 快成",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "2003-08-01"
+  },
+  "51000190": {
+   "name": "山崎 凜",
+   "height_cm": 194.0,
+   "weight_kg": 90.0,
+   "birth_date": "2001-03-24"
+  },
+  "51000202": {
+   "name": "内藤 耀悠",
+   "height_cm": 191.0,
+   "weight_kg": 97.0,
+   "birth_date": "2006-01-11"
+  },
+  "51000211": {
+   "name": "ルーズベルト・アダムス",
+   "height_cm": 196.0,
+   "weight_kg": 90.0,
+   "birth_date": "1994-05-22"
+  },
+  "51000216": {
+   "name": "コフィ・コーバーン",
+   "height_cm": 211.0,
+   "weight_kg": 140.0,
+   "birth_date": "1999-09-01"
+  },
+  "51000217": {
+   "name": "満尾 竜次",
+   "height_cm": 192.0,
+   "weight_kg": 87.0,
+   "birth_date": "2001-02-26"
+  },
+  "51000221": {
+   "name": "金本 一真",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "1999-08-10"
+  },
+  "51000222": {
+   "name": "今西 優斗",
+   "height_cm": 180.0,
+   "weight_kg": 75.0,
+   "birth_date": "2006-05-16"
+  },
+  "51000227": {
+   "name": "松崎 裕樹",
+   "height_cm": 192.0,
+   "weight_kg": 95.0,
+   "birth_date": "2000-06-02"
+  },
+  "51000228": {
+   "name": "小川 敦也",
+   "height_cm": 190.0,
+   "weight_kg": 85.0,
+   "birth_date": "2002-06-24"
+  },
+  "51000230": {
+   "name": "武内 理貴",
+   "height_cm": 181.0,
+   "weight_kg": 79.0,
+   "birth_date": "2002-03-17"
+  },
+  "51000231": {
+   "name": "高橋 克実",
+   "height_cm": 180.0,
+   "weight_kg": 78.0,
+   "birth_date": "2000-04-14"
+  },
+  "51000232": {
+   "name": "淺野 ケニー",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "2002-08-16"
+  },
+  "51000233": {
+   "name": "益子 拓己",
+   "height_cm": 186.0,
+   "weight_kg": 82.0,
+   "birth_date": "2000-08-23"
+  },
+  "51000234": {
+   "name": "島谷 怜",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "2000-07-28"
+  },
+  "51000235": {
+   "name": "浅井 修伍",
+   "height_cm": 198.0,
+   "weight_kg": 93.0,
+   "birth_date": "2000-12-08"
+  },
+  "51000236": {
+   "name": "湧川 颯斗",
+   "height_cm": 197.0,
+   "weight_kg": 90.0,
+   "birth_date": "2004-05-02"
+  },
+  "51000239": {
+   "name": "東海林 奨",
+   "height_cm": 193.0,
+   "weight_kg": 85.0,
+   "birth_date": "2001-01-28"
+  },
+  "51000243": {
+   "name": "喜志永 修斗",
+   "height_cm": 181.0,
+   "weight_kg": 83.0,
+   "birth_date": "2000-08-11"
+  },
+  "51000246": {
+   "name": "中田 嵩基",
+   "height_cm": 174.0,
+   "weight_kg": 74.0,
+   "birth_date": "2000-07-11"
+  },
+  "51000249": {
+   "name": "工藤 貴哉",
+   "height_cm": 187.0,
+   "weight_kg": 84.0,
+   "birth_date": "2000-06-16"
+  },
+  "51000251": {
+   "name": "米山 ジャバ 偉生",
+   "height_cm": 190.0,
+   "weight_kg": 95.0,
+   "birth_date": "2002-01-29"
+  },
+  "51000252": {
+   "name": "小針 幸也",
+   "height_cm": 172.0,
+   "weight_kg": 72.0,
+   "birth_date": "1999-05-18"
+  },
+  "51000253": {
+   "name": "佐藤 大介",
+   "height_cm": 195.0,
+   "weight_kg": 93.0,
+   "birth_date": "2000-09-23"
+  },
+  "51000255": {
+   "name": "杉山 裕介",
+   "height_cm": 183.0,
+   "weight_kg": 85.0,
+   "birth_date": "2000-10-11"
+  },
+  "51000259": {
+   "name": "カイ・ソット",
+   "height_cm": 220.0,
+   "weight_kg": 105.0,
+   "birth_date": "2002-05-11"
+  },
+  "51000267": {
+   "name": "金近 廉",
+   "height_cm": 197.0,
+   "weight_kg": 98.0,
+   "birth_date": "2003-03-11"
+  },
+  "51000268": {
+   "name": "アーロン・ヘンリー",
+   "height_cm": 198.0,
+   "weight_kg": 100.0,
+   "birth_date": "1999-08-30"
+  },
+  "51000269": {
+   "name": "アンジェロ・カロイアロ",
+   "height_cm": 203.0,
+   "weight_kg": 102.0,
+   "birth_date": "1989-07-28"
+  },
+  "51000271": {
+   "name": "デイビッド・ダジンスキー",
+   "height_cm": 205.0,
+   "weight_kg": 103.0,
+   "birth_date": "1992-05-26"
+  },
+  "51000272": {
+   "name": "ラポラス・アイヴァナーカス",
+   "height_cm": 208.0,
+   "weight_kg": 107.0,
+   "birth_date": "1998-02-15"
+  },
+  "51000274": {
+   "name": "大橋 大空",
+   "height_cm": 165.0,
+   "weight_kg": 65.0,
+   "birth_date": "1999-04-05"
+  },
+  "51000275": {
+   "name": "ワイリー 光希スカイ",
+   "height_cm": 190.0,
+   "weight_kg": 84.0,
+   "birth_date": "1999-05-27"
+  },
+  "51000278": {
+   "name": "ティム・ソアレス",
+   "height_cm": 211.0,
+   "weight_kg": 107.0,
+   "birth_date": "1997-02-04"
+  },
+  "51000280": {
+   "name": "アンソニー・クレモンズ",
+   "height_cm": 187.0,
+   "weight_kg": 87.0,
+   "birth_date": "1994-08-15"
+  },
+  "51000285": {
+   "name": "四家 魁人",
+   "height_cm": 175.0,
+   "weight_kg": 74.0,
+   "birth_date": "2001-09-25"
+  },
+  "51000286": {
+   "name": "ジャスティン・マッツ",
+   "height_cm": 201.0,
+   "weight_kg": 100.0,
+   "birth_date": "1999-01-04"
+  },
+  "51000287": {
+   "name": "ディー・ジェイ・ステフェンズ",
+   "height_cm": 198.0,
+   "weight_kg": 85.0,
+   "birth_date": "1990-12-19"
+  },
+  "51000294": {
+   "name": "ヴォーディミル・ゲルン",
+   "height_cm": 208.0,
+   "weight_kg": 113.0,
+   "birth_date": "1994-03-25"
+  },
+  "51000296": {
+   "name": "ジョン・ハーラー",
+   "height_cm": 205.0,
+   "weight_kg": 109.0,
+   "birth_date": "1999-07-13"
+  },
+  "51000297": {
+   "name": "アーロン・ホワイト",
+   "height_cm": 206.0,
+   "weight_kg": 104.0,
+   "birth_date": "1992-09-10"
+  },
+  "51000301": {
+   "name": "エージェー・エドゥ",
+   "height_cm": 208.0,
+   "weight_kg": 102.0,
+   "birth_date": "2000-01-01"
+  },
+  "51000304": {
+   "name": "ジャレル・ブラントリー",
+   "height_cm": 201.0,
+   "weight_kg": 108.0,
+   "birth_date": "1996-06-07"
+  },
+  "51000305": {
+   "name": "若野 瑛太",
+   "height_cm": 186.0,
+   "weight_kg": 85.0,
+   "birth_date": "2007-06-13"
+  },
+  "51000307": {
+   "name": "市川 真人",
+   "height_cm": 206.0,
+   "weight_kg": 110.0,
+   "birth_date": "2001-09-20"
+  },
+  "51000311": {
+   "name": "大庭 圭太郎",
+   "height_cm": 173.0,
+   "weight_kg": 75.0,
+   "birth_date": "2002-12-21"
+  },
+  "51000312": {
+   "name": "ザック・オーガスト",
+   "height_cm": 208.0,
+   "weight_kg": 110.0,
+   "birth_date": "1993-07-08"
+  },
+  "51000313": {
+   "name": "ジェイク・レイマン",
+   "height_cm": 206.0,
+   "weight_kg": 95.0,
+   "birth_date": "1994-03-07"
+  },
+  "51000317": {
+   "name": "ヨーリ・チャイルズ",
+   "height_cm": 202.0,
+   "weight_kg": 102.0,
+   "birth_date": "1998-01-13"
+  },
+  "51000318": {
+   "name": "ダラル・ウィリス ジュニア",
+   "height_cm": 206.0,
+   "weight_kg": 103.0,
+   "birth_date": "1996-01-21"
+  },
+  "51000319": {
+   "name": "キャメロン・ジャクソン",
+   "height_cm": 203.0,
+   "weight_kg": 118.0,
+   "birth_date": "1996-02-07"
+  },
+  "51000320": {
+   "name": "ニモ 正義",
+   "height_cm": 198.0,
+   "weight_kg": 91.0,
+   "birth_date": "2005-09-23"
+  },
+  "51000321": {
+   "name": "デレク・パードン",
+   "height_cm": 203.0,
+   "weight_kg": 107.0,
+   "birth_date": "1996-10-01"
+  },
+  "51000322": {
+   "name": "山本 楓己",
+   "height_cm": 177.0,
+   "weight_kg": 77.0,
+   "birth_date": "1998-08-09"
+  },
+  "51000323": {
+   "name": "小玉 大智",
+   "height_cm": 185.0,
+   "weight_kg": 94.0,
+   "birth_date": "2000-06-17"
+  },
+  "51000330": {
+   "name": "関屋 心",
+   "height_cm": 180.0,
+   "weight_kg": 72.0,
+   "birth_date": "2000-07-22"
+  },
+  "51000342": {
+   "name": "阿部 真冴橙",
+   "height_cm": 181.0,
+   "weight_kg": 74.0,
+   "birth_date": "2007-09-06"
+  },
+  "51000343": {
+   "name": "江原 信太朗",
+   "height_cm": 192.0,
+   "weight_kg": 90.0,
+   "birth_date": "2001-08-20"
+  },
+  "51000344": {
+   "name": "永野 威旺",
+   "height_cm": 178.0,
+   "weight_kg": 70.0,
+   "birth_date": "2002-07-07"
+  },
+  "51000345": {
+   "name": "菅原 佳依",
+   "height_cm": 191.0,
+   "weight_kg": 88.0,
+   "birth_date": "2003-02-28"
+  },
+  "51000346": {
+   "name": "蒔苗 勇人",
+   "height_cm": 187.0,
+   "weight_kg": 84.0,
+   "birth_date": "2001-09-24"
+  },
+  "51000349": {
+   "name": "木林 優",
+   "height_cm": 200.0,
+   "weight_kg": 100.0,
+   "birth_date": "2002-03-30"
+  },
+  "51000350": {
+   "name": "菊地 広人",
+   "height_cm": 178.0,
+   "weight_kg": 85.0,
+   "birth_date": "2001-10-05"
+  },
+  "51000351": {
+   "name": "菅野 陸",
+   "height_cm": 178.0,
+   "weight_kg": 68.0,
+   "birth_date": "2006-03-08"
+  },
+  "51000352": {
+   "name": "渡邉 伶音",
+   "height_cm": 206.0,
+   "weight_kg": 100.0,
+   "birth_date": "2006-04-02"
+  },
+  "51000353": {
+   "name": "内尾 聡理",
+   "height_cm": 184.0,
+   "weight_kg": 81.0,
+   "birth_date": "2001-04-12"
+  },
+  "51000354": {
+   "name": "髙木 拓海",
+   "height_cm": 174.0,
+   "weight_kg": 70.0,
+   "birth_date": "2001-07-04"
+  },
+  "51000359": {
+   "name": "黒川 虎徹",
+   "height_cm": 175.0,
+   "weight_kg": 76.0,
+   "birth_date": "2001-04-08"
+  },
+  "51000361": {
+   "name": "元田 大陽",
+   "height_cm": 189.0,
+   "weight_kg": 87.0,
+   "birth_date": "2002-01-17"
+  },
+  "51000362": {
+   "name": "西田 公陽",
+   "height_cm": 184.0,
+   "weight_kg": 83.0,
+   "birth_date": "2001-06-05"
+  },
+  "51000364": {
+   "name": "野口 侑真",
+   "height_cm": 192.0,
+   "weight_kg": 88.0,
+   "birth_date": "2001-09-18"
+  },
+  "51000365": {
+   "name": "佐藤 武",
+   "height_cm": 185.0,
+   "weight_kg": 90.0,
+   "birth_date": "2002-03-05"
+  },
+  "51000366": {
+   "name": "原田 大和",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 184.0,
+   "weight_kg": 90.0,
+   "birth_date": "2002-04-20"
+  },
+  "51000373": {
+   "name": "陳岡 燈生",
+   "height_cm": 185.0,
+   "weight_kg": 86.0,
+   "birth_date": "2001-08-28"
+  },
+  "51000375": {
+   "name": "鍋田 隆征",
+   "height_cm": 175.0,
+   "weight_kg": 74.0,
+   "birth_date": "2001-08-14"
+  },
+  "51000377": {
+   "name": "中谷 衿夢",
+   "height_cm": 178.0,
+   "weight_kg": 80.0,
+   "birth_date": "2001-09-21"
+  },
+  "51000380": {
+   "name": "神田 壮一郎",
+   "club": "ウォルガ湘南",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "2001-06-16"
+  },
+  "51000382": {
+   "name": "游 艾喆",
+   "height_cm": 180.0,
+   "weight_kg": 78.0,
+   "birth_date": "2002-02-14"
+  },
+  "51000383": {
+   "name": "佐藤 巧",
+   "height_cm": 198.0,
+   "weight_kg": 90.0,
+   "birth_date": "2001-12-18"
+  },
+  "51000388": {
+   "name": "岡部 雅大",
+   "height_cm": 184.0,
+   "weight_kg": 77.0,
+   "birth_date": "2002-12-22"
+  },
+  "51000389": {
+   "name": "平 寿哉",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "2005-11-07"
+  },
+  "51000394": {
+   "name": "マイク・コッツァー",
+   "height_cm": 209.0,
+   "weight_kg": 122.0,
+   "birth_date": "1996-12-22"
+  },
+  "51000395": {
+   "name": "アキル・ミッチェル",
+   "height_cm": 206.0,
+   "weight_kg": 106.0,
+   "birth_date": "1992-06-26"
+  },
+  "51000396": {
+   "name": "ライアン・ルーサー",
+   "height_cm": 204.0,
+   "weight_kg": 102.0,
+   "birth_date": "1995-09-10"
+  },
+  "51000400": {
+   "name": "フィン・ディレイニー",
+   "height_cm": 200.0,
+   "weight_kg": 107.0,
+   "birth_date": "1995-08-12"
+  },
+  "51000406": {
+   "name": "ゲイリー・クラーク",
+   "height_cm": 200.0,
+   "weight_kg": 104.0,
+   "birth_date": "1994-11-16"
+  },
+  "51000410": {
+   "name": "マーク・スミス",
+   "height_cm": 193.0,
+   "weight_kg": 102.0,
+   "birth_date": "1999-08-16"
+  },
+  "51000416": {
+   "name": "デイビッド・ヌワバ",
+   "height_cm": 196.0,
+   "weight_kg": 99.0,
+   "birth_date": "1993-01-14"
+  },
+  "51000417": {
+   "name": "チョンディー・ブラウン ジュニア",
+   "height_cm": 195.0,
+   "weight_kg": 98.0,
+   "birth_date": "1998-12-04"
+  },
+  "51000423": {
+   "name": "イデムディア オサセレ",
+   "height_cm": 196.0,
+   "weight_kg": 96.0,
+   "birth_date": "1998-07-21"
+  },
+  "51000425": {
+   "name": "石川 裕大",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "2004-11-24"
+  },
+  "51000426": {
+   "name": "ミッチェル・ライトフット",
+   "height_cm": 203.0,
+   "weight_kg": 102.0,
+   "birth_date": "1997-07-14"
+  },
+  "51000428": {
+   "name": "渡邊 雄太",
+   "height_cm": 206.0,
+   "weight_kg": 98.0,
+   "birth_date": "1994-10-13"
+  },
+  "51000430": {
+   "name": "ディー・ジェイ・ホグ",
+   "height_cm": 207.0,
+   "weight_kg": 108.0,
+   "birth_date": "1996-09-03"
+  },
+  "51000431": {
+   "name": "菅野 ブルース",
+   "height_cm": 200.0,
+   "weight_kg": 98.0,
+   "birth_date": "2003-05-06"
+  },
+  "51000432": {
+   "name": "ミッチェル・ワット",
+   "height_cm": 208.0,
+   "weight_kg": 108.0,
+   "birth_date": "1989-12-14"
+  },
+  "51000434": {
+   "name": "平 凌輝",
+   "height_cm": 188.0,
+   "weight_kg": 98.0,
+   "birth_date": "2002-12-22"
+  },
+  "51000435": {
+   "name": "田中 晴瑛",
+   "height_cm": 178.0,
+   "weight_kg": 76.0,
+   "birth_date": "2003-02-01"
+  },
+  "51000436": {
+   "name": "佐藤 星来",
+   "height_cm": 173.0,
+   "weight_kg": 80.0,
+   "birth_date": "2002-08-11"
+  },
+  "51000439": {
+   "name": "塚本 智裕",
+   "height_cm": 179.0,
+   "weight_kg": 78.0,
+   "birth_date": "2003-04-20"
+  },
+  "51000440": {
+   "name": "富山 仁貴",
+   "height_cm": 195.0,
+   "weight_kg": 98.0,
+   "birth_date": "2003-03-18"
+  },
+  "51000441": {
+   "name": "山内 ジャヘル琉人",
+   "height_cm": 190.0,
+   "weight_kg": 96.0,
+   "birth_date": "2002-12-05"
+  },
+  "51000443": {
+   "name": "平松 克樹",
+   "height_cm": 172.0,
+   "weight_kg": 72.0,
+   "birth_date": "2002-04-25"
+  },
+  "51000444": {
+   "name": "山本 愛哉",
+   "height_cm": 161.0,
+   "weight_kg": 60.0,
+   "birth_date": "2004-03-01"
+  },
+  "51000445": {
+   "name": "新沼 康生",
+   "height_cm": 194.0,
+   "weight_kg": 94.0,
+   "birth_date": "2003-03-03"
+  },
+  "51000446": {
+   "name": "市場 脩斗",
+   "height_cm": 187.0,
+   "weight_kg": 87.0,
+   "birth_date": "2003-02-14"
+  },
+  "51000447": {
+   "name": "佐藤 涼成",
+   "height_cm": 175.0,
+   "weight_kg": 86.0,
+   "birth_date": "2003-07-09"
+  },
+  "51000448": {
+   "name": "野溝 利一",
+   "weight_kg": 69.0,
+   "birth_date": "2003-01-13"
+  },
+  "51000449": {
+   "name": "大森 尊之",
+   "height_cm": 180.0,
+   "weight_kg": 82.0,
+   "birth_date": "2002-08-14"
+  },
+  "51000450": {
+   "name": "保坂 晃毅",
+   "height_cm": 181.0,
+   "weight_kg": 71.0,
+   "birth_date": "2003-02-06"
+  },
+  "51000452": {
+   "name": "長谷川 比源",
+   "height_cm": 202.0,
+   "weight_kg": 85.0,
+   "birth_date": "2005-05-10"
+  },
+  "51000454": {
+   "name": "根本 大",
+   "height_cm": 180.0,
+   "weight_kg": 75.0,
+   "birth_date": "2002-09-11"
+  },
+  "51000457": {
+   "name": "轟 琉維",
+   "height_cm": 169.0,
+   "weight_kg": 71.0,
+   "birth_date": "2004-05-01"
+  },
+  "51000458": {
+   "name": "介川 アンソニー翔",
+   "height_cm": 197.0,
+   "weight_kg": 93.0,
+   "birth_date": "2004-03-30"
+  },
+  "51000461": {
+   "name": "星川 開聖",
+   "height_cm": 194.0,
+   "weight_kg": 100.0,
+   "birth_date": "2004-11-19"
+  },
+  "51000464": {
+   "name": "泉 登翔",
+   "height_cm": 190.0,
+   "weight_kg": 85.0,
+   "birth_date": "2003-07-04"
+  },
+  "51000467": {
+   "name": "瀬川 琉久",
+   "height_cm": 185.0,
+   "weight_kg": 83.0,
+   "birth_date": "2006-08-14"
+  },
+  "51000468": {
+   "name": "前野 幹太",
+   "height_cm": 194.0,
+   "weight_kg": 90.0,
+   "birth_date": "2002-08-12"
+  },
+  "51000470": {
+   "name": "西田 陽成",
+   "height_cm": 185.0,
+   "weight_kg": 82.0,
+   "birth_date": "2002-05-26"
+  },
+  "51000471": {
+   "name": "内藤 英真",
+   "height_cm": 182.0,
+   "weight_kg": 84.0,
+   "birth_date": "2004-12-01"
+  },
+  "51000477": {
+   "name": "坂口 竜也",
+   "height_cm": 182.0,
+   "weight_kg": 77.0,
+   "birth_date": "2001-05-03"
+  },
+  "51000479": {
+   "name": "陳岡 流羽",
+   "height_cm": 188.0,
+   "weight_kg": 93.0,
+   "birth_date": "2003-02-01"
+  },
+  "51000481": {
+   "name": "浅井 英矢",
+   "height_cm": 197.0,
+   "weight_kg": 94.0,
+   "birth_date": "2003-02-28"
+  },
+  "51000483": {
+   "name": "佐野 悠星",
+   "height_cm": 173.0,
+   "weight_kg": 68.0,
+   "birth_date": "2002-09-06"
+  },
+  "51000484": {
+   "name": "間山 柊",
+   "height_cm": 195.0,
+   "weight_kg": 92.0,
+   "birth_date": "2003-01-14"
+  },
+  "51000491": {
+   "name": "伊久江 ロイ英輝",
+   "height_cm": 201.0,
+   "weight_kg": 102.0,
+   "birth_date": "2004-08-26"
+  },
+  "51000494": {
+   "name": "ドゥシャン・リスティッチ",
+   "height_cm": 212.0,
+   "weight_kg": 114.0,
+   "birth_date": "1995-11-27"
+  },
+  "51000496": {
+   "name": "ドンテ・グランタム",
+   "height_cm": 203.0,
+   "weight_kg": 98.0,
+   "birth_date": "1995-03-19"
+  },
+  "51000498": {
+   "name": "小澤 飛悠",
+   "height_cm": 190.0,
+   "weight_kg": 92.0,
+   "birth_date": "2004-10-04"
+  },
+  "51000499": {
+   "name": "ジェイク幸輝・ホルツ",
+   "height_cm": 194.0,
+   "weight_kg": 102.0,
+   "birth_date": "2002-01-03"
+  },
+  "51000500": {
+   "name": "フランシス・ロペス",
+   "height_cm": 193.0,
+   "weight_kg": 88.0,
+   "birth_date": "2003-05-17"
+  },
+  "51000502": {
+   "name": "須藤 タイレル拓",
+   "height_cm": 184.0,
+   "weight_kg": 78.0,
+   "birth_date": "2001-04-06"
+  },
+  "51000505": {
+   "name": "パトリック・ガードナー",
+   "height_cm": 213.0,
+   "weight_kg": 113.0,
+   "birth_date": "1999-06-16"
+  },
+  "51000506": {
+   "name": "ジャック・ナンジ",
+   "height_cm": 212.0,
+   "weight_kg": 111.0,
+   "birth_date": "1999-02-20"
+  },
+  "51000507": {
+   "name": "大久保 友貴",
+   "height_cm": 173.0,
+   "weight_kg": 66.0,
+   "birth_date": "2002-08-13"
+  },
+  "51000508": {
+   "name": "ケニー・マニゴールト",
+   "height_cm": 196.0,
+   "weight_kg": 93.0,
+   "birth_date": "1991-05-22"
+  },
+  "51000515": {
+   "name": "ラウリー・アルキンズ",
+   "height_cm": 196.0,
+   "weight_kg": 102.0,
+   "birth_date": "1997-10-29"
+  },
+  "51000517": {
+   "name": "ナシール・リトル",
+   "height_cm": 199.0,
+   "weight_kg": 100.0,
+   "birth_date": "2000-02-11"
+  },
+  "51000518": {
+   "name": "加藤 ダニエル",
+   "height_cm": 204.0,
+   "weight_kg": 115.0,
+   "birth_date": "2004-08-20"
+  },
+  "51000519": {
+   "name": "ジェイミン・ブレイクフィールド",
+   "height_cm": 203.0,
+   "weight_kg": 103.0,
+   "birth_date": "2000-12-19"
+  },
+  "51000521": {
+   "name": "ヤニー・ウェッツェル",
+   "height_cm": 208.0,
+   "weight_kg": 109.0,
+   "birth_date": "1996-07-08"
+  },
+  "51000524": {
+   "name": "トレイ・ケル",
+   "height_cm": 193.0,
+   "weight_kg": 99.0,
+   "birth_date": "1996-04-05"
+  },
+  "51000525": {
+   "name": "ジェイミー・マロンゾ",
+   "height_cm": 201.0,
+   "weight_kg": 95.0,
+   "birth_date": "1996-07-31"
+  },
+  "51000528": {
+   "name": "マイク・ダウム",
+   "height_cm": 206.0,
+   "weight_kg": 107.0,
+   "birth_date": "1995-10-30"
+  },
+  "51000529": {
+   "name": "スタンリー・ジョンソン",
+   "height_cm": 198.0,
+   "weight_kg": 110.0,
+   "birth_date": "1996-05-29"
+  },
+  "51000530": {
+   "name": "セルジオ・エル ダーウィッチ",
+   "height_cm": 194.0,
+   "weight_kg": 93.0,
+   "birth_date": "1996-07-25"
+  },
+  "51000531": {
+   "name": "ジャレット・カルバー",
+   "height_cm": 198.0,
+   "weight_kg": 88.0,
+   "birth_date": "1999-02-20"
+  },
+  "51000534": {
+   "name": "ノア・ガーリー",
+   "height_cm": 203.0,
+   "weight_kg": 100.0,
+   "birth_date": "1999-08-02"
+  },
+  "51000537": {
+   "name": "ノア・ウォーターマン",
+   "height_cm": 211.0,
+   "weight_kg": 100.0,
+   "birth_date": "2000-04-02"
+  },
+  "51000547": {
+   "name": "中島 三千哉",
+   "height_cm": 179.0,
+   "weight_kg": 73.0,
+   "birth_date": "2002-10-11"
+  },
+  "51000548": {
+   "name": "福島 ハリス慈音ウチェ",
+   "height_cm": 193.0,
+   "weight_kg": 95.0,
+   "birth_date": "2003-12-25"
+  },
+  "51000549": {
+   "name": "横山 悠人",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "2000-12-17"
+  },
+  "51000550": {
+   "name": "松村 竜吾",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "2002-09-13"
+  },
+  "51000552": {
+   "name": "児玉 ジュニア",
+   "height_cm": 178.0,
+   "weight_kg": 75.0,
+   "birth_date": "2006-03-15"
+  },
+  "51000556": {
+   "name": "キム ミンウク",
+   "height_cm": 205.0,
+   "weight_kg": 105.0,
+   "birth_date": "1990-11-05"
+  },
+  "51000559": {
+   "name": "中谷 麻登",
+   "height_cm": 177.0,
+   "weight_kg": 76.0,
+   "birth_date": "2001-09-21"
+  },
+  "51000561": {
+   "name": "デイミアン・ドットソン",
+   "height_cm": 196.0,
+   "weight_kg": 95.0,
+   "birth_date": "1994-05-06"
+  },
+  "51000563": {
+   "name": "松野 遥弥",
+   "height_cm": 190.0,
+   "weight_kg": 83.0,
+   "birth_date": "2003-04-16"
+  },
+  "51000564": {
+   "name": "深水 虎太郎",
+   "height_cm": 187.0,
+   "weight_kg": 82.0,
+   "birth_date": "2008-08-25"
+  },
+  "51000570": {
+   "name": "植田 碧羽",
+   "height_cm": 168.0,
+   "weight_kg": 64.0,
+   "birth_date": "2003-05-26"
+  },
+  "51000575": {
+   "name": "今野 海輝",
+   "height_cm": 179.0,
+   "weight_kg": 79.0,
+   "birth_date": "2003-05-12"
+  },
+  "51000576": {
+   "name": "クエンティン・ミロラ・ブラウン",
+   "height_cm": 208.0,
+   "weight_kg": 111.0,
+   "birth_date": "2000-08-09"
+  },
+  "51000581": {
+   "name": "稲田 貫大",
+   "height_cm": 174.0,
+   "weight_kg": 70.0,
+   "birth_date": "2009-09-20"
+  },
+  "51000583": {
+   "name": "赤間 賢人",
+   "height_cm": 189.0,
+   "weight_kg": 81.0,
+   "birth_date": "2005-06-19"
+  },
+  "51000585": {
+   "name": "西部 秀馬",
+   "height_cm": 189.0,
+   "weight_kg": 87.0,
+   "birth_date": "2003-05-20"
+  },
+  "51000588": {
+   "name": "堀 陽稀",
+   "height_cm": 190.0,
+   "weight_kg": 89.0,
+   "birth_date": "2003-05-13"
+  },
+  "51000589": {
+   "name": "佐古 竜誠",
+   "height_cm": 178.0,
+   "weight_kg": 85.0,
+   "birth_date": "2004-02-26"
+  },
+  "51000590": {
+   "name": "田中 流嘉州",
+   "height_cm": 194.0,
+   "weight_kg": 95.0,
+   "birth_date": "2003-12-11"
+  },
+  "51000591": {
+   "name": "新井 楽人",
+   "height_cm": 190.0,
+   "weight_kg": 90.0,
+   "birth_date": "2004-03-11"
+  },
+  "51000592": {
+   "name": "針間 大知",
+   "height_cm": 185.0,
+   "weight_kg": 89.0,
+   "birth_date": "2003-05-10"
+  },
+  "51000593": {
+   "name": "月岡 熙",
+   "height_cm": 174.0,
+   "weight_kg": 70.0,
+   "birth_date": "2003-10-21"
+  },
+  "51000594": {
+   "name": "佐伯 崚介",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "2003-05-04"
+  },
+  "51000596": {
+   "name": "金友 蓮",
+   "height_cm": 192.0,
+   "weight_kg": 90.0,
+   "birth_date": "2003-10-15"
+  },
+  "51000598": {
+   "name": "J.J・オブライエン",
+   "height_cm": 201.0,
+   "weight_kg": 98.0,
+   "birth_date": "1992-04-08"
+  },
+  "51000599": {
+   "name": "堀田 尚秀",
+   "height_cm": 183.0,
+   "weight_kg": 79.0,
+   "birth_date": "2003-07-31"
+  },
+  "51000600": {
+   "name": "岩屋 頼",
+   "height_cm": 183.0,
+   "weight_kg": 78.0,
+   "birth_date": "2003-04-20"
+  },
+  "51000601": {
+   "name": "ギャリソン・ブルックス",
+   "height_cm": 207.0,
+   "weight_kg": 106.0,
+   "birth_date": "1999-06-29"
+  },
+  "51000603": {
+   "name": "新井 翔太",
+   "height_cm": 172.0,
+   "weight_kg": 72.0,
+   "birth_date": "2004-03-02"
+  },
+  "51000604": {
+   "name": "武富 楓太",
+   "height_cm": 176.0,
+   "weight_kg": 71.0,
+   "birth_date": "2003-11-05"
+  },
+  "51000605": {
+   "name": "佐藤 瑠一シャンドレイ",
+   "height_cm": 174.0,
+   "weight_kg": 72.0,
+   "birth_date": "2010-04-07"
+  },
+  "51000606": {
+   "name": "石川 響太郎",
+   "height_cm": 181.0,
+   "weight_kg": 81.0,
+   "birth_date": "2003-09-27"
+  },
+  "51000609": {
+   "name": "君座 武志",
+   "height_cm": 188.0,
+   "weight_kg": 100.0,
+   "birth_date": "2003-05-04"
+  },
+  "51000611": {
+   "name": "キャメロン・マクガスティ",
+   "height_cm": 197.0,
+   "weight_kg": 88.0,
+   "birth_date": "1997-09-09"
+  },
+  "51000612": {
+   "name": "ゼイビア・スニード",
+   "height_cm": 196.0,
+   "weight_kg": 98.0,
+   "birth_date": "1997-12-21"
+  },
+  "51000613": {
+   "name": "高橋 昌也",
+   "height_cm": 177.0,
+   "weight_kg": 75.0,
+   "birth_date": "2004-01-05"
+  },
+  "51000614": {
+   "name": "小川 大新",
+   "height_cm": 175.0,
+   "weight_kg": 70.0,
+   "birth_date": "2002-12-23"
+  },
+  "51000615": {
+   "name": "アルナルド・トロ",
+   "height_cm": 203.0,
+   "weight_kg": 112.0,
+   "birth_date": "1997-10-28"
+  },
+  "51000616": {
+   "name": "ネルソン・フィリップス",
+   "height_cm": 197.0,
+   "weight_kg": 88.0,
+   "birth_date": "1998-12-15"
+  },
+  "51000617": {
+   "name": "トレス・ティンクル",
+   "height_cm": 203.0,
+   "weight_kg": 102.0,
+   "birth_date": "1996-06-03"
+  },
+  "51000618": {
+   "name": "マックス・フィードラー",
+   "height_cm": 211.0,
+   "weight_kg": 107.0,
+   "birth_date": "2001-02-26"
+  },
+  "51000620": {
+   "name": "ソン ギョチャン",
+   "height_cm": 199.0,
+   "weight_kg": 95.0,
+   "birth_date": "1996-07-03"
+  },
+  "51000621": {
+   "name": "福留 ウィリアム",
+   "club": "ウォルガ湘南",
+   "height_cm": 167.0,
+   "weight_kg": 65.0,
+   "birth_date": "2002-10-16"
+  },
+  "51000622": {
+   "name": "ルーカス・サレー",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "2000-05-01"
+  },
+  "51000623": {
+   "name": "オーティス・フレイジャー",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "2001-01-16"
+  },
+  "51000625": {
+   "name": "ジェイムズ・パルマージュニア",
+   "height_cm": 196.0,
+   "weight_kg": 94.0,
+   "birth_date": "1996-07-31"
+  },
+  "51000627": {
+   "name": "ジェイデン・リディ",
+   "height_cm": 206.0,
+   "weight_kg": 109.0,
+   "birth_date": "1999-07-25"
+  },
+  "51000628": {
+   "name": "ケビン・ラーセン",
+   "height_cm": 208.0,
+   "weight_kg": 112.0,
+   "birth_date": "1993-07-17"
+  },
+  "51000629": {
+   "name": "ユ ミンス",
+   "height_cm": 201.0,
+   "weight_kg": 97.0,
+   "birth_date": "2004-06-18"
+  },
+  "51000630": {
+   "name": "サルダール・カルフーン",
+   "height_cm": 198.0,
+   "weight_kg": 93.0,
+   "birth_date": "1999-08-25"
+  },
+  "51000632": {
+   "name": "ジョーダン・ブラウン",
+   "height_cm": 211.0,
+   "weight_kg": 102.0,
+   "birth_date": "1999-12-04"
+  },
+  "51000633": {
+   "name": "ネイサン・ラシェフスキー",
+   "height_cm": 208.0,
+   "weight_kg": 107.0,
+   "birth_date": "1999-07-19"
+  },
+  "51000634": {
+   "name": "キーガン・レコード",
+   "height_cm": 208.0,
+   "weight_kg": 110.0,
+   "birth_date": "2000-03-14"
+  },
+  "51000635": {
+   "name": "ファーダウス・アイマク",
+   "height_cm": 211.0,
+   "weight_kg": 111.0,
+   "birth_date": "1999-01-06"
+  },
+  "51000637": {
+   "name": "マークイーズ・ボールデン",
+   "height_cm": 211.0,
+   "weight_kg": 113.0,
+   "birth_date": "1998-04-17"
+  },
+  "51000638": {
+   "name": "デメトレ・リバース",
+   "height_cm": 203.0,
+   "weight_kg": 96.0,
+   "birth_date": "1995-12-07"
+  },
+  "51000639": {
+   "name": "マイケル・フィリップス",
+   "height_cm": 203.0,
+   "weight_kg": 100.0,
+   "birth_date": "2002-07-05"
+  },
+  "51000640": {
+   "name": "アレックス・コトフ",
+   "height_cm": 208.0,
+   "weight_kg": 103.0,
+   "birth_date": "1999-05-18"
+  },
+  "51000642": {
+   "name": "マット・コステロ",
+   "height_cm": 208.0,
+   "weight_kg": 111.0,
+   "birth_date": "1993-08-05"
+  },
+  "51000643": {
+   "name": "ブランドン・ランドルフ",
+   "height_cm": 198.0,
+   "weight_kg": 86.0,
+   "birth_date": "1997-09-02"
+  },
+  "51000644": {
+   "name": "タイラー・ワイドマン",
+   "height_cm": 203.0,
+   "weight_kg": 109.0,
+   "birth_date": "1995-11-18"
+  },
+  "51000645": {
+   "name": "ゲイブ・クィラン",
+   "height_cm": 206.0,
+   "weight_kg": 102.0,
+   "birth_date": "2002-09-15"
+  },
+  "51000646": {
+   "name": "チュディアー・バイル",
+   "height_cm": 201.0,
+   "weight_kg": 88.0,
+   "birth_date": "1998-07-07"
+  },
+  "51000647": {
+   "name": "キヨンテ・ジョンソン",
+   "height_cm": 193.0,
+   "weight_kg": 104.0,
+   "birth_date": "2000-05-24"
+  },
+  "51000648": {
+   "name": "ラクラン・オルブリッチ",
+   "height_cm": 208.0,
+   "weight_kg": 107.0,
+   "birth_date": "2003-12-30"
+  },
+  "51000649": {
+   "name": "マイク・エドワーズ",
+   "club": "山口パッツファイブ",
+   "height_cm": 206.0,
+   "weight_kg": 107.0,
+   "birth_date": "1997-05-20"
+  },
+  "51000650": {
+   "name": "チャナティップ・ジャクラワン",
+   "club": "山口パッツファイブ",
+   "height_cm": 204.0,
+   "weight_kg": 113.0,
+   "birth_date": "1997-01-10"
+  },
+  "51000651": {
+   "name": "ベルナルド・ダ・シルバ",
+   "club": "山口パッツファイブ",
+   "height_cm": 206.0,
+   "weight_kg": 98.0,
+   "birth_date": "2000-08-20"
+  },
+  "51000652": {
+   "name": "ヘイデン・ディークハンス",
+   "club": "山口パッツファイブ",
+   "height_cm": 201.0,
+   "weight_kg": 93.0,
+   "birth_date": "2003-04-28"
+  },
+  "51000653": {
+   "name": "ヴィット・ブラウン",
+   "height_cm": 203.0,
+   "weight_kg": 107.0,
+   "birth_date": "1995-07-13"
+  },
+  "51000654": {
+   "name": "テレンス・デイビス",
+   "height_cm": 193.0,
+   "weight_kg": 91.0,
+   "birth_date": "1997-05-16"
+  },
+  "51000655": {
+   "name": "ジェイク・ヴァン・タバーゲン",
+   "height_cm": 201.0,
+   "weight_kg": 91.0,
+   "birth_date": "1998-09-03"
+  },
+  "51000656": {
+   "name": "ジャグシャーンビル・ジャワール",
+   "height_cm": 218.0,
+   "weight_kg": 113.0,
+   "birth_date": "2000-09-05"
+  },
+  "51000658": {
+   "name": "キーボン・ハリス",
+   "height_cm": 196.0,
+   "weight_kg": 98.0,
+   "birth_date": "1997-06-24"
+  },
+  "51000659": {
+   "name": "マーカス・リー",
+   "height_cm": 211.0,
+   "weight_kg": 99.0,
+   "birth_date": "1994-09-14"
+  },
+  "51000660": {
+   "name": "ハリー・フローリング",
+   "height_cm": 211.0,
+   "weight_kg": 113.0,
+   "birth_date": "1998-04-20"
+  },
+  "51000661": {
+   "name": "ブライソン・ウィリアムズ",
+   "height_cm": 203.0,
+   "weight_kg": 103.0,
+   "birth_date": "1998-04-25"
+  },
+  "51000662": {
+   "name": "マーク・アルーホリー",
+   "height_cm": 196.0,
+   "weight_kg": 94.0,
+   "birth_date": "1998-02-22"
+  },
+  "51000663": {
+   "name": "オドゲレル トルガ",
+   "height_cm": 182.0,
+   "weight_kg": 77.0,
+   "birth_date": "2003-06-03"
+  },
+  "51000664": {
+   "name": "アロン・レーガン",
+   "height_cm": 188.0,
+   "weight_kg": 84.0,
+   "birth_date": "2003-04-16"
+  },
+  "51000665": {
+   "name": "ネマニャ・ラドヴィッチ",
+   "height_cm": 208.0,
+   "weight_kg": 113.0,
+   "birth_date": "1991-11-11"
+  },
+  "51000666": {
+   "name": "デクスター・デニス",
+   "height_cm": 196.0,
+   "weight_kg": 95.0,
+   "birth_date": "1999-02-09"
+  },
+  "51000668": {
+   "name": "デヴィン・ウィリアムズ",
+   "height_cm": 206.0,
+   "weight_kg": 116.0,
+   "birth_date": "1994-05-31"
+  },
+  "51000669": {
+   "name": "アルタンゲレル・アズバヤル",
+   "height_cm": 204.0,
+   "weight_kg": 85.0,
+   "birth_date": "2005-03-28"
+  },
+  "51000670": {
+   "name": "リーヴァイ・ランドルフ",
+   "height_cm": 198.0,
+   "weight_kg": 95.0,
+   "birth_date": "1992-10-03"
+  },
+  "51000671": {
+   "name": "ジャオ バイチン",
+   "height_cm": 205.0,
+   "weight_kg": 110.0,
+   "birth_date": "1998-12-19"
+  },
+  "51000673": {
+   "name": "ジョシュ・マッセイ",
+   "height_cm": 198.0,
+   "weight_kg": 91.0,
+   "birth_date": "2000-10-01"
+  },
+  "51000674": {
+   "name": "ダコタ・クイン",
+   "height_cm": 206.0,
+   "weight_kg": 108.0,
+   "birth_date": "1997-01-02"
+  },
+  "51000675": {
+   "name": "アイザイア・リバース",
+   "height_cm": 198.0,
+   "weight_kg": 105.0,
+   "birth_date": "1998-07-28"
+  },
+  "51000676": {
+   "name": "ジャマル・ポップラー",
+   "club": "ヴィアティン三重",
+   "height_cm": 208.0,
+   "weight_kg": 98.0,
+   "birth_date": "1996-02-24"
+  },
+  "51000677": {
+   "name": "ジェイコブ・コナー",
+   "club": "ヴィアティン三重",
+   "height_cm": 208.0,
+   "weight_kg": 93.0,
+   "birth_date": "2004-03-31"
+  },
+  "51000678": {
+   "name": "ブランドン・ウォルターズ",
+   "height_cm": 208.0,
+   "weight_kg": 113.0,
+   "birth_date": "1995-01-19"
+  },
+  "51000679": {
+   "name": "サミュエル・イドウ",
+   "height_cm": 203.0,
+   "weight_kg": 105.0,
+   "birth_date": "1997-04-01"
+  },
+  "51000680": {
+   "name": "ブラントン・チャットフィールド",
+   "height_cm": 208.0,
+   "weight_kg": 118.0,
+   "birth_date": "2001-07-30"
+  },
+  "51000681": {
+   "name": "アミール・シムズ",
+   "height_cm": 203.0,
+   "weight_kg": 111.0,
+   "birth_date": "1999-02-17"
+  },
+  "51000682": {
+   "name": "ブライアン・アンゴラ",
+   "height_cm": 198.0,
+   "weight_kg": 88.0,
+   "birth_date": "1994-04-06"
+  },
+  "51000683": {
+   "name": "デリック・マイケル・エクスザビエロ",
+   "height_cm": 208.0,
+   "weight_kg": 107.0,
+   "birth_date": "2003-04-01"
+  },
+  "51000684": {
+   "name": "タイガ・フォースター",
+   "height_cm": 185.0,
+   "weight_kg": 82.0,
+   "birth_date": "2001-08-14"
+  },
+  "51000685": {
+   "name": "トレダリアス・マカラム",
+   "height_cm": 201.0,
+   "weight_kg": 100.0,
+   "birth_date": "1995-06-04"
+  },
+  "51000686": {
+   "name": "ジェイデン・ガードナー",
+   "height_cm": 201.0,
+   "weight_kg": 106.0,
+   "birth_date": "2000-05-14"
+  },
+  "51000687": {
+   "name": "黃 以喆",
+   "height_cm": 188.0,
+   "weight_kg": 87.0,
+   "birth_date": "2003-11-26"
+  },
+  "51000688": {
+   "name": "ソロモン・ヤング",
+   "height_cm": 203.0,
+   "weight_kg": 110.0,
+   "birth_date": "1998-04-22"
+  },
+  "51000690": {
+   "name": "キャメロン・オリバー",
+   "height_cm": 204.0,
+   "weight_kg": 109.0,
+   "birth_date": "1996-07-11"
+  },
+  "51000691": {
+   "name": "ウィリアム・アルティノ",
+   "height_cm": 211.0,
+   "weight_kg": 111.0,
+   "birth_date": "1992-06-27"
+  },
+  "51000710": {
+   "name": "モハメド-アリ・アブドゥル-ラフマン",
+   "height_cm": 193.0,
+   "weight_kg": 86.0,
+   "birth_date": "1994-09-01"
+  },
+  "51000711": {
+   "name": "ジャック・アンドリュー",
+   "club": "ウォルガ湘南",
+   "height_cm": 208.0,
+   "weight_kg": 110.0,
+   "birth_date": "2001-10-08"
+  },
+  "51000712": {
+   "name": "イブラヒム・ディアビ",
+   "club": "ウォルガ湘南",
+   "height_cm": 193.0,
+   "weight_kg": 98.0,
+   "birth_date": "2001-11-23"
+  },
+  "51000715": {
+   "name": "エルジー・ギル",
+   "height_cm": 203.0,
+   "weight_kg": 95.0,
+   "birth_date": "1994-12-24"
+  },
+  "51000716": {
+   "name": "デモンテ・フラニガン",
+   "height_cm": 201.0,
+   "weight_kg": 109.0,
+   "birth_date": "1995-02-05"
+  },
+  "51000717": {
+   "name": "デジョン・ジャロウ",
+   "height_cm": 196.0,
+   "weight_kg": 84.0,
+   "birth_date": "1998-01-23"
+  },
+  "51000720": {
+   "name": "宮永 颯太",
+   "height_cm": 192.0,
+   "weight_kg": 88.0,
+   "birth_date": "2004-03-09"
+  },
+  "51000721": {
+   "name": "ホアン チウシー",
+   "height_cm": 204.0,
+   "weight_kg": 108.0,
+   "birth_date": "2004-08-10"
+  },
+  "51000723": {
+   "name": "ジャック・クラーク",
+   "height_cm": 208.0,
+   "weight_kg": 100.0,
+   "birth_date": "2000-02-14"
+  },
+  "51000725": {
+   "name": "ハンズ・ヴァンウェーン",
+   "height_cm": 208.0,
+   "weight_kg": 103.0,
+   "birth_date": "1995-02-15"
+  },
+  "51000726": {
+   "name": "ケーシー・プレイサー",
+   "height_cm": 196.0,
+   "weight_kg": 94.0,
+   "birth_date": "1991-05-29"
+  },
+  "51000727": {
+   "name": "渡邉 こはく",
+   "height_cm": 175.0,
+   "weight_kg": 71.0,
+   "birth_date": "2011-07-05"
+  },
+  "51000729": {
+   "name": "アンソニー・ベネット",
+   "height_cm": 203.0,
+   "weight_kg": 111.0,
+   "birth_date": "1993-03-14"
+  },
+  "51000730": {
+   "name": "チェ ジュンヨン",
+   "height_cm": 202.0,
+   "weight_kg": 100.0,
+   "birth_date": "1994-04-04"
+  },
+  "51000731": {
+   "name": "リヴァース 怜央",
+   "height_cm": 192.0,
+   "weight_kg": 87.0,
+   "birth_date": "2004-08-16"
+  },
+  "51000732": {
+   "name": "ニコラス・ホーンズビー",
+   "height_cm": 201.0,
+   "weight_kg": 107.0,
+   "birth_date": "1995-06-21"
+  },
+  "51000733": {
+   "name": "藤田 照瑛",
+   "height_cm": 180.0,
+   "weight_kg": 74.0,
+   "birth_date": "2004-07-08"
+  },
+  "51000734": {
+   "name": "コルビー・ジョーンズ",
+   "height_cm": 198.0,
+   "weight_kg": 94.0,
+   "birth_date": "2002-05-28"
+  },
+  "51000735": {
+   "name": "山本 真輝",
+   "height_cm": 195.0,
+   "weight_kg": 80.0,
+   "birth_date": "2006-01-21"
+  },
+  "51000736": {
+   "name": "ダニールス・スミルノフス",
+   "height_cm": 205.0,
+   "weight_kg": 108.0,
+   "birth_date": "2003-11-22"
+  },
+  "51079": {
+   "name": "權藤 隼斗",
+   "height_cm": 178.0,
+   "weight_kg": 77.0,
+   "birth_date": "2004-12-28"
+  },
+  "51217": {
+   "name": "色摩 尊",
+   "height_cm": 172.0,
+   "weight_kg": 67.0,
+   "birth_date": "2011-04-05"
+  },
+  "52433": {
+   "name": "ジョーダン・ナタイ",
+   "height_cm": 196.0,
+   "weight_kg": 103.0,
+   "birth_date": "1993-03-07"
+  },
+  "52462": {
+   "name": "石橋 永遠",
+   "height_cm": 180.0,
+   "weight_kg": 77.0,
+   "birth_date": "2002-07-28"
+  },
+  "52466": {
+   "name": "下地 秀一郎",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 174.0,
+   "weight_kg": 79.0,
+   "birth_date": "2003-04-07"
+  },
+  "52471": {
+   "name": "髙木 涼",
+   "height_cm": 180.0,
+   "weight_kg": 76.0,
+   "birth_date": "2003-08-30"
+  },
+  "54098": {
+   "name": "福田 健人",
+   "height_cm": 194.0,
+   "weight_kg": 98.0,
+   "birth_date": "2003-08-06"
+  },
+  "54142": {
+   "name": "河野 圭佑",
+   "height_cm": 178.0,
+   "weight_kg": 82.0,
+   "birth_date": "2003-09-16"
+  },
+  "54143": {
+   "name": "内山 晴輝",
+   "height_cm": 184.0,
+   "weight_kg": 84.0,
+   "birth_date": "2007-02-17"
+  },
+  "54145": {
+   "name": "清水 愛葉",
+   "height_cm": 185.0,
+   "weight_kg": 83.0,
+   "birth_date": "2003-07-08"
+  },
+  "55000079": {
+   "name": "平良 宗龍",
+   "height_cm": 183.0,
+   "weight_kg": 81.0,
+   "birth_date": "2006-05-26"
+  },
+  "55000162": {
+   "name": "大森 康瑛",
+   "height_cm": 194.0,
+   "weight_kg": 86.0,
+   "birth_date": "2005-06-29"
+  },
+  "55000567": {
+   "name": "佐取 龍之介",
+   "height_cm": 187.0,
+   "weight_kg": 77.0,
+   "birth_date": "2006-09-30"
+  },
+  "55000578": {
+   "name": "関谷 間",
+   "height_cm": 185.0,
+   "weight_kg": 84.0,
+   "birth_date": "2006-09-08"
+  },
+  "55000589": {
+   "name": "西村 優真",
+   "height_cm": 183.0,
+   "weight_kg": 87.0,
+   "birth_date": "2007-04-24"
+  },
+  "55000957": {
+   "name": "クーリバリ セリンムルタラ",
+   "height_cm": 188.0,
+   "weight_kg": 84.0,
+   "birth_date": "2007-03-04"
+  },
+  "55000974": {
+   "name": "小松 亮太",
+   "height_cm": 188.0,
+   "weight_kg": 85.0,
+   "birth_date": "2008-11-16"
+  },
+  "55000981": {
+   "name": "プラット 聖也",
+   "height_cm": 192.0,
+   "weight_kg": 91.0,
+   "birth_date": "2009-07-26"
+  },
+  "7482": {
+   "name": "吉本 大心",
+   "club": "ヴィアティン三重",
+   "height_cm": 186.0,
+   "weight_kg": 83.0,
+   "birth_date": "2002-04-23"
+  },
+  "8447": {
+   "name": "ベンドラメ 礼生",
+   "height_cm": 183.0,
+   "weight_kg": 83.0,
+   "birth_date": "1993-11-14"
+  },
+  "8448": {
+   "name": "アキ・チェンバース",
+   "height_cm": 191.0,
+   "weight_kg": 90.0,
+   "birth_date": "1990-09-19"
+  },
+  "8452": {
+   "name": "アイラ・ブラウン",
+   "height_cm": 193.0,
+   "weight_kg": 107.0,
+   "birth_date": "1982-08-03"
+  },
+  "8456": {
+   "name": "小島 元基",
+   "height_cm": 181.0,
+   "weight_kg": 83.0,
+   "birth_date": "1994-02-19"
+  },
+  "8462": {
+   "name": "小林 遥太",
+   "height_cm": 178.0,
+   "weight_kg": 77.0,
+   "birth_date": "1991-09-12"
+  },
+  "8463": {
+   "name": "狩野 祐介",
+   "height_cm": 184.0,
+   "weight_kg": 83.0,
+   "birth_date": "1990-04-18"
+  },
+  "8467": {
+   "name": "安藤 誓哉",
+   "height_cm": 181.0,
+   "weight_kg": 81.0,
+   "birth_date": "1992-07-15"
+  },
+  "8468": {
+   "name": "田口 成浩",
+   "height_cm": 184.0,
+   "weight_kg": 86.0,
+   "birth_date": "1990-03-25"
+  },
+  "8469": {
+   "name": "菅澤 紀行",
+   "height_cm": 194.0,
+   "weight_kg": 92.0,
+   "birth_date": "1987-02-03"
+  },
+  "8470": {
+   "name": "谷口 大智",
+   "height_cm": 201.0,
+   "weight_kg": 108.0,
+   "birth_date": "1990-04-15"
+  },
+  "8481": {
+   "name": "片岡 大晴",
+   "height_cm": 184.0,
+   "weight_kg": 80.0,
+   "birth_date": "1985-12-24"
+  },
+  "8482": {
+   "name": "藤井 祐眞",
+   "height_cm": 178.0,
+   "weight_kg": 75.0,
+   "birth_date": "1991-12-23"
+  },
+  "8483": {
+   "name": "晴山 ケビン",
+   "height_cm": 191.0,
+   "weight_kg": 91.0,
+   "birth_date": "1993-01-14"
+  },
+  "8484": {
+   "name": "篠山 竜青",
+   "height_cm": 178.0,
+   "weight_kg": 75.0,
+   "birth_date": "1988-07-20"
+  },
+  "8486": {
+   "name": "野本 建吾",
+   "height_cm": 201.0,
+   "weight_kg": 103.0,
+   "birth_date": "1992-04-25"
+  },
+  "8487": {
+   "name": "辻 直人",
+   "height_cm": 185.0,
+   "weight_kg": 82.0,
+   "birth_date": "1989-09-08"
+  },
+  "8488": {
+   "name": "谷口 光貴",
+   "height_cm": 190.0,
+   "weight_kg": 87.0,
+   "birth_date": "1992-12-18"
+  },
+  "8489": {
+   "name": "鎌田 裕也",
+   "height_cm": 197.0,
+   "weight_kg": 115.0,
+   "birth_date": "1990-05-11"
+  },
+  "8492": {
+   "name": "長谷川 技",
+   "height_cm": 190.0,
+   "weight_kg": 92.0,
+   "birth_date": "1989-07-21"
+  },
+  "8493": {
+   "name": "永吉 佑也",
+   "height_cm": 198.0,
+   "weight_kg": 108.0,
+   "birth_date": "1991-07-14"
+  },
+  "8494": {
+   "name": "須田 侑太郎",
+   "height_cm": 190.0,
+   "weight_kg": 87.0,
+   "birth_date": "1992-01-03"
+  },
+  "8496": {
+   "name": "橋本 晃佑",
+   "height_cm": 203.0,
+   "weight_kg": 105.0,
+   "birth_date": "1993-05-06"
+  },
+  "8497": {
+   "name": "遠藤 祐亮",
+   "height_cm": 186.0,
+   "weight_kg": 87.0,
+   "birth_date": "1989-10-19"
+  },
+  "8498": {
+   "name": "熊谷 尚也",
+   "height_cm": 195.0,
+   "weight_kg": 92.0,
+   "birth_date": "1990-11-16"
+  },
+  "8499": {
+   "name": "渡邉 裕規",
+   "height_cm": 180.0,
+   "weight_kg": 80.0,
+   "birth_date": "1988-03-22"
+  },
+  "8500": {
+   "name": "古川 孝敏",
+   "height_cm": 190.0,
+   "weight_kg": 92.0,
+   "birth_date": "1987-10-20"
+  },
+  "8503": {
+   "name": "宇都 直輝",
+   "height_cm": 191.0,
+   "weight_kg": 90.0,
+   "birth_date": "1991-06-11"
+  },
+  "8504": {
+   "name": "山崎 稜",
+   "height_cm": 183.0,
+   "weight_kg": 82.0,
+   "birth_date": "1992-09-25"
+  },
+  "8507": {
+   "name": "多嶋 朝飛",
+   "height_cm": 173.0,
+   "weight_kg": 73.0,
+   "birth_date": "1988-10-08"
+  },
+  "8510": {
+   "name": "西川 貴之",
+   "height_cm": 196.0,
+   "weight_kg": 92.0,
+   "birth_date": "1992-01-14"
+  },
+  "8516": {
+   "name": "中東 泰斗",
+   "height_cm": 191.0,
+   "weight_kg": 84.0,
+   "birth_date": "1992-06-18"
+  },
+  "8517": {
+   "name": "笹山 貴哉",
+   "height_cm": 180.0,
+   "weight_kg": 77.0,
+   "birth_date": "1993-02-15"
+  },
+  "8520": {
+   "name": "杉本 慶",
+   "height_cm": 184.0,
+   "weight_kg": 82.0,
+   "birth_date": "1992-07-09"
+  },
+  "8522": {
+   "name": "ソウ シェリフ",
+   "height_cm": 201.0,
+   "weight_kg": 90.0,
+   "birth_date": "1992-12-15"
+  },
+  "8529": {
+   "name": "鵤 誠司",
+   "height_cm": 185.0,
+   "weight_kg": 95.0,
+   "birth_date": "1994-01-08"
+  },
+  "8532": {
+   "name": "北川 弘",
+   "height_cm": 183.0,
+   "weight_kg": 75.0,
+   "birth_date": "1991-10-16"
+  },
+  "8538": {
+   "name": "道原 紀晃",
+   "height_cm": 178.0,
+   "weight_kg": 69.0,
+   "birth_date": "1989-09-07"
+  },
+  "8545": {
+   "name": "山口 力也",
+   "club": "山口パッツファイブ",
+   "height_cm": 183.0,
+   "weight_kg": 70.0,
+   "birth_date": "1996-02-25"
+  },
+  "8552": {
+   "name": "渡邊 翔太",
+   "height_cm": 181.0,
+   "weight_kg": 76.0,
+   "birth_date": "1993-06-26"
+  },
+  "8558": {
+   "name": "本多 純平",
+   "height_cm": 190.0,
+   "weight_kg": 88.0,
+   "birth_date": "1988-12-07"
+  },
+  "8568": {
+   "name": "鈴木 達也",
+   "height_cm": 169.0,
+   "weight_kg": 69.0,
+   "birth_date": "1991-03-30"
+  },
+  "8571": {
+   "name": "田渡 修人",
+   "height_cm": 185.0,
+   "weight_kg": 79.0,
+   "birth_date": "1990-01-06"
+  },
+  "8577": {
+   "name": "長谷川 智伸",
+   "height_cm": 183.0,
+   "weight_kg": 82.0,
+   "birth_date": "1990-11-09"
+  },
+  "8578": {
+   "name": "阿部 友和",
+   "club": "ヴィアティン三重",
+   "height_cm": 182.0,
+   "weight_kg": 80.0,
+   "birth_date": "1985-09-02"
+  },
+  "8579": {
+   "name": "マイケル・パーカー",
+   "height_cm": 200.0,
+   "weight_kg": 102.0,
+   "birth_date": "1981-12-05"
+  },
+  "8582": {
+   "name": "荒尾 岳",
+   "height_cm": 198.0,
+   "weight_kg": 113.0,
+   "birth_date": "1987-01-15"
+  },
+  "8583": {
+   "name": "石井 講祐",
+   "height_cm": 182.0,
+   "weight_kg": 85.0,
+   "birth_date": "1987-09-29"
+  },
+  "8584": {
+   "name": "原 修太",
+   "height_cm": 187.0,
+   "weight_kg": 100.0,
+   "birth_date": "1993-12-17"
+  },
+  "8585": {
+   "name": "小野 龍猛",
+   "height_cm": 197.0,
+   "weight_kg": 97.0,
+   "birth_date": "1988-01-06"
+  },
+  "8587": {
+   "name": "橋本 竜馬",
+   "height_cm": 178.0,
+   "weight_kg": 81.0,
+   "birth_date": "1988-05-11"
+  },
+  "8589": {
+   "name": "比江島 慎",
+   "height_cm": 191.0,
+   "weight_kg": 87.0,
+   "birth_date": "1990-08-11"
+  },
+  "8591": {
+   "name": "アイザック・バッツ",
+   "height_cm": 208.0,
+   "weight_kg": 135.0,
+   "birth_date": "1989-05-28"
+  },
+  "8592": {
+   "name": "金丸 晃輔",
+   "height_cm": 192.0,
+   "weight_kg": 88.0,
+   "birth_date": "1989-03-08"
+  },
+  "8593": {
+   "name": "ギャビン・エドワーズ",
+   "height_cm": 206.0,
+   "weight_kg": 112.0,
+   "birth_date": "1988-01-15"
+  },
+  "8594": {
+   "name": "長谷川 智也",
+   "height_cm": 185.0,
+   "weight_kg": 81.0,
+   "birth_date": "1989-04-22"
+  },
+  "8595": {
+   "name": "加藤 寿一",
+   "height_cm": 192.0,
+   "weight_kg": 86.0,
+   "birth_date": "1993-10-05"
+  },
+  "8597": {
+   "name": "市岡 ショーン",
+   "height_cm": 198.0,
+   "weight_kg": 96.0,
+   "birth_date": "1991-04-03"
+  },
+  "8599": {
+   "name": "俊野 佳彦",
+   "height_cm": 188.0,
+   "weight_kg": 88.0,
+   "birth_date": "1992-05-21"
+  },
+  "8608": {
+   "name": "トーマス・ケネディ",
+   "height_cm": 201.0,
+   "weight_kg": 100.0,
+   "birth_date": "1987-05-17"
+  },
+  "8615": {
+   "name": "村上 駿斗",
+   "height_cm": 185.0,
+   "weight_kg": 83.0,
+   "birth_date": "1996-02-17"
+  },
+  "8645": {
+   "name": "五十嵐 圭",
+   "height_cm": 180.0,
+   "weight_kg": 73.0,
+   "birth_date": "1980-05-07"
+  },
+  "8648": {
+   "name": "落合 知也",
+   "club": "しながわシティバスケットボールクラブ",
+   "height_cm": 195.0,
+   "weight_kg": 93.0,
+   "birth_date": "1987-06-18"
+  },
+  "8649": {
+   "name": "ライアン・ロシター",
+   "height_cm": 206.0,
+   "weight_kg": 105.0,
+   "birth_date": "1989-09-14"
+  },
+  "8654": {
+   "name": "津山 尚大",
+   "height_cm": 180.0,
+   "weight_kg": 85.0,
+   "birth_date": "1996-04-16"
+  },
+  "8655": {
+   "name": "岸本 隆一",
+   "height_cm": 176.0,
+   "weight_kg": 75.0,
+   "birth_date": "1990-05-17"
+  },
+  "8656": {
+   "name": "田代 直希",
+   "height_cm": 188.0,
+   "weight_kg": 95.0,
+   "birth_date": "1993-06-24"
+  },
+  "8657": {
+   "name": "喜多川 修平",
+   "height_cm": 185.0,
+   "weight_kg": 85.0,
+   "birth_date": "1985-10-01"
+  },
+  "8658": {
+   "name": "山内 盛久",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1990-03-23"
+  },
+  "8666": {
+   "name": "德川 慎之介",
+   "height_cm": 187.0,
+   "weight_kg": 86.0,
+   "birth_date": "1993-06-10"
+  },
+  "8674": {
+   "name": "村上 慎也",
+   "height_cm": 173.0,
+   "weight_kg": 64.0,
+   "birth_date": "1991-03-05"
+  },
+  "8683": {
+   "name": "相馬 卓弥",
+   "height_cm": 182.0,
+   "weight_kg": 80.0,
+   "birth_date": "1991-07-05"
+  },
+  "8701": {
+   "name": "橋本 拓哉",
+   "height_cm": 188.0,
+   "weight_kg": 88.0,
+   "birth_date": "1994-12-03"
+  },
+  "8712": {
+   "name": "細谷 将司",
+   "height_cm": 173.0,
+   "weight_kg": 72.0,
+   "birth_date": "1989-10-02"
+  },
+  "8722": {
+   "name": "石川 海斗",
+   "height_cm": 170.0,
+   "weight_kg": 72.0,
+   "birth_date": "1990-11-30"
+  },
+  "8726": {
+   "name": "竹内 公輔",
+   "height_cm": 206.0,
+   "weight_kg": 100.0,
+   "birth_date": "1985-01-29"
+  },
+  "8727": {
+   "name": "川嶋 勇人",
+   "height_cm": 186.0,
+   "weight_kg": 83.0,
+   "birth_date": "1990-05-15"
+  },
+  "8734": {
+   "name": "白濱 僚祐",
+   "height_cm": 189.0,
+   "weight_kg": 92.0,
+   "birth_date": "1991-08-29"
+  },
+  "8736": {
+   "name": "藤永 佳昭",
+   "height_cm": 175.0,
+   "weight_kg": 75.0,
+   "birth_date": "1992-04-10"
+  },
+  "8737": {
+   "name": "船生 誠也",
+   "height_cm": 195.0,
+   "weight_kg": 90.0,
+   "birth_date": "1993-12-15"
+  },
+  "8738": {
+   "name": "張本 天傑",
+   "height_cm": 198.0,
+   "weight_kg": 105.0,
+   "birth_date": "1992-01-08"
+  },
+  "8756": {
+   "name": "小野寺 祥太",
+   "height_cm": 182.0,
+   "weight_kg": 82.0,
+   "birth_date": "1994-11-06"
+  },
+  "8839": {
+   "name": "岡本 飛竜",
+   "height_cm": 170.0,
+   "weight_kg": 78.0,
+   "birth_date": "1993-04-20"
+  },
+  "8840": {
+   "name": "寒竹 隼人",
+   "height_cm": 194.0,
+   "weight_kg": 88.0,
+   "birth_date": "1986-08-01"
+  },
+  "9031": {
+   "name": "ザック・バランスキー",
+   "height_cm": 193.0,
+   "weight_kg": 93.0,
+   "birth_date": "1992-12-18"
+  },
+  "9033": {
+   "name": "竹内 譲次",
+   "height_cm": 207.0,
+   "weight_kg": 98.0,
+   "birth_date": "1985-01-29"
+  },
+  "9034": {
+   "name": "松井 啓十郎",
+   "height_cm": 188.0,
+   "weight_kg": 83.0,
+   "birth_date": "1985-10-16"
+  },
+  "9037": {
+   "name": "田中 大貴",
+   "height_cm": 193.0,
+   "weight_kg": 92.0,
+   "birth_date": "1991-09-03"
+  },
+  "9040": {
+   "name": "ダバンテ・ガードナー",
+   "height_cm": 203.0,
+   "weight_kg": 132.0,
+   "birth_date": "1991-09-02"
+  },
+  "9044": {
+   "name": "福澤 晃平",
+   "height_cm": 177.0,
+   "weight_kg": 76.0,
+   "birth_date": "1993-04-02"
+  },
+  "9055": {
+   "name": "富樫 勇樹",
+   "height_cm": 167.0,
+   "weight_kg": 65.0,
+   "birth_date": "1993-07-30"
+  },
+  "9063": {
+   "name": "ジョシュ・ハレルソン",
+   "height_cm": 208.0,
+   "weight_kg": 125.0,
+   "birth_date": "1989-02-12"
+  },
+  "9218": {
+   "name": "兒玉 貴通",
+   "height_cm": 166.0,
+   "weight_kg": 70.0,
+   "birth_date": "1992-06-11"
+  },
+  "9234": {
+   "name": "伊藤 良太",
+   "club": "ウォルガ湘南",
+   "height_cm": 178.0,
+   "weight_kg": 82.0,
+   "birth_date": "1992-07-23"
+  },
+  "9246": {
+   "name": "髙橋 幸大",
+   "height_cm": 178.0,
+   "weight_kg": 75.0,
+   "birth_date": "1991-11-21"
+  },
+  "9259": {
+   "name": "エドワード・モリス",
+   "height_cm": 203.0,
+   "weight_kg": 108.0,
+   "birth_date": "1984-05-04"
+  },
+  "9262": {
+   "name": "大金 広弥",
+   "height_cm": 180.0,
+   "weight_kg": 74.0,
+   "birth_date": "1989-12-21"
+  },
+  "9264": {
+   "name": "後藤 翔平",
+   "height_cm": 180.0,
+   "weight_kg": 85.0,
+   "birth_date": "1992-08-05"
+  },
+  "9269": {
+   "name": "高松 勇介",
+   "club": "ヴィアティン三重",
+   "height_cm": 169.0,
+   "weight_kg": 68.0,
+   "birth_date": "1991-01-30"
+  },
+  "9279": {
+   "name": "五十嵐 貴志",
+   "height_cm": 196.0,
+   "weight_kg": 95.0,
+   "birth_date": "1990-02-10"
+  },
+  "9283": {
+   "name": "小阪 彰久",
+   "height_cm": 198.0,
+   "weight_kg": 102.0,
+   "birth_date": "1992-02-22"
+  },
+  "9329": {
+   "name": "渡辺 竜之佑",
+   "height_cm": 189.0,
+   "weight_kg": 90.0,
+   "birth_date": "1994-08-24"
+  },
+  "9345": {
+   "name": "ウィリアムス ニカ",
+   "height_cm": 203.0,
+   "weight_kg": 111.0,
+   "birth_date": "1987-07-09"
+  },
+  "9348": {
+   "name": "古野 拓巳",
+   "height_cm": 178.0,
+   "weight_kg": 87.0,
+   "birth_date": "1993-02-20"
+  },
+  "9365": {
+   "name": "田口 暖",
+   "height_cm": 171.0,
+   "weight_kg": 65.0,
+   "birth_date": "1997-02-01"
+  },
+  "9369": {
+   "name": "河田 チリジ",
+   "height_cm": 208.0,
+   "weight_kg": 122.0,
+   "birth_date": "1989-06-10"
+  },
+  "9399": {
+   "name": "山田 安斗夢",
+   "height_cm": 181.0,
+   "weight_kg": 81.0,
+   "birth_date": "1998-02-21"
+  },
+  "9402": {
+   "name": "藤田 浩司",
+   "height_cm": 190.0,
+   "weight_kg": 80.0,
+   "birth_date": "1992-10-23"
+  },
+  "9405": {
+   "name": "森川 正明",
+   "height_cm": 191.0,
+   "weight_kg": 86.0,
+   "birth_date": "1992-03-07"
+  },
+  "9432": {
+   "name": "チュクゥディエベレ・マドゥアバム",
+   "height_cm": 206.0,
+   "weight_kg": 119.0,
+   "birth_date": "1991-03-19"
+  },
+  "9435": {
+   "name": "カイル・リチャードソン",
+   "height_cm": 198.0,
+   "weight_kg": 101.0,
+   "birth_date": "1991-04-17"
+  },
+  "9489": {
+   "name": "並里 成",
+   "height_cm": 172.0,
+   "weight_kg": 72.0,
+   "birth_date": "1989-08-07"
+  }
+ }
+}
