@@ -273,6 +273,32 @@ class PossessionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unsupported technical FT context"):
                     normalize(rows[:3] + [dict(rows[3], **changed)] + rows[4:])
 
+    def test_technical_after_offensive_foul_and_turnover_506720(self):
+        from scripts.possession_adapter import audit, normalize
+        rows = [dict(ActionCD1=c, HomeAway=h, Period=2, RestTime=t, PlayText=label)
+                for c,h,t,label in [
+                    (4,1,"9:46",""),
+                    (23,2,"9:29","オフェンスファウル フリースローオンファウル0"),
+                    (13,2,"9:29","ターンオーバー"),
+                    (91,2,"9:29","テクニカルファウル フリースローオンファウル1"),
+                    (7,1,"9:29",""),
+                    (4,1,"9:17",""),
+                    (83,0,"0:00",""),
+                ]]
+        self.assertEqual(audit(rows, {"home":5,"away":0})["possessions"],
+                         {"home":2,"away":1})
+        self.assertEqual(sum(e.get("technical_ft", False) for e in normalize(rows)),1)
+        for label,bad in {
+            "different inbound team":(5,{"HomeAway":2}),
+            "unpaired foul":(1,{"ActionCD1":22}),
+            "different clock for turnover":(2,{"RestTime":"9:30"}),
+        }.items():
+            with self.subTest(label=label):
+                i,change=bad
+                modified=[dict(r, **change) if j==i else r for j,r in enumerate(rows)]
+                with self.assertRaisesRegex(ValueError, "Unsupported technical FT context"):
+                    normalize(modified)
+
     def test_technical_then_resumption_after_same_clock_zero_award_foul(self):
         from scripts.possession_adapter import audit, normalize
 
