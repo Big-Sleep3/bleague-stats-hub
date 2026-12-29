@@ -5,10 +5,10 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:#191a1b;font:15px/1.55 system-ui,sans-serif}
 main,header div{max-width:1280px;margin:auto;padding:18px}header{background:#171819;color:white;border-bottom:4px solid #dfb843}a{color:inherit}header a{color:#f6d46b;font-weight:700;text-decoration:none}
 h1{font-size:clamp(24px,4vw,38px);margin:8px 0}header p{margin:0;color:#dedede}button,select,input{font:inherit;color:inherit;border:1px solid #bbb;border-radius:6px;background:#fff;padding:8px;max-width:100%;min-height:42px}button{cursor:pointer;background:#f2cb59;border-color:#deb842;font-weight:700;color:#181818}
-label{display:grid;gap:5px;font-weight:600;min-width:0}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#min{width:92px}.panel{background:white;border:1px solid #deded8;border-radius:10px;padding:14px;margin-bottom:14px}
+input,select{min-width:0;width:100%}label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:600;min-width:0}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#min{width:92px}.panel{background:white;border:1px solid #deded8;border-radius:10px;padding:14px;margin-bottom:14px}
 #scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}th,td{padding:10px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}th{position:sticky;top:0;background:#242525;color:white;z-index:2}
 td:first-child,th:first-child{white-space:normal;text-align:left;position:sticky;left:0;min-width:clamp(138px,38vw,330px);max-width:360px}td:first-child{background:inherit}th:first-child{z-index:3}tr{background:white}tbody tr:nth-child(even){background:#f7f7f4}tbody tr:hover{background:#fef4d3}.pos{color:#056956}.neg{color:#ad3434}#status{font-weight:700}small{color:#595959;font-size:13px}#lang{float:right}#links{display:flex;gap:16px;flex-wrap:wrap}button:disabled{opacity:.45}
-@media(max-width:620px){main,header div{padding:12px}.filters{display:grid;grid-template-columns:1fr 1fr}.wide{grid-column:span 2}.panel{padding:10px}td,th{padding:8px;font-size:13px}#min{width:100%}}
+@media(max-width:620px){main,header div{padding:12px;overflow-wrap:anywhere}.filters>*{min-width:0}.filters select{width:100%;text-overflow:ellipsis}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:span 2}.panel{padding:10px}td,th{padding:8px;font-size:13px}#min{width:100%}}
 </style>
 <header><div><button id="lang">EN</button><a id="back" href="lineup-preview.html">← LINEUP ANALYTICS</a><h1>GAME LINEUPS <span style="color:#f2cb59">β</span></h1><p id="lead"></p></div></header>
 <main>
@@ -85,7 +85,21 @@ function compute(g,n,inc,exc){
  });
  return [...groups.values()].map(({group,items})=>metrics(group.map(nameOf).join(' / '),sum(items)));
 }
-function nameOf(p){return en?english.get($('club').value+'|'+p)||p:p}
+// Retain the raw player key for grouping, even after a mid-season move.
+// Verified on the league roster pages https://www.bleague.jp/roster_detail/?PlayerID={id}
+const historical=new Map([
+ ['12607',['クリストファー・オリビエ','Christopher Olivier']],
+ ['51000374',['ルーク・メイ','Luke Maye']],
+ ['51000641',['ネイト・ウィリアムズ','Nate Williams']],
+ ['9432',['チュクゥディエベレ・マドゥアバム','Chukwudiebere Maduabum']],
+ ['51000491',['伊久江ロイ英輝','Roy Hideki Igwe']],
+ ['18478',['久岡幸太郎','Kotaro Hisaoka']],
+ ['32952',['パブロ・アギラール','Pablo Aguilar']]
+]);
+function nameOf(p){
+ if(historical.has(p))return historical.get(p)[Number(en)];
+ return en?english.get($('club').value+'|'+p)||english.get(p)||p:p;
+}
 function options(id,pairs,old){
  const el=$(id);el.replaceChildren(...pairs.map(([v,t])=>new Option(t,v)));
  if(pairs.some(([v])=>String(v)===old))el.value=old;
@@ -142,7 +156,10 @@ async function start(){
  const [m,box,stats]=await Promise.all([read('lineup-reference/manifest.json'),read('data/defense-games.json'),read('data/stats.json').catch(()=>({players:[]}))]);
  const res=await fetch('lineup-reference/full-game-ratings.html?run='+encodeURIComponent(m.source_run),{cache:'no-store'});check(res.ok);
  fixtures=parse(await res.text(),m,box);manifest=m;
- for(const p of stats.players)if(p.name_en)english.set(p.club+'|'+p.name,p.name_en);
+ for(const p of stats.players)if(p.name_en){
+  english.set(p.club+'|'+p.name,p.name_en);
+  english.set(p.name,english.has(p.name)&&english.get(p.name)!==p.name_en?null:p.name_en);
+ }
  setup();
  $('lang').onclick=()=>{en=!en;setup()};
  $('club').onchange=()=>setup(true);$('game').onchange=()=>{$('inc').value=$('exc').value='';setup()};
