@@ -175,8 +175,11 @@ function renderNotices(){
  const events=(notices?.events||[]).filter(r=>(!filters.category||filters.category===r.category)&&(!filters.club.length||filters.club.includes(r.club))&&norm([r.name,r.club,ContractDisplay.club(r.club,'en')].join(' ')).includes(norm(filters.query)));
  $('#moves').hidden=!events.length;
  if(!events.length)return;
- $('#movesTitle').textContent=tr('自由交渉選手の公示・抹消（B.PREMIER・B.ONE 10/2〜12/28）','Free agent list changes (B.PREMIER and B.ONE, Oct 2–Dec 28)')+' · '+events.length+' ▾';
- $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 2026-12-28 時点','League list as of Dec 28, 2026')+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。現在の獲得可否は要確認。','Listed / former team / player / effective date. Check current availability separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+(r.removed&&r.reason==='re_signed'?' · <strong>'+esc(r.removed)+' '+tr('リスト抹消（同クラブと契約）','Removed from list (signed with same club)')+'</strong>':'')+'</div>').join('');
+ const first=notices.events.map(e=>e.announced).sort()[0], last=notices.published;
+ const fmt=(iso,locale,year=false)=>new Date(iso+'T00:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',year:year?'numeric':undefined,month:locale==='ja-JP'?'numeric':'short',day:'numeric'});
+ const range=(locale,sep)=>fmt(first,locale,first.slice(0,4)!==last.slice(0,4))+sep+fmt(last,locale);
+ $('#movesTitle').textContent=tr('自由交渉選手の公示・抹消（B.PREMIER・B.ONE '+range('ja-JP','〜')+'）','Free agent list changes (B.PREMIER and B.ONE, '+range('en-US','–')+')')+' · '+events.length+' ▾';
+ $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 '+esc(last)+' 時点','League list as of '+fmt(last,'en-US',true))+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。現在の獲得可否は要確認。','Listed / former team / player / effective date. Check current availability separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+(r.removed&&r.reason==='re_signed'?' · <strong>'+esc(r.removed)+' '+tr('リスト抹消（同クラブと契約）','Removed from list (signed with same club)')+'</strong>':'')+'</div>').join('');
 }
 function render(){
  renderNotices();
