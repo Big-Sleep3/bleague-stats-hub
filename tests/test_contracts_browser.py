@@ -132,7 +132,11 @@ class ContractTests(unittest.TestCase):
    self.assertEqual(len({p['club'] for p in players}),25)
    self.assertEqual(page.evaluate("filtered.filter(p=>p.G>0).length"),len(players))
    self.assertTrue(page.evaluate("filtered.every(p=>p.openingStatus!=='post_opening'||!p.contract)"))
-   self.assertIn('9',page.locator('#movesTitle').inner_text())
+   latest=max((ROOT/'contracts').glob('notices-????????.json'))
+   moves=[e['name'] for e in json.loads(latest.read_text())['events'] if e['category']=='B.ONE']
+   self.assertTrue(moves)
+   self.assertTrue(page.locator('#movesTitle').inner_text().endswith(f' · {len(moves)} ▾'))
+   self.assertCountEqual(page.locator('#movesBody > div > strong:first-of-type').all_text_contents(),moves)
    page.locator('#query').fill('Tsukamoto')
    self.assertIn('福井',page.locator('#results').inner_text())
    page.locator('#query').fill('')
