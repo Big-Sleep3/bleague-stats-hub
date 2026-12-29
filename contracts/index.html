@@ -108,7 +108,7 @@ function agentInfo(p,detail=false){
  const person=names?names.split(' / ').map((n,i)=>link(i?a.secondAgentSource:a.agentSource,n)).join(' / ')+(a.agentAsOf?' ('+esc(a.agentAsOf)+')':''):t('unknown');
  const attribution=a.listing==='RealGM'?'<div class="small">'+tr('RealGM掲載 · 国内窓口は要確認','RealGM listing · Japan role unverified')+'</div>':'';
  return link(a.source,a.agency)+'<div class="small">'+tr('担当','Agent')+' · '+person+'</div>'+attribution+
-  (detail?'<div class="small">'+tr('公開情報の確認日 ','Sources checked ')+esc(a.checked)+' · '+tr('現在の代理権は要確認','Confirm current representation')+'</div>':'');
+  (detail?'<div class="small">'+tr('代理店確認 ','Agency checked ')+esc(a.agencyChecked||a.checked)+(a.agent?' · '+tr('担当確認 ','Agent checked ')+esc(a.agentChecked||a.checked):'')+' · '+tr('現在の代理権は要確認','Confirm current representation')+'</div>':'');
 }
 function optionsForFilters(){
  $('#agentTitle').textContent=tr('代理店 / 代理人','AGENCY / AGENT');
@@ -175,8 +175,8 @@ function renderNotices(){
  const events=(notices?.events||[]).filter(r=>(!filters.category||filters.category===r.category)&&(!filters.club.length||filters.club.includes(r.club))&&norm([r.name,r.club,ContractDisplay.club(r.club,'en')].join(' ')).includes(norm(filters.query)));
  $('#moves').hidden=!events.length;
  if(!events.length)return;
- $('#movesTitle').textContent=tr('自由交渉リスト掲載分（11/16〜12/25公示）','Free agent notices (Nov 16–Dec 25)')+' · '+events.length+' ▾';
- $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 2026-12-25 時点','League list as of Dec 25, 2026')+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。開幕時点の契約表とは別に掲載。','Listed / former team / player / effective date. Opening terms shown separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+'</div>').join('');
+ $('#movesTitle').textContent=tr('自由交渉選手の公示・抹消（B.PREMIER・B.ONE 10/2〜12/28）','Free agent list changes (B.PREMIER and B.ONE, Oct 2–Dec 28)')+' · '+events.length+' ▾';
+ $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 2026-12-28 時点','League list as of Dec 28, 2026')+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。現在の獲得可否は要確認。','Listed / former team / player / effective date. Check current availability separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+(r.removed&&r.reason==='re_signed'?' · <strong>'+esc(r.removed)+' '+tr('リスト抹消（同クラブと契約）','Removed from list (signed with same club)')+'</strong>':'')+'</div>').join('');
 }
 function render(){
  renderNotices();
@@ -196,9 +196,9 @@ function show(id){
 }
 function closeDetail(){detailId=null;$('#overlay').classList.remove('open');document.body.style.overflow=''}
 function exportCsv(){
- const keys=['category','club','name','name_en','number','openingStatus','pos','G','PPG','3FG%','APG','contractYears','startYear','endYear','options','announcement','source','sourceType','notes','agency','agencySource','agent','agentEn','agentAsOf','agentSource','representationChecked','representationListing','secondAgentSource'];
+ const keys=['category','club','name','name_en','number','openingStatus','pos','G','PPG','3FG%','APG','contractYears','startYear','endYear','options','announcement','source','sourceType','notes','agency','agencySource','agent','agentEn','agentAsOf','agentSource','representationChecked','representationListing','secondAgentSource','agencyChecked','agentChecked'];
  const quote=v=>{let s=String(v??'');if(/^[=+@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- const data=[keys.join(','),...filtered.map(p=>{const c=p.contract||{};const a=p.rep||{};const v={...p,agency:a.agency,agencySource:a.source,agent:a.agent,agentEn:a.agentEn,agentAsOf:a.agentAsOf,agentSource:a.agentSource,representationChecked:a.checked,representationListing:a.listing,secondAgentSource:a.secondAgentSource,name_en:p.verifiedNameEn,contractYears:c.totalYears,startYear:c.startYear,endYear:c.endYear,options:options(p.contract),announcement:c.announced,source:c.source,sourceType:c.sourceType,notes:c.note};return keys.map(key=>quote(v[key])).join(',')})].join('\r\n');
+ const data=[keys.join(','),...filtered.map(p=>{const c=p.contract||{};const a=p.rep||{};const v={...p,agency:a.agency,agencySource:a.source,agent:a.agent,agentEn:a.agentEn,agentAsOf:a.agentAsOf,agentSource:a.agentSource,representationChecked:a.checked,representationListing:a.listing,agencyChecked:a.agencyChecked||a.checked,agentChecked:a.agent?(a.agentChecked||a.checked):'',secondAgentSource:a.secondAgentSource,name_en:p.verifiedNameEn,contractYears:c.totalYears,startYear:c.startYear,endYear:c.endYear,options:options(p.contract),announcement:c.announced,source:c.source,sourceType:c.sourceType,notes:c.note};return keys.map(key=>quote(v[key])).join(',')})].join('\r\n');
  const blob=new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='bleague-contract-hub-2026-27.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
 }
 async function init(){
@@ -210,7 +210,7 @@ async function init(){
   const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
   const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
   const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
-  notices=await fetch('./notices-20261225.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  notices=await fetch('./notices-20261228.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const one=await fetch('./b-one.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const bo=one?.season===stats.season&&one.category==='B.ONE'&&Array.isArray(one.players)?one.players.map(p=>({...p,category:'B.ONE'})):[];
   const allStats=[...stats.players,...bo];
