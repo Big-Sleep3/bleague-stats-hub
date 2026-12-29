@@ -24,7 +24,7 @@ def clock_only(rows):
     clean=[r for r in rows if integer(r['ActionCD1']) not in made]
     starters,events=normalize({'PlayByPlays':clean})
     active={s:set(v) for s,v in starters.items()}
-    alerts=[]
+    alerts=[];shots=[]
     def key(r):return (integer(r['Period']),-clock_seconds(r['RestTime']),integer(r['No']))
     ordered=sorted(rows,key=key)
     for (q,neg),group in groupby(ordered,key=lambda r:key(r)[:2]):
@@ -37,20 +37,22 @@ def clock_only(rows):
                 else:active[side].discard(player)
             elif code in made:
                 bad=[s for s in SIDES if len(active[s])!=5 or (s==side and player not in active[s])]
+                shots.append([q,-neg,SIDES.index(side),made[code],[sorted(active[s]) if s not in bad else None for s in SIDES]])
                 if bad:
                     alerts.append(dict(q=q,clock=-neg,sides=[SIDES.index(s) for s in bad],
                                        scorer=player,points=made[code],sizes=[len(active[s]) for s in SIDES]))
     check(alerts,'no evidence for clock-only scope')
-    return starters,events,alerts
+    return starters,events,alerts,shots
 
 def inspect_game(g,raw):
     check(str(raw['Game']['ScheduleKey'])==str(g['game_id']),'identity')
     rows=raw['PlayByPlays']
-    alerts=[]
+    alerts=[];shots=[]
     try:starters,events=normalize(raw)
     except ValueError as exc:
         if not str(exc).startswith(('Scorer not on court','Unpaired substitution')):raise
-        starters,events,alerts=clock_only(rows)
+        starters,events,alerts,shots=clock_only(rows)
+        check(all(sum(r[3] for r in shots if r[2]==i)==g[s]['box']['PTS'] for i,s in enumerate(SIDES)),'raw points mismatch')
         print('CLOCK_ONLY',g['game_id'],alerts,flush=True)
     periods=max(integer(r['Period']) for r in rows)
     lengths=[600]*4+[300]*(periods-4)
@@ -89,7 +91,7 @@ def inspect_game(g,raw):
         batch.append(sum(len(e[3]) for e in trace if e[2]==i and len(e)==5))
     maximum=max((abs(v) for _,_,d in deltas for v in d.values()),default=0)
     scope='review' if maximum>1 else 'unbalanced' if any(sum(d.values()) for _,_,d in deltas) else 'near' if maximum else 'exact'
-    return dict(scope=scope,alerts=alerts,counts=counts,net_changes=batch,starters=[starters[s] for s in SIDES],events=trace,periods=periods,deltas=deltas)
+    return dict(scope=scope,shots=shots,alerts=alerts,counts=counts,net_changes=batch,starters=[starters[s] for s in SIDES],events=trace,periods=periods,deltas=deltas)
 
 def process(g):
     gid=str(g['game_id'])
@@ -122,7 +124,7 @@ def main():
     old={}
     if prior.get('digest')==digest and '--retry' in sys.argv:
         for g in prior['games']:
-            if g['scope']=='blocked':continue
+            if g['scope']=='blocked' or g.get('alerts'):continue
             pack=json.loads((DEST/(g['date'][:7]+'.json')).read_text())
             check(pack['digest']==digest,'prior revision')
             old[g['id']]={**g,**pack['records'][g['id']]}
@@ -141,7 +143,7 @@ def main():
     groups=defaultdict(dict)
     for g in games:
         if 'events' in g:
-            groups[g['date'][:7]][g['id']]=dict(events=g.pop('events'),starters=g.pop('starters'))
+            groups[g['date'][:7]][g['id']]=dict(events=g.pop('events'),starters=g.pop('starters'),shots=g.pop('shots',[]))
     for month,group in groups.items():write(DEST/(month+'.json'),dict(digest=digest,records=group))
     write(file,dict(digest=digest,games=games))
 if __name__=='__main__':main()
