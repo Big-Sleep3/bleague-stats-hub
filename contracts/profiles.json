@@ -1411,7 +1411,8 @@
    "club": "東京ユナイテッドバスケットボールクラブ",
    "height_cm": 196,
    "weight_kg": 102.0,
-   "birth_date": "1999-03-27"
+   "birth_date": "1999-03-27",
+   "registration": "コンゴ民主共和国"
   },
   "39533": {
    "name": "石川 晴道",
@@ -1482,7 +1483,8 @@
    "name": "クベマ スティーブ",
    "height_cm": 203,
    "weight_kg": 110.0,
-   "birth_date": "2001-08-18"
+   "birth_date": "2001-08-18",
+   "registration": "コンゴ民主共和国"
   },
   "42537": {
    "name": "元澤 誠",
@@ -1707,7 +1709,8 @@
    "name": "ジャンピエール・ムトンボ",
    "height_cm": 206,
    "weight_kg": 110.0,
-   "birth_date": "2002-11-27"
+   "birth_date": "2002-11-27",
+   "registration": "コンゴ民主共和国"
   },
   "49517": {
    "name": "オリバー・シュウ",
@@ -4098,6 +4101,14 @@
    "weight_kg": 113.0,
    "birth_date": "2000-09-05",
    "registration": "インド"
+  },
+  "51000657": {
+   "name": "エリック・パスカル",
+   "club": "バンビシャス奈良",
+   "registration": "アメリカ合衆国",
+   "height_cm": 198,
+   "weight_kg": 115.0,
+   "birth_date": "1996-11-04"
   },
   "51000658": {
    "name": "キーボン・ハリス",
