@@ -1,0 +1,39 @@
+name: Full-season substitution audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/checks/substitution_audit.py', '.github/workflows/substitution-audit.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Refresh lineup reference beta']
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: full-season-substitution-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 .github/checks/substitution_audit.py ${{ github.event_name == 'workflow_run' && '--changed-only' || '' }}
+      - name: Save validated substitution traces
+        run: |
+          git add substitutions/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh substitution timelines and BOX clock comparisons'
+          for i in 1 2 3; do
+            git pull --rebase origin main
+            PYTHONPATH=scripts python3 -c 'from lineup_reference_refresh_gate import official_games;import json,pathlib;assert official_games(pathlib.Path("."))[1]==json.load(open("substitutions/index.json"))["digest"]'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 4
+          done
+          exit 1
