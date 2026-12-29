@@ -13,6 +13,15 @@
 .backdrop{display:none;position:fixed;inset:0;z-index:20;background:#11293caa;justify-content:flex-end}.backdrop.open{display:flex}.drawer{background:white;width:min(590px,100%);height:100vh;overflow:auto;box-shadow:-20px 0 50px #17304144}.drawer-head{padding:24px;background:var(--navy);color:#fff}.drawer-head h2{margin:5px 0;font-size:25px}.drawer-head small{color:#c0d8db}.drawer-body{padding:22px}.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.card h3{margin:0 0 12px}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.datum{background:#f1f6f6;padding:10px;border-radius:8px}.datum span{display:block;color:var(--muted);font-size:10px}.datum strong{font-size:16px}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.timeline div{background:#f0f4f4;border-radius:6px;padding:10px 5px;text-align:center}.timeline div.opt{background:#ffeddd}.timeline div.fix{background:#d9ede7}.timeline small{display:block}.close{float:right;border:1px solid #86a8aa;background:transparent;color:#fff;padding:3px 10px;border-radius:7px;font-size:22px}
 @media(max-width:880px){.kpis{grid-template-columns:repeat(3,1fr)}.hero{flex-direction:column;align-items:flex-start}.updated{text-align:left}.table-wrap{max-height:65vh}}@media(max-width:570px){.kpis{grid-template-columns:repeat(2,1fr)}.nav{margin-left:0}.shell{padding:0 12px}.filters input{min-width:100%}}
 
+.memoLink{margin-left:6px;font:inherit;font-weight:700;color:#56420a;background:#fff9e4;border:1px solid #dec377;border-radius:6px;padding:4px 7px;cursor:pointer}
+.memoLink[data-filled="true"],#memoOnly[aria-pressed="true"]{color:#151515;background:#efcf69;border-color:#b39841}
+#memoCard{background:#fffcf2;border-color:#e3d5ac}
+#memoCard label{font-weight:800}
+#memoText{display:block;box-sizing:border-box;resize:vertical;width:100%;min-height:108px;border-radius:8px;border:1px solid #c2b48a;margin:10px 0;padding:10px;font:16px/1.5 system-ui,sans-serif;background:white;color:#171717}
+#memoCard footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+#memoStatus{font-size:12px;color:#305b3e}#memoStatus[data-error="true"]{color:#a12d18}
+#memoSearch{font:inherit;padding:8px;border:1px solid #bba15a;border-radius:7px;max-width:100%}
+#memoSearch[hidden]{display:none}
 /* Shared brand surfaces; preserve semantic data-cell fills. */
 thead th{background:#f3eddb;color:#0F0F13}button.active:not(.hub-nav-link),button[aria-selected="true"]:not(.hub-nav-link){background:#C5A231;color:#0F0F13;border-color:#96804A}#hubGlobalNav .hub-nav-link:not([aria-current="page"]),#hubGlobalNav .hub-nav-brand{background:transparent!important;color:#FFFFFF!important}#hubGlobalNav .hub-nav-link[aria-current="page"]{background:#C5A231!important;color:#0F0F13!important}
 
@@ -35,6 +44,8 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 <div class="filters"><input id="query" type="search" placeholder="選手・クラブ・英語名で検索"><select id="category" aria-label="League category"><option value="B.PREMIER">B.PREMIER</option><option value="B.ONE">B.ONE</option><option value="B.NEXT">B.NEXT</option><option value="">ALL CATEGORIES</option></select><select id="rosterStatus" aria-label="Opening roster status"><option value="">ALL ROSTER STATES</option><option value="opening_roster">OPENING ROSTER</option><option value="removed">DEREGISTERED BY NOV 10</option><option value="post_opening">POST-OPENING / STATS ONLY</option></select><select id="club"><option value="">ALL CLUBS</option></select><select id="term"><option value="">ALL CONTRACTS</option><option value="known">契約期間掲載</option><option value="unknown">未確認</option><option value="po">PLAYER OPTION</option><option value="to">TEAM OPTION</option><option value="2027">2026-27終了</option><option value="2028">2027-28終了</option><option value="2029">2028-29終了</option><option value="2030">2029-30終了</option></select><select id="targetSeason" aria-label="Target recruiting season"><option value="">ALL TARGET SEASONS</option><option value="2027">2027-28</option><option value="2028">2028-29</option><option value="2029">2029-30</option></select><select id="availability" aria-label="Recruiting candidate category"><option value="">ALL PLAYERS</option><option value="potential">EXPIRY / PO / TO</option><option value="expiry">CONTRACT EXPIRY</option><option value="option">PO / TO WINDOW</option></select><select id="position"><option value="">ALL POSITIONS</option></select><select id="agency"></select><select id="sort"><option value="name">CLUB / NAME</option><option value="ppg">PPG ↓</option><option value="three">3P% ↓</option><option value="end">END ↑</option></select><button type="button" class="btn primary" id="export">EXPORT CSV</button></div>
 <div class="pickbar">
 <button type="button" class="btn" id="savedOnly" aria-pressed="false"></button>
+<button type="button" class="btn" id="memoOnly" aria-pressed="false">メモあり</button>
+<input id="memoSearch" type="search" hidden autocomplete="off" aria-label="メモを検索">
 <button type="button" class="btn" id="filmFav" disabled>★ HIGHLIGHTS</button>
 <button type="button" class="btn" id="starImport" disabled>★ CSV</button>
 <input type="file" id="starFile" accept=".csv,text/csv" hidden style="display:none">
@@ -43,7 +54,7 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 </div>
 <details class="panel" id="moves" hidden><summary class="panel-head" style="cursor:pointer" id="movesTitle"></summary><div id="movesBody" style="padding:12px;line-height:1.9"></div></details>
 <section class="panel"><div class="panel-head"><strong>PLAYER CONTRACT BOARD</strong><span id="resultCount" class="small"></span></div><div class="table-wrap"><table class="board"><thead><tr><th>PLAYER</th><th>CLUB</th><th>POS</th><th id="heightTitle">身長</th><th id="weightTitle">体重</th><th id="ageTitle">年齢</th><th id="agentTitle"></th><th>GP</th><th>PPG</th><th>3P%</th><th>APG</th><th id="termTitle">契約年数</th><th id="endTitle">最終シーズン</th><th>PO / TO</th><th>2026→30</th><th id="evidenceTitle">出典</th></tr></thead><tbody id="results"><tr><td colspan="16" class="empty">Loading...</td></tr></tbody></table></div></section>
-<div class="footer"><span id="footnote">リーグ公式719人（B.PREMIER 350／B.ONE 320／B.NEXT 49）。開幕契約と現行スタッツの基準日は異なる。個人年俸は非公表。</span><span>PUBLIC EVIDENCE ONLY · Private notes in staff portal</span></div></main>
+<div class="footer"><span id="footnote">リーグ公式719人（B.PREMIER 350／B.ONE 320／B.NEXT 49）。開幕契約と現行スタッツの基準日は異なる。個人年俸は非公表。</span><span>PUBLIC DATA · PLAYER NOTES SAVED IN THIS BROWSER</span></div></main>
 <div class="backdrop" id="overlay"><div class="drawer" role="dialog" aria-modal="true" aria-label="Player contract details" id="detail"></div></div>
 <script>
 'use strict';
@@ -94,6 +105,63 @@ function counter(){
 const savedKey='bleague.contracts.2026-27.stars';
 let savedOnly=false,persistent=true;
 const stars=new Set();
+const memoPrefix='bleague.contracts.2026-27.memo.';
+const memos=new Map(),unsaved=new Set();
+let memoOnly=false,memoChanged=false,canReadMemos=true;
+function memoKey(p){
+ const pid=p.url?.match(/[?&]PlayerID=(\d+)/)?.[1];
+ return memoPrefix+(pid?'player.'+pid:'record.'+idOf(p));
+}
+function loadMemos(){
+ try{
+  for(const key of new Set(joined.map(memoKey))){
+   if(unsaved.has(key))continue;
+   const value=localStorage.getItem(key);
+   if(value?.trim())memos.set(key,value);else memos.delete(key);
+  }
+  canReadMemos=true;
+ }catch{canReadMemos=false}
+}
+function memoLink(p){
+ const yes=memos.has(memoKey(p)),label=yes?tr('メモあり','Notes'):tr('メモ','Note');
+ return '<button type="button" class="memoLink" data-filled="'+yes+'" data-memo="'+esc(idOf(p))+'" aria-label="'+esc(label+' · '+playerLabel(p))+'">'+(yes?'● ':'＋ ')+label+'</button>';
+}
+function setupMemo(p){
+ const key=memoKey(p),area=$('#memoText'),status=$('#memoStatus'),remove=$('#memoRemove');
+ area.value=memos.get(key)||'';
+ $('#memoLabel').textContent=tr('選手メモ','Player notes');
+ $('#memoHelp').textContent=tr('このブラウザに自動保存。同じブラウザを使う人には見えます。端末間の同期・CSV出力はありません。','Autosaved in this browser. Anyone using this browser can read these notes. No device sync or CSV export.');
+ area.placeholder=tr('強み、気になる点、映像の確認箇所など','Strengths, concerns, film timestamps…');
+ remove.textContent=tr('削除','Delete');
+ function state(){
+  const failed=!canReadMemos||unsaved.has(key);
+  status.dataset.error=String(failed);
+  status.textContent=failed?tr('保存できません。このタブを閉じる前にコピーしてください。','Storage unavailable. Copy your notes before closing this tab.'):
+   memos.has(key)?tr('保存済み','Saved'):tr('メモなし','No notes');
+  remove.disabled=!area.value;
+ }
+ function save(){
+  const text=area.value;
+  if(text.trim())memos.set(key,text);else memos.delete(key);
+  try{
+   if(text.trim())localStorage.setItem(key,text);else localStorage.removeItem(key);
+   unsaved.delete(key);
+  }catch{unsaved.add(key)}
+  memoChanged=true;state();
+ }
+ area.oninput=save;
+ remove.onclick=()=>{
+  if(!confirm(tr('この選手のメモを削除する？','Delete this player’s notes?')))return;
+  area.value='';save();area.focus();
+ };
+ state();
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&!e.key.startsWith(memoPrefix))return;
+ loadMemos();render();
+ const p=joined.find(x=>idOf(x)===detailId);
+ if(p&&(!e.key||e.key===memoKey(p))&&!unsaved.has(memoKey(p)))setupMemo(p);
+});
 try{
  const ids=JSON.parse(localStorage.getItem(savedKey)||'[]');
  if(Array.isArray(ids))for(const id of ids)if(typeof id==='string')stars.add(id);
@@ -170,6 +238,12 @@ function optionsForFilters(){
  }
 }
 function renderPicks(){
+ const n=new Set(joined.map(memoKey).filter(k=>memos.has(k))).size;
+ $('#memoOnly').textContent=tr('メモあり','With notes')+' ('+n+')';
+ $('#memoOnly').setAttribute('aria-pressed',String(memoOnly));
+ $('#memoSearch').hidden=!memoOnly;
+ $('#memoSearch').placeholder=tr('メモ内を検索','Search notes');
+ $('#memoSearch').setAttribute('aria-label',$('#memoSearch').placeholder);
  const count=joined.filter(p=>stars.has(idOf(p))).length;
  $('#starImport').disabled=false;$('#starImport').textContent=tr('★ CSVから追加','★ Import CSV');
  $('#filmFav').disabled=false;$('#filmFav').textContent='▶ ★ '+tr('ハイライト','Highlights')+' ('+count+')';
@@ -192,11 +266,16 @@ function candidateClass(c,y){
  return '';
 }
 function apply(){
+ const needle=norm($('#memoSearch').value);
  const q=norm(filters.query);filtered=joined.filter(p=>{
  const c=p.contract;
  if(filters.agency==='*'?!p.rep:filters.agency==='?'?!!p.rep:filters.agency&&filters.agency!==p.rep?.agency)return false;
  if(q&&!norm([p.rep?.listing,p.rep?.agency,p.rep?.agent,p.rep?.agentEn,p.name,p.verifiedNameEn,p.club,ContractDisplay.club(p.club,'en')].join(' ')).includes(q))return false;
  if(savedOnly&&!stars.has(idOf(p)))return false;
+ if(memoOnly){
+  const note=memos.get(memoKey(p));
+  if(!note||(needle&&!norm(note).includes(needle)))return false;
+ }
  if(filters.club.length&&!filters.club.includes(p.club))return false;
  if(filters.category&&filters.category!==p.category)return false;
  if(filters.rosterStatus&&filters.rosterStatus!==(p.openingStatus==='terminated'||p.openingStatus==='expired'?'removed':p.openingStatus))return false;
@@ -230,7 +309,7 @@ function render(){
  apply();counter();renderPicks();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
  $('#results').innerHTML=filtered.length?filtered.map(p=>{
  const c=p.contract;
- return '<tr><td>'+starButton(p)+'<button class="filmOne" data-film="'+esc(idOf(p))+'" aria-label="'+esc(playerLabel(p))+' Highlights">▶</button> <button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button><div class="small">'+esc(ContractDisplay.secondary(p,language))+videoLink(p)+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td>'+bioValues(p).map(v=>'<td class="bioCell">'+esc(v)+'</td>').join('')+'<td class="agentCell">'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
+ return '<tr><td>'+starButton(p)+'<button class="filmOne" data-film="'+esc(idOf(p))+'" aria-label="'+esc(playerLabel(p))+' Highlights">▶</button> <button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button>'+memoLink(p)+'<div class="small">'+esc(ContractDisplay.secondary(p,language))+videoLink(p)+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+'</div></td><td>'+esc(p.pos||'—')+'</td>'+bioValues(p).map(v=>'<td class="bioCell">'+esc(v)+'</td>').join('')+'<td class="agentCell">'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
  }).join(''):'<tr><td class="empty" colspan="16">'+tr('該当選手なし','No matching records')+'</td></tr>';
 }
 function show(id){
@@ -238,10 +317,14 @@ function show(id){
  const info=[[t('term'),c?.totalYears!=null?c.totalYears+' '+t('years'):t('unknown')],[t('end'),end(c)],['PO / TO',options(c)],[t('evidence'),c?(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media')):t('unknown')]];
  const stats=[['GP',p.G],['PPG',fmt(p.PPG)],['3P%',fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')],['RPG',fmt(p.RPG)],['APG',fmt(p.APG)],['MIN/G',p.MINPG||'—']];
  $('#detail').innerHTML='<div class="drawer-head"><button id="close" class="close" type="button">×</button><small>'+esc(clubLabel(p.club))+' · #'+esc(p.number||'—')+'</small><h2>'+esc(playerLabel(p))+'</h2><small>'+esc(ContractDisplay.secondary(p,language))+' · '+esc(p.pos||'—')+'</small></div>'+
- '<div class="drawer-body"><div id="bioData" class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px">'+bioValues(p).map((v,i)=>'<div class="datum" style="padding:8px 4px;text-align:center"><span>'+bioLabels()[i]+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div><section class="card"><h3>'+tr('代理店 / 代理人','Agency / Agent')+'</h3>'+agentInfo(p,true)+'</section><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note?(ContractDisplay.note(c.note,language)||tr(c.note,'Source note is only available in Japanese. View the original below.')):t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+(p.url.includes('bambitious.jp')?'CLUB PROFILE':'B.LEAGUE PROFILE')+' ↗</a>':t('noTerms'))+'</p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
+ '<div class="drawer-body"><div id="bioData" class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px">'+bioValues(p).map((v,i)=>'<div class="datum" style="padding:8px 4px;text-align:center"><span>'+bioLabels()[i]+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div><section class="card"><h3>'+tr('代理店 / 代理人','Agency / Agent')+'</h3>'+agentInfo(p,true)+'</section><section class="card" id="memoCard"><label id="memoLabel" for="memoText"></label><textarea id="memoText" rows="4" autocomplete="off" spellcheck="false" aria-describedby="memoHelp"></textarea><div class="small" id="memoHelp"></div><footer><span role="status" id="memoStatus"></span><button type="button" class="btn" id="memoRemove"></button></footer></section><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note?(ContractDisplay.note(c.note,language)||tr(c.note,'Source note is only available in Japanese. View the original below.')):t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+(p.url.includes('bambitious.jp')?'CLUB PROFILE':'B.LEAGUE PROFILE')+' ↗</a>':t('noTerms'))+'</p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
+ setupMemo(p);$('#detail').scrollTop=0;
  $('#overlay').classList.add('open');document.body.style.overflow='hidden';$('#close').focus();
 }
-function closeDetail(){detailId=null;$('#overlay').classList.remove('open');document.body.style.overflow=''}
+function closeDetail(){
+ detailId=null;$('#overlay').classList.remove('open');document.body.style.overflow='';
+ if(memoChanged){memoChanged=false;render()}
+}
 function exportCsv(){
  const keys=['category','club','name','name_en','number','openingStatus','pos','height_cm','weight_kg','age','G','PPG','3FG%','APG','contractYears','startYear','endYear','options','announcement','source','sourceType','notes','agency','agencySource','agent','agentEn','agentAsOf','agentSource','representationChecked','representationListing','secondAgentSource','agencyChecked','agentChecked'];
  const quote=v=>{let s=String(v??'');if(/^[=+@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
@@ -289,7 +372,7 @@ async function init(){
       club:fullByAbbr.get(stat.club)||stat.club,abbr:stat.club,
       openingStatus:'post_opening',contract:curated.get(key)||null});
   }
-  attachBios(joined,bios,scout,opening);
+  attachBios(joined,bios,scout,opening);loadMemos();
   const byPlayer=new Map();
   for(const a of Array.isArray(reps?.players)?reps.players:[]){
    if(!a?.name||!a.club||!a.agency||!/^https:\/\//.test(a.source)||a.agent&&!/^https:\/\//.test(a.agentSource)||a.secondAgentSource&&!/^https:\/\//.test(a.secondAgentSource))continue;
@@ -379,7 +462,10 @@ $('#starFile').onchange=async e=>{
 };
 
 $('#savedOnly').onclick=()=>{savedOnly=!savedOnly;render()};
+$('#memoOnly').onclick=()=>{memoOnly=!memoOnly;$('#memoSearch').value='';render()};
+$('#memoSearch').oninput=render;
 $('#clearFilters').onclick=()=>{
+ memoOnly=false;$('#memoSearch').value='';
  for(const id of Object.keys(filters)){
   filters[id]=Array.isArray(filters[id])?[]:id==='sort'?'name':'';
   $('#'+id).value=id==='sort'?'name':'';
@@ -396,9 +482,16 @@ $('#export').addEventListener('click',exportCsv);$('#results').addEventListener(
   else{star.setAttribute('aria-pressed',String(stars.has(key)));star.textContent=stars.has(key)?'★':'☆';renderPicks()}
   return;
  }
+ const note=e.target.closest('[data-memo]');
+ if(note){
+  show(note.dataset.memo);
+  $('#memoText').focus({preventScroll:true});
+  $('#memoCard').scrollIntoView({block:'center'});
+  return;
+ }
  const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay'||e.target.id==='close')closeDetail()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)closeDetail()});
 const videoIndex=new Map();
 for(const [name,y,code,title] of [
  ["D.J・ニュービル",2025,"7FO5P41eI8o","B.LEAGUE · 04/18"],
