@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Game Lineups β | STATS HUB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:#191a1b;font:15px/1.55 system-ui,sans-serif}
+main,header div{max-width:1280px;margin:auto;padding:18px}header{background:#171819;color:white;border-bottom:4px solid #dfb843}a{color:inherit}header a{color:#f6d46b;font-weight:700;text-decoration:none}
+h1{font-size:clamp(24px,4vw,38px);margin:8px 0}header p{margin:0;color:#dedede}button,select,input{font:inherit;color:inherit;border:1px solid #bbb;border-radius:6px;background:#fff;padding:8px;max-width:100%;min-height:42px}button{cursor:pointer;background:#f2cb59;border-color:#deb842;font-weight:700;color:#181818}
+label{display:grid;gap:5px;font-weight:600;min-width:0}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}#min{width:92px}.panel{background:white;border:1px solid #deded8;border-radius:10px;padding:14px;margin-bottom:14px}
+#scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}th,td{padding:10px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}th{position:sticky;top:0;background:#242525;color:white;z-index:2}
+td:first-child,th:first-child{white-space:normal;text-align:left;position:sticky;left:0;min-width:clamp(138px,38vw,330px);max-width:360px}td:first-child{background:inherit}th:first-child{z-index:3}tr{background:white}tbody tr:nth-child(even){background:#f7f7f4}tbody tr:hover{background:#fef4d3}.pos{color:#056956}.neg{color:#ad3434}#status{font-weight:700}small{color:#595959;font-size:13px}#lang{float:right}#links{display:flex;gap:16px;flex-wrap:wrap}button:disabled{opacity:.45}
+@media(max-width:620px){main,header div{padding:12px}.filters{display:grid;grid-template-columns:1fr 1fr}.wide{grid-column:span 2}.panel{padding:10px}td,th{padding:8px;font-size:13px}#min{width:100%}}
+</style>
+<header><div><button id="lang">EN</button><a id="back" href="lineup-preview.html">← LINEUP ANALYTICS</a><h1>GAME LINEUPS <span style="color:#f2cb59">β</span></h1><p id="lead"></p></div></header>
+<main>
+<div class="filters panel">
+<label><span id="lc"></span><select id="club"></select></label>
+<label class="wide"><span id="lg"></span><select id="game"></select></label>
+<label><span id="ls"></span><select id="size"></select></label>
+<label><span id="lm"></span><input id="min" type="number" min="0" value="0" step="1"></label>
+<label><span id="li"></span><select id="inc"></select></label>
+<label><span id="lo"></span><select id="exc"></select></label>
+<label><span id="lr"></span><select id="sort"></select></label>
+<button disabled id="csv">CSV ↓</button></div>
+<div class="panel"><div id="links"><a id="raw" href="lineup-reference/full-game-ratings.html">5v5</a><a id="box" hidden>BOX</a></div>
+<p role="status" id="status">Loading…</p>
+<div id="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<p><small id="note"></small></p></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
+let en=params.get('lang')==='en',manifest,fixtures=[],english=new Map(),visible=[],ready=false;
+const tr=(ja,eng)=>en?eng:ja;
+const check=ok=>{if(!ok)throw Error('Invalid rating evidence')};
+const tiers=()=>en?['Exact','≤1s','One team · Exact','One team · ≤1s']:['厳密一致','最大1秒差','片側・厳密一致','片側・最大1秒差'];
+function parse(html,m,box){
+ const doc=new DOMParser().parseFromString(html,'text/html'),sections=[...doc.querySelectorAll('main > section')];
+ const counts=[m.full_game_rtg_counts.exact,m.full_game_rtg_counts.one_second,m.single_club_counts.exact,m.single_club_counts.one_second];
+ check(sections.length===4&&doc.querySelector('a[href*="/actions/runs/"]').href.endsWith('/'+m.source_run));
+ const seen=new Set(),out=[];
+ sections.forEach((section,tier)=>{
+  const details=section.querySelectorAll('details');
+  check(details.length===counts[tier]&&section.querySelector('h2').textContent.includes(['Exact clock','Within one second','One team · Exact','One team · Within 1s'][tier]));
+  for(const d of details){
+   const id=new URL(d.querySelector('a').href).searchParams.get('ScheduleKey'),b=box.games[id];
+   check(/^\d+$/.test(id)&&b&&!seen.has(id)&&d.querySelector('summary').textContent.startsWith(b.date));seen.add(id);
+   const heads=[...d.querySelectorAll('h3')],teams=heads.map(h=>h.textContent);
+   check(teams.length===(tier<2?2:1)&&new Set(teams).size===teams.length);
+   for(const h of heads){
+    const club=h.textContent,home=club===b.home_abbr,opp=home?b.away_abbr:b.home_abbr;
+    check(m.clubs[club]&&(home||club===b.away_abbr));
+    const keys=new Set(),rows=[...h.nextElementSibling.querySelectorAll('tbody tr')].map(r=>{
+     const v=[...r.cells].map(c=>c.textContent.trim()),players=v[0].split(' / ').sort(),clock=/^(\d+):([0-5]\d)( · FT)?$/.exec(v[1]);
+     const key=JSON.stringify(players);
+     check(v.length===9&&players.length===5&&players.every(Boolean)&&new Set(players).size===5&&!keys.has(key)&&clock&&v.slice(2,6).every(x=>/^\d+$/.test(x)));keys.add(key);
+     const seconds=60*Number(clock[1])+Number(clock[2]);
+     check((seconds===0)===Boolean(clock[3]));
+     return {players,values:[seconds,...v.slice(2,6).map(Number)]};
+    });
+    const [sec,p,a]=sum(rows);
+    check(sec>=2400&&sec%300===0&&p===b[home?'home':'away'].box.PTS&&a===b[home?'away':'home'].box.PTS);
+    out.push({club,id,tier,date:b.date,opp,rows,players:[...new Set(rows.flatMap(r=>r.players))].sort()});
+   }
+  }
+ });
+ return out.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+}
+function sum(rows){return rows.reduce((v,r)=>v.map((x,i)=>x+r.values[i]),[0,0,0,0,0])}
+function combine(players,n,start,group,visit){
+ if(group.length===n){visit(group);return}
+ for(let i=start;i<=players.length-(n-group.length);i++)combine(players,n,i+1,group.concat(players[i]),visit);
+}
+function metrics(label,[s,p,a,o,d]){
+ const off=s&&o?100*p/o:null,def=s&&d?100*a/d:null;
+ return [label,s,p,a,p-a,o,d,off,def,off===null||def===null?null:off-def,s?1200*(o+d)/s:null];
+}
+function compute(g,n,inc,exc){
+ const rows=g.rows.filter(r=>(!inc||r.players.includes(inc))&&(!exc||!r.players.includes(exc)));
+ if(!n)return g.players.flatMap(p=>[true,false].map(on=>metrics(nameOf(p)+(on?' · ON':' · OFF'),sum(rows.filter(r=>r.players.includes(p)===on)))));
+ const groups=new Map();
+ for(const r of rows)combine(r.players,n,0,[],group=>{
+  const key=JSON.stringify(group);
+  if(!groups.has(key))groups.set(key,{group,items:[]});
+  groups.get(key).items.push(r);
+ });
+ return [...groups.values()].map(({group,items})=>metrics(group.map(nameOf).join(' / '),sum(items)));
+}
+function nameOf(p){return en?english.get($('club').value+'|'+p)||p:p}
+function options(id,pairs,old){
+ const el=$(id);el.replaceChildren(...pairs.map(([v,t])=>new Option(t,v)));
+ if(pairs.some(([v])=>String(v)===old))el.value=old;
+}
+const headers=()=>[tr('組み合わせ','Unit'),'MIN','PTS','OPP','±','OFF POSS','DEF POSS','OFF RTG','DEF RTG','NET RTG','PACE'];
+const current=()=>fixtures.find(f=>f.club===$('club').value&&f.id===$('game').value);
+function setup(reset=false){
+ document.documentElement.lang=en?'en':'ja';$('lang').textContent=en?'日本語':'EN';
+ ['lc','lg','ls','lm','li','lo','lr'].forEach((id,i)=>$(id).textContent=tr(['クラブ','対象試合','表示','最低POSS（攻守各）','出場必須','不在必須','並び順'][i],['Club','Game','View','Min POSS each way','On court','Off court','Sort by'][i]));
+ $('lead').textContent=tr('単試合限定の参考値。試合・検証区分をまたいだ合算なし。','Single-game estimates. Each game and validation tier is separate.');
+ $('note').textContent=tr('POSS終了時の5人に得失点と攻守POSSを集計。出場・不在条件は5人組に先に適用。2〜4人組は重複するため行どうしの合算不可。ON/OFFは各選手の出場中と不在時。','Points and possessions use the five at possession end. On/off filters apply before grouping. Groups of 2–4 overlap. ON/OFF compares time with and without each player.')+' '+tr('RTGは100POSS換算、PACEは攻守の平均POSSを40分換算。0秒のFTは件数に含み、時間または分母がゼロの指標は非表示。少数POSSに注意。','RTG per 100 possessions. PACE per 40 minutes uses mean offensive and defensive possessions. Stopped-clock FTs count. No rate for zero time or missing denominator. Beware small samples.');
+ $('raw').textContent=tr('元の5人組・検証結果','Source lineups & audit');
+ options('club',Object.keys(manifest.clubs).map(c=>[c,c+' ('+fixtures.filter(g=>g.club===c).length+')']),$('club').value||params.get('club')||'信州');
+ const club=$('club').value,gs=fixtures.filter(f=>f.club===club);
+ options('game',gs.map(g=>[g.id,g.date+' vs '+g.opp+' · '+tiers()[g.tier]]),reset?'':$('game').value||params.get('game'));
+ options('size',[5,4,3,2,0].map(n=>[n,n?n+tr('人組',' players'):'ON/OFF']),$('size').value);
+ options('sort',[1,9,7,8,4,5,6,10].map(n=>[n,headers()[n]+(n===8?' ↑':' ↓')]),$('sort').value);
+ for(const id of ['inc','exc'])options(id,[['',tr('指定なし','Any')],...(current()?.players||[]).map(p=>[p,nameOf(p)])],reset?'':$(id).value);
+ $('back').href='lineup-preview.html?club='+encodeURIComponent(club);
+ draw();
+}
+function fmt(x,i){
+ if(x===null)return '—';
+ if(i===1)return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+ return i>=7?x.toFixed(1):String(x);
+}
+function draw(){
+ const g=current(),c=$('club').value,sort=Number($('sort').value),min=Math.max(0,Number($('min').value)||0);
+ $('rows').replaceChildren();$('head').replaceChildren();$('csv').disabled=true;$('box').hidden=!g;visible=[];
+ const count=fixtures.filter(f=>f.club===c).length,all=manifest.clubs[c].games;
+ $('status').textContent=c+' · '+count+' / '+all+tr('試合でRTGを確認',' games with RTG')+' ('+(100*count/all).toFixed(1)+'%)';
+ if(!g){$('status').textContent+=tr(' · 対象試合なし。',' · No eligible games.');return}
+ $('box').href='https://www.bleague.jp/game_detail/?ScheduleKey='+g.id+'&tab=4';
+ visible=compute(g,Number($('size').value),$('inc').value,$('exc').value).filter(r=>r[5]>=min&&r[6]>=min&&(r[1]||r[5]||r[6]));
+ visible.sort((a,b)=>a[sort]===b[sort]?b[1]-a[1]:a[sort]===null?1:b[sort]===null?-1:sort===8?a[sort]-b[sort]:b[sort]-a[sort]);
+ $('status').textContent+=' · '+visible.length+tr('行',' rows')+' · '+tiers()[g.tier];
+ const hr=$('head').insertRow();
+ for(const h of headers()){const th=document.createElement('th');th.textContent=h;hr.append(th)}
+ for(const row of visible){
+  const tr=$('rows').insertRow();
+  row.forEach((x,i)=>{const cell=tr.insertCell();cell.textContent=fmt(x,i);if((i===4||i===9)&&x)cell.className=x>0?'pos':'neg'});
+ }
+ $('csv').disabled=!visible.length;
+}
+$('csv').onclick=()=>{
+ const g=current();if(!g||!visible.length)return;
+ const cols=['Game ID','Date','Club','Opponent','Tier','View','On court','Off court','Min POSS',...headers(),'Seconds'];
+ const rows=visible.map(r=>[g.id,g.date,g.club,g.opp,tiers()[g.tier],$('size').selectedOptions[0].textContent,nameOf($('inc').value),nameOf($('exc').value),$('min').value,...r.map(fmt),r[1]]);
+ const csv=[cols,...rows].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='lineup-'+g.id+'-'+g.club+'-'+($('size').value||'on-off')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+async function start(){
+ const read=async path=>{const r=await fetch(path,{cache:'no-store'});check(r.ok);return r.json()};
+ const [m,box,stats]=await Promise.all([read('lineup-reference/manifest.json'),read('data/defense-games.json'),read('data/stats.json').catch(()=>({players:[]}))]);
+ const res=await fetch('lineup-reference/full-game-ratings.html?run='+encodeURIComponent(m.source_run),{cache:'no-store'});check(res.ok);
+ fixtures=parse(await res.text(),m,box);manifest=m;
+ for(const p of stats.players)if(p.name_en)english.set(p.club+'|'+p.name,p.name_en);
+ setup();
+ $('lang').onclick=()=>{en=!en;setup()};
+ $('club').onchange=()=>setup(true);$('game').onchange=()=>{$('inc').value=$('exc').value='';setup()};
+ for(const id of ['size','inc','exc','sort','min'])$(id).oninput=draw;
+ ready=true;
+}
+start().catch(e=>{console.error(e);$('status').textContent='データ照合待ち。元の5人組を確認してください。 / Data mismatch. Check source lineups.'});
+</script></html>

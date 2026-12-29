@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - lineup-preview.html
+      - lineup-game.html
+      - scripts/check_game_ratings.cjs
+      - lineup-reference/full-game-ratings.html
       - data/rotation-verified.json
       - .github/workflows/lineup-browser.yml
 permissions:
@@ -57,3 +60,4 @@ jobs:
             assert.deepEqual(errors,[]);
           } finally {await browser.close();}
           JS
+          node scripts/check_game_ratings.cjs http://127.0.0.1:8765/
