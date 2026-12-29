@@ -23,6 +23,7 @@ def parse(html,name):
     for i,part in enumerate(parts):
         if part.startswith('リーグ登録国籍'):
             v=part[len('リーグ登録国籍'):].strip(': ') or (parts[i+1] if i+1<len(parts) else '')
+            if v=='CONGO, THE DEMOCRATIC REPUBLIC OF THE':v='コンゴ民主共和国'
             if not v.startswith('は') and re.fullmatch(r'[ァ-ヿ一-鿿ー・]{2,26}',v):
                 values.add(v)
     if len(values)==1:result['registration']=values.pop()
@@ -65,6 +66,28 @@ async def run():
                 if 'PlayerID=' in url and res.url!=url:return ''
                 return await res.text()
             finally:await res.dispose()
+        # The released Nara player is absent from the current roster. Locate
+        # the official ID from the Oct 9 home BOX, then verify his profile title.
+        nara='バンビシャス奈良'
+        paschall='エリック・パスカル'
+        found=next((pid for pid,p in profiles.items() if p.get('club')==nara and p['name']==paschall),None)
+        if found:players[found]={'name':paschall,'club':nara}
+        else:
+            try:
+                import sys
+                sys.path.insert(0,str(ROOT/'scripts'))
+                from tts_probe import fetch_v2
+                game=fetch_v2('507223')
+                if str(game['Game']['ScheduleKey'])!='507223':raise ValueError('Nara BOX mismatch')
+                for pid in sorted({str(r['PlayerID']) for r in game['HomeBoxscores'] if r.get('PlayerID')}):
+                    if not pid.isdigit() or pid in players:continue
+                    check=parse(await fetch(BASE+pid),paschall)
+                    if check:
+                        print('Nara verified',pid,check)
+                        players[pid]={'name':paschall,'club':nara}
+                        profiles[pid]={**players[pid],**check}
+                        break
+            except Exception as e:print('Nara unavailable',str(e)[:120])
         for club,team in NEXT.items():
             try:
                 html=await fetch('https://www.bleague.jp/club_detail/?TeamID='+str(team)+'&tab=1')
