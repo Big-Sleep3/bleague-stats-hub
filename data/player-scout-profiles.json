@@ -1,8 +1,8 @@
 {
   "source": "B.LEAGUE official roster profiles; supplementary club profiles and cited shooting-hand sources (hand_source)",
   "season": "2026-27",
-  "total_players": 349,
-  "height_verified": 349,
+  "total_players": 351,
+  "height_verified": 351,
   "hand_verified": 339,
   "profiles": {
     "10258": {
@@ -227,13 +227,6 @@
       "height_cm": 187,
       "hand": "B",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=19998"
-    },
-    "20017": {
-      "height_cm": 203,
-      "source": "https://www.bleague.jp/roster_detail/?PlayerID=20017",
-      "hand": "R",
-      "hand_source": "https://www.basketball-reference.com/players/j/joneske01.html",
-      "hand_type": "shooting"
     },
     "20021": {
       "height_cm": 196,
@@ -1520,6 +1513,10 @@
       "height_cm": 195,
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000735"
     },
+    "51000737": {
+      "height_cm": 192,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=51000737"
+    },
     "55000567": {
       "height_cm": 187,
       "hand": "R",
@@ -1649,6 +1646,10 @@
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=8500"
     },
+    "8501": {
+      "height_cm": 185,
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8501"
+    },
     "8503": {
       "height_cm": 191,
       "hand": "B",
@@ -1763,6 +1764,13 @@
       "hand": "R",
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=8701"
     },
+    "8712": {
+      "height_cm": 173,
+      "hand": "R",
+      "source": "https://www.bleague.jp/roster_detail/?PlayerID=8712",
+      "hand_source": "https://www.bleague.jp/roster_detail/?PlayerID=8712",
+      "hand_type": "dominant"
+    },
     "8726": {
       "height_cm": 206,
       "hand": "R",
@@ -1864,5 +1872,5 @@
       "source": "https://www.bleague.jp/roster_detail/?PlayerID=9489"
     }
   },
-  "updated_at": "2026-12-26T17:59:57.726108+00:00"
+  "updated_at": "2026-12-30T20:10:43.900596+00:00"
 }
