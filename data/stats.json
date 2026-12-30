@@ -5,7 +5,7 @@
   "updated": {
     "advanced": "2026-12-27 19:29 JST",
     "basic": "2026-12-27 19:29 JST",
-    "players": "2026-12-28 01:26 JST (detail page values; official time not supplied)"
+    "players": "2026-12-30 10:07 JST (detail page values; official time not supplied)"
   },
   "quality": {
     "advanced": "full",
@@ -14277,43 +14277,6 @@
     },
     {
       "club": "琉球",
-      "name": "ケビン・ジョーンズ",
-      "number": "21",
-      "pos": "PF",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=20017",
-      "G": 25.0,
-      "GS": 17.0,
-      "MIN": "665:05",
-      "MINPG": "26:36",
-      "PPG": 8.8,
-      "FGMPG": 3.3,
-      "FGAPG": 7.6,
-      "FG%": 43.5,
-      "2FGMPG": 1.9,
-      "2FGAPG": 3.7,
-      "2FG%": 50.5,
-      "3FGMPG": 1.4,
-      "3FGAPG": 3.9,
-      "3FG%": 36.7,
-      "FTMPG": 0.7,
-      "FTAPG": 0.8,
-      "FT%": 81.0,
-      "ORPG": 1.0,
-      "DRPG": 4.3,
-      "RPG": 5.3,
-      "APG": 1.2,
-      "TOPG": 0.6,
-      "STPG": 0.8,
-      "BSPG": 0.6,
-      "BSRPG": 0.4,
-      "FPG": 1.2,
-      "FDPG": 1.0,
-      "EFFPG": 10.9,
-      "+/-": -1.0,
-      "name_en": "Kevin Jones"
-    },
-    {
-      "club": "琉球",
       "name": "小野寺 祥太",
       "number": "34",
       "pos": "PG/SG",
@@ -14396,7 +14359,7 @@
   "retrieved": {
     "advanced": "2026-12-27 20:13 JST",
     "basic": "2026-12-27 20:13 JST",
-    "players": "2026-12-28 01:26 JST"
+    "players": "2026-12-30 10:07 JST"
   },
   "method": {
     "advanced": "leaderboard",

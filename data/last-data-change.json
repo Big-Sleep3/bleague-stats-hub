@@ -1,23 +1,13 @@
 {
-  "revision": 101,
-  "changed_at": "2026-12-28 01:26 JST",
+  "revision": 102,
+  "changed_at": "2026-12-30 10:07 JST",
   "changed_kinds": [
     "players"
   ],
   "official_updated": {
-    "players": "2026-12-28 01:26 JST (detail page values; official time not supplied)"
+    "players": "2026-12-30 10:07 JST (detail page values; official time not supplied)"
   },
   "history": [
-    {
-      "revision": 2,
-      "changed_at": "2026-10-28 10:06 JST",
-      "changed_kinds": [
-        "players"
-      ],
-      "official_updated": {
-        "players": "2026-10-28 10:06 JST (detail page values; official time not supplied)"
-      }
-    },
     {
       "revision": 3,
       "changed_at": "2026-10-28 10:56 JST",
@@ -1067,17 +1057,27 @@
       "official_updated": {
         "players": "2026-12-28 01:26 JST (detail page values; official time not supplied)"
       }
+    },
+    {
+      "revision": 102,
+      "changed_at": "2026-12-30 10:07 JST",
+      "changed_kinds": [
+        "players"
+      ],
+      "official_updated": {
+        "players": "2026-12-30 10:07 JST (detail page values; official time not supplied)"
+      }
     }
   ],
   "row_counts": {
     "advanced": 26,
     "basic": 26,
-    "players": 349
+    "players": 348
   },
   "signature": {
     "advanced": "45574a70950f72f5d231ef674aaa1b32b9b02bddc946f29757a43200fc129776",
     "basic": "5fcd2dd07930e9d88b6bc49a8957847678699e5433399938f9456d4fac8ac637",
-    "players": "42acc263fef717363677a4906546bea86b3ea37304195237ed7dc09c772ba1ce"
+    "players": "88e9bc2f54397c3dd556ca3d86775efa95c2c73dba662a27db3d8c483bfbae57"
   },
   "notes": "A revision means official numeric stats changed, not merely that a check ran."
 }
