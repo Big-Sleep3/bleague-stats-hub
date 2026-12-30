@@ -53,6 +53,7 @@ body>main,body>main.wrapmain,body>main.shell{box-sizing:border-box;width:100%;ma
 <span class="small" id="starReport" role="status"></span><div id="picks"></div><span class="small" id="pickHint" role="status"></span>
 </div>
 <details class="panel" id="moves" hidden><summary class="panel-head" style="cursor:pointer" id="movesTitle"></summary><div id="movesBody" style="padding:12px;line-height:1.9"></div></details>
+<details class="panel" id="loanNotices" hidden open><summary class="panel-head" style="cursor:pointer" id="loanTitle"></summary><div id="loanBody" style="padding:12px;line-height:1.65"></div></details>
 <section class="panel"><div class="panel-head"><strong>PLAYER CONTRACT BOARD</strong><span id="resultCount" class="small"></span></div><div class="table-wrap"><table class="board"><thead><tr><th>PLAYER</th><th>CLUB</th><th>POS</th><th id="heightTitle">身長</th><th id="weightTitle">体重</th><th id="ageTitle">年齢</th><th id="agentTitle"></th><th>GP</th><th>PPG</th><th>3P%</th><th>APG</th><th id="termTitle">契約年数</th><th id="endTitle">最終シーズン</th><th>PO / TO</th><th>2026→30</th><th id="evidenceTitle">出典</th></tr></thead><tbody id="results"><tr><td colspan="16" class="empty">Loading...</td></tr></tbody></table></div></section>
 <div class="footer"><span id="footnote">リーグ公式719人（B.PREMIER 350／B.ONE 320／B.NEXT 49）。開幕契約と現行スタッツの基準日は異なる。個人年俸は非公表。</span><span>PUBLIC DATA · PLAYER NOTES SAVED IN THIS BROWSER</span></div></main>
 <div class="backdrop" id="overlay"><div class="drawer" role="dialog" aria-modal="true" aria-label="Player contract details" id="detail"></div></div>
@@ -308,6 +309,34 @@ function apply(){
  else if(filters.sort==='end')filtered.sort((a,b)=>(a.contract?.endYear??9999)-(b.contract?.endYear??9999));
  else {const field=filters.sort==='three'?'3FG%':'PPG';filtered.sort((a,b)=>(Number(b[field])||-1)-(Number(a[field])||-1))}
 }
+let temporaryMoves=[];
+function transferFor(p){
+ return temporaryMoves.find(m=>norm(m.name)===norm(p.name)&&m.baseClub===p.club);
+}
+function transferPhase(m,asOf=bioDay){
+ const ends=m.announcements.map(a=>a.end).sort();
+ if(asOf>ends.at(-1))return 'past';
+ if(asOf<m.announcements.map(a=>a.announced).sort()[0])return 'future';
+ return 'announced';
+}
+function transferText(m){
+ const phase=transferPhase(m);
+ return phase==='past'?tr('期限付移籍の公示記録・現所属未確認','Loan notice history · current affiliation unverified'):phase==='future'?tr('期限付移籍の公示記録','Loan notice record'):tr('期限付移籍公示','Loan announced');
+}
+function transferHtml(p){
+ const m=transferFor(p);return m?loanNoticeHtml(m):'';
+}
+function loanNoticeHtml(m){
+ const conflict=new Set(m.announcements.map(a=>a.end)).size>1;
+ const items=m.announcements.map(a=>'<div><a href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">'+esc(clubLabel(a.club))+' ↗</a> '+esc(a.start?a.start+' – '+a.end:tr('〜','Through ')+a.end)+(a.scopeJa?' · '+esc(tr(a.scopeJa,a.scopeEn)):'')+'</div>').join('');
+ return '<div class="small temporaryTransfer"><strong>'+esc(transferText(m))+' → '+esc(clubLabel(m.destination))+'</strong>'+items+(conflict?'<div>'+tr('両クラブの終了日記載が異なるため確定せず。','Published end dates differ; not reconciled.')+'</div>':'')+'<div>'+tr('元の契約・成績は別扱い。大会登録は未確認。','Base contract and stats remain separate. Competition registration unverified.')+'</div></div>';
+}
+function readTemporaryMoves(data){
+ if(data?.schema!==1||!Array.isArray(data.moves))return [];
+ const validDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+ const validSource=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false}};
+ return data.moves.filter(m=>typeof m.name==='string'&&typeof m.baseClub==='string'&&typeof m.destination==='string'&&Array.isArray(m.announcements)&&m.announcements.length&&m.announcements.every(a=>typeof a.club==='string'&&validDate(a.announced)&&validDate(a.end)&&(!a.start||validDate(a.start)&&a.start<=a.end)&&validSource(a.url)));
+}
 let notices=null;
 function renderNotices(){
  const events=(notices?.events||[]).filter(r=>(!filters.category||filters.category===r.category)&&(!filters.club.length||filters.club.includes(r.club))&&norm([r.name,r.club,ContractDisplay.club(r.club,'en')].join(' ')).includes(norm(filters.query)));
@@ -319,14 +348,21 @@ function renderNotices(){
  $('#movesTitle').textContent=tr('自由交渉選手の公示・抹消（B.PREMIER・B.ONE '+range('ja-JP','〜')+'）','Free agent list changes (B.PREMIER and B.ONE, '+range('en-US','–')+')')+' · '+events.length+' ▾';
  $('#movesBody').innerHTML='<a href="https://www.bleague.jp/news/falist.html" target="_blank" rel="noopener">'+tr('リーグ公示 '+esc(last)+' 時点','League list as of '+fmt(last,'en-US',true))+'</a> · '+tr('公示日／旧所属／氏名／事由発生日。現在の獲得可否は要確認。','Listed / former team / player / effective date. Check current availability separately.')+events.map(r=>'<div>'+esc(r.announced)+' · '+esc(clubLabel(r.club))+' · <strong>'+esc(r.name)+'</strong> · '+esc(r.effective)+' '+(r.status==='terminated'?tr('解除','Terminated'):tr('満了','Expired'))+(r.removed&&r.reason==='re_signed'?' · <strong>'+esc(r.removed)+' '+tr('リスト抹消（同クラブと契約）','Removed from list (signed with same club)')+'</strong>':'')+'</div>').join('');
 }
+function renderLoanNotices(){
+ const moves=temporaryMoves.filter(m=>(!filters.category||[m.baseCategory,m.destinationCategory].includes(filters.category))&&(!filters.club.length||filters.club.some(c=>[m.baseClub,m.destination].includes(c)))&&norm([m.name,m.baseClub,m.destination,clubLabel(m.baseClub),clubLabel(m.destination)].join(' ')).includes(norm(filters.query)));
+ $('#loanNotices').hidden=!moves.length;
+ $('#loanTitle').textContent=tr('期限付移籍公示（元所属・契約は別）','Loan notices (base contracts separate)')+' · '+moves.length;
+ $('#loanBody').innerHTML=moves.map(m=>'<div><strong>'+esc(m.name)+' · '+esc(clubLabel(m.baseClub))+'</strong>'+loanNoticeHtml(m)+'</div>').join('');
+}
 function render(){
+ renderLoanNotices();
  ['heightTitle','weightTitle','ageTitle'].forEach((id,i)=>$('#'+id).textContent=bioLabels()[i]);
  $('#ageTitle').title=tr('日本時間 ','JST ')+bioDay;
  renderNotices();
  apply();counter();renderPicks();$('#resultCount').textContent=filtered.length+'/'+joined.length+tr(' 人',' players');
  $('#results').innerHTML=filtered.length?filtered.map(p=>{
  const c=p.contract;
- return '<tr><td>'+starButton(p)+'<button class="filmOne" data-film="'+esc(idOf(p))+'" aria-label="'+esc(playerLabel(p))+' Highlights">▶</button> <button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button>'+memoLink(p)+'<div class="small">'+esc(ContractDisplay.secondary(p,language))+videoLink(p)+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+' · <span class="country">'+esc(registrationLabel(p.registration))+'</span></div></td><td>'+esc(p.pos||'—')+'</td>'+bioValues(p).map(v=>'<td class="bioCell">'+esc(v)+'</td>').join('')+'<td class="agentCell">'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
+ return '<tr><td>'+starButton(p)+'<button class="filmOne" data-film="'+esc(idOf(p))+'" aria-label="'+esc(playerLabel(p))+' Highlights">▶</button> <button class="name" data-id="'+esc(idOf(p))+'">'+esc(playerLabel(p))+'</button>'+memoLink(p)+'<div class="small">'+esc(ContractDisplay.secondary(p,language))+videoLink(p)+'</div>'+(statusLabel(p)?'<span class="badge '+(p.openingStatus==='post_opening'?'new':'removed')+'">'+esc(statusLabel(p))+'</span>':'')+'</td><td>'+esc(clubLabel(p.club))+'<div class="small">'+esc(p.category||'')+' · <span class="country">'+esc(registrationLabel(p.registration))+'</span></div>'+transferHtml(p)+'</td><td>'+esc(p.pos||'—')+'</td>'+bioValues(p).map(v=>'<td class="bioCell">'+esc(v)+'</td>').join('')+'<td class="agentCell">'+agentInfo(p)+'</td><td>'+esc(p.G??'—')+'</td><td>'+fmt(p.PPG)+'</td><td>'+fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')+'</td><td>'+fmt(p.APG)+'</td><td>'+(c?'<span class="badge confirmed">'+(c.totalYears??'—')+' '+t('years')+'</span>':'<span class="small">—</span>')+'</td><td>'+esc(end(c))+'</td><td>'+(c?.options?.length?c.options.map(o=>'<span class="badge '+esc(o.kind.toLowerCase())+'">'+esc(o.kind)+' '+labelYear(o.year)+'</span>').join(' '):'<span class="small">'+esc(options(c))+'</span>')+'</td><td>'+timeline(c)+'</td><td>'+(c?'<a target="_blank" rel="noopener noreferrer" href="'+esc(c.source)+'">'+(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media'))+' ↗</a>':'—')+'</td></tr>';
  }).join(''):'<tr><td class="empty" colspan="16">'+tr('該当選手なし','No matching records')+'</td></tr>';
 }
 function show(id){
@@ -334,7 +370,7 @@ function show(id){
  const info=[[t('term'),c?.totalYears!=null?c.totalYears+' '+t('years'):t('unknown')],[t('end'),end(c)],['PO / TO',options(c)],[t('evidence'),c?(c.sourceType==='league'?t('league'):c.sourceType==='club'?t('source'):t('media')):t('unknown')]];
  const stats=[['GP',p.G],['PPG',fmt(p.PPG)],['3P%',fmt(p['3FG%'])+(p['3FG%']!=null?'%':'')],['RPG',fmt(p.RPG)],['APG',fmt(p.APG)],['MIN/G',p.MINPG||'—']];
  $('#detail').innerHTML='<div class="drawer-head"><button id="close" class="close" type="button">×</button><small>'+esc(clubLabel(p.club))+' · #'+esc(p.number||'—')+'</small><h2>'+esc(playerLabel(p))+'</h2><small>'+esc(ContractDisplay.secondary(p,language))+' · '+esc(p.pos||'—')+' · '+tr('リーグ登録国籍','League registration')+' '+esc(registrationLabel(p.registration))+'</small></div>'+
- '<div class="drawer-body"><div id="bioData" class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px">'+bioValues(p).map((v,i)=>'<div class="datum" style="padding:8px 4px;text-align:center"><span>'+bioLabels()[i]+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div><section class="card"><h3>'+tr('代理店 / 代理人','Agency / Agent')+'</h3>'+agentInfo(p,true)+'</section><section class="card" id="memoCard"><label id="memoLabel" for="memoText"></label><textarea id="memoText" rows="4" autocomplete="off" spellcheck="false" aria-describedby="memoHelp"></textarea><div class="small" id="memoHelp"></div><footer><span role="status" id="memoStatus"></span><button type="button" class="btn" id="memoRemove"></button></footer></section><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note?(ContractDisplay.note(c.note,language)||tr(c.note,'Source note is only available in Japanese. View the original below.')):t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+(p.url.includes('bambitious.jp')?'CLUB PROFILE':'B.LEAGUE PROFILE')+' ↗</a>':t('noTerms'))+'</p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
+ '<div class="drawer-body"><div id="bioData" class="card" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px">'+bioValues(p).map((v,i)=>'<div class="datum" style="padding:8px 4px;text-align:center"><span>'+bioLabels()[i]+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>'+(transferFor(p)?'<section class="card">'+transferHtml(p)+'</section>':'')+'<section class="card"><h3>'+tr('代理店 / 代理人','Agency / Agent')+'</h3>'+agentInfo(p,true)+'</section><section class="card" id="memoCard"><label id="memoLabel" for="memoText"></label><textarea id="memoText" rows="4" autocomplete="off" spellcheck="false" aria-describedby="memoHelp"></textarea><div class="small" id="memoHelp"></div><footer><span role="status" id="memoStatus"></span><button type="button" class="btn" id="memoRemove"></button></footer></section><section class="card"><h3>'+t('details')+'</h3><div class="details">'+info.map(([key,val])=>'<div class="datum"><span>'+esc(key)+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><h3 style="margin-top:16px">TERM TIMELINE</h3><div class="timeline">'+[2026,2027,2028,2029].map(y=>{const o=c?.options?.find(x=>x.year===y),within=c?.startYear!=null&&y>=c.startYear&&y<c.endYear;return '<div class="'+(o?'opt':within?'fix':'')+'"><small>'+labelYear(y)+'</small><strong>'+(o?o.kind:within?'●':'—')+'</strong></div>'}).join('')+'</div><p class="small">'+esc(c?.note?(ContractDisplay.note(c.note,language)||tr(c.note,'Source note is only available in Japanese. View the original below.')):t('noTerms'))+'</p>'+(c?'<p class="small">'+esc(c.announced)+'</p><a class="btn" href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+t('original')+' ↗</a>':'')+'</section><section class="card"><h3>'+t('stats')+'</h3><div class="details">'+stats.map(([key,val])=>'<div class="datum"><span>'+key+'</span><strong>'+esc(val)+'</strong></div>').join('')+'</div><p>'+(p.url?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+(p.url.includes('bambitious.jp')?'CLUB PROFILE':'B.LEAGUE PROFILE')+' ↗</a>':t('noTerms'))+'</p></section><p class="notice">'+t('caution')+'</p><a class="btn primary" href="./staff.html">STAFF SCOUTING</a></div>';
  setupMemo(p);$('#detail').scrollTop=0;
  $('#overlay').classList.add('open');document.body.style.overflow='hidden';$('#close').focus();
 }
@@ -343,9 +379,9 @@ function closeDetail(){
  if(memoChanged){memoChanged=false;render()}
 }
 function exportCsv(){
- const keys=['category','club','name','name_en','number','openingStatus','registered_nationality','pos','height_cm','weight_kg','age','G','PPG','3FG%','APG','contractYears','startYear','endYear','options','announcement','source','sourceType','notes','agency','agencySource','agent','agentEn','agentAsOf','agentSource','representationChecked','representationListing','secondAgentSource','agencyChecked','agentChecked'];
+ const keys=['category','club','name','name_en','number','openingStatus','registered_nationality','pos','height_cm','weight_kg','age','G','PPG','3FG%','APG','contractYears','startYear','endYear','options','announcement','source','sourceType','notes','agency','agencySource','agent','agentEn','agentAsOf','agentSource','representationChecked','representationListing','secondAgentSource','agencyChecked','agentChecked','temporaryDestination','temporaryNoticeStatus','temporaryNoticeSources'];
  const quote=v=>{let s=String(v??'');if(/^[=+@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- const data=[keys.join(','),...filtered.map(p=>{const c=p.contract||{};const a=p.rep||{};const v={...p,registered_nationality:p.registration,age:ageAt(p.birth_date),agency:a.agency,agencySource:a.source,agent:a.agent,agentEn:a.agentEn,agentAsOf:a.agentAsOf,agentSource:a.agentSource,representationChecked:a.checked,representationListing:a.listing,agencyChecked:a.agencyChecked||a.checked,agentChecked:a.agent?(a.agentChecked||a.checked):'',secondAgentSource:a.secondAgentSource,name_en:p.verifiedNameEn,contractYears:c.totalYears,startYear:c.startYear,endYear:c.endYear,options:options(p.contract),announcement:c.announced,source:c.source,sourceType:c.sourceType,notes:c.note};return keys.map(key=>quote(v[key])).join(',')})].join('\r\n');
+ const data=[keys.join(','),...filtered.map(p=>{const c=p.contract||{};const a=p.rep||{},m=transferFor(p);const v={...p,temporaryDestination:m?.destination,temporaryNoticeStatus:m?transferPhase(m):'',temporaryNoticeSources:m?.announcements.map(a=>[a.club,a.announced,a.start||'',a.end,a.url].join(' | ')).join(' ; '),registered_nationality:p.registration,age:ageAt(p.birth_date),agency:a.agency,agencySource:a.source,agent:a.agent,agentEn:a.agentEn,agentAsOf:a.agentAsOf,agentSource:a.agentSource,representationChecked:a.checked,representationListing:a.listing,agencyChecked:a.agencyChecked||a.checked,agentChecked:a.agent?(a.agentChecked||a.checked):'',secondAgentSource:a.secondAgentSource,name_en:p.verifiedNameEn,contractYears:c.totalYears,startYear:c.startYear,endYear:c.endYear,options:options(p.contract),announcement:c.announced,source:c.source,sourceType:c.sourceType,notes:c.note};return keys.map(key=>quote(v[key])).join(',')})].join('\r\n');
  const blob=new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='bleague-contract-hub-2026-27.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
 }
 async function init(){
@@ -358,6 +394,7 @@ async function init(){
   const curated=new Map(payload.contracts.map(x=>[norm(x.club)+'|'+norm(x.name),x]));
   const fullByAbbr=new Map(stats.advanced.map(x=>[x.abbr,x.name]));
   const abbrByFull=new Map(stats.advanced.map(x=>[norm(x.name),x.abbr]));
+  temporaryMoves=await fetch('./temporary-transfers.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(readTemporaryMoves).catch(()=>[]);
   notices=await fetch('./notices-20261228.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const one=await fetch('./b-one.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const bo=one?.season===stats.season&&one.category==='B.ONE'&&Array.isArray(one.players)?one.players.map(p=>({...p,category:'B.ONE'})):[];

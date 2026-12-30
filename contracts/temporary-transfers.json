@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "moves": [
+    {
+      "name": "細谷 将司",
+      "baseClub": "鹿児島レブナイズ",
+      "destination": "信州ブレイブウォリアーズ",
+      "announcements": [
+        {
+          "club": "信州ブレイブウォリアーズ",
+          "announced": "2026-12-29",
+          "start": "2026-12-29",
+          "end": "2027-01-03",
+          "url": "https://www.b-warriors.net/news/detail/id=20845",
+          "scopeJa": "川崎戦・神戸戦の計3試合",
+          "scopeEn": "Three games vs Kawasaki and Kobe"
+        },
+        {
+          "club": "鹿児島レブナイズ",
+          "announced": "2026-12-29",
+          "end": "2027-01-10",
+          "url": "https://www.rebnise.jp/news/detail/id=19744"
+        }
+      ],
+      "baseCategory": "B.ONE",
+      "destinationCategory": "B.PREMIER"
+    }
+  ]
+}
