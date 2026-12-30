@@ -50,6 +50,7 @@
     "https://www.sunrockers.jp/news/detail/id=23610",
     "https://www.susanoo-m.com/news/detail/id=21211",
     "https://www.utsunomiyabrex.com/news/detail/id=27396",
+    "https://www.utsunomiyabrex.com/news/detail/id=27434",
     "https://www.velca.jp/news/detail/id=50952",
     "https://www.velca.jp/news/detail/id=50955",
     "https://www.velca.jp/news/detail/id=51103",
@@ -465,6 +466,13 @@
       "club": "信州",
       "title": "2026/12/29 細谷将司選手 期限付移籍加入のお知らせ TEAM",
       "url": "https://www.b-warriors.net/news/detail/id=20845",
+      "source": "club_official",
+      "firstSeen": "2026-12-30"
+    },
+    {
+      "club": "宇都宮",
+      "title": "2026/12/30 【選手】#44 イアン・ミラー選手 新規契約 TEAM",
+      "url": "https://www.utsunomiyabrex.com/news/detail/id=27434",
       "source": "club_official",
       "firstSeen": "2026-12-30"
     }
