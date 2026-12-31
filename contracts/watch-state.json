@@ -6,6 +6,7 @@
     "https://altiri.jp/news/detail/id=51493",
     "https://b-corsairs.com/news/detail/id=23429",
     "https://b-corsairs.com/news/detail/id=23610",
+    "https://b-corsairs.com/news/detail/id=23654",
     "https://ballooners.jp/news/detail/id=52548",
     "https://ballooners.jp/news/detail/id=52758",
     "https://chibajets.jp/news/detail/id=27297",
@@ -49,6 +50,7 @@
     "https://www.sunrockers.jp/news/detail/id=23609",
     "https://www.sunrockers.jp/news/detail/id=23610",
     "https://www.susanoo-m.com/news/detail/id=21211",
+    "https://www.susanoo-m.com/news/detail/id=21378",
     "https://www.utsunomiyabrex.com/news/detail/id=27396",
     "https://www.utsunomiyabrex.com/news/detail/id=27434",
     "https://www.velca.jp/news/detail/id=50952",
@@ -475,10 +477,32 @@
       "url": "https://www.utsunomiyabrex.com/news/detail/id=27434",
       "source": "club_official",
       "firstSeen": "2026-12-30"
+    },
+    {
+      "club": "横浜BC",
+      "title": "2026/12/31 デヴィン・ウィリアムズ選手 2026-27シーズン 選手契約締結(新規)のお知らせ TEAM",
+      "url": "https://b-corsairs.com/news/detail/id=23654",
+      "source": "club_official",
+      "firstSeen": "2027-01-01"
+    },
+    {
+      "club": "島根",
+      "title": "2026/12/31 【ご報告】ジョーダン・ヒース 選手 双方合意の契約解除について TEAM",
+      "url": "https://www.susanoo-m.com/news/detail/id=21378",
+      "source": "club_official",
+      "firstSeen": "2027-01-01"
+    },
+    {
+      "club": "B.LEAGUE自由交渉リスト",
+      "title": "B.LEAGUE自由交渉選手リスト：公式掲載内容に変化",
+      "url": "https://www.bleague.jp/news/falist.html",
+      "source": "league_official",
+      "firstSeen": "2027-01-01",
+      "digest": "07d8b9ec8d32b7dd8081b3cd2fdf76ef2fdf5a613cce6ce56a5c920ffea4a939"
     }
   ],
   "faDigests": {
-    "B.LEAGUE自由交渉リスト": "a25ea899570f0609f3b25b1cab86bbe2ba3a8e34f5defbf0358735170c0e22be"
+    "B.LEAGUE自由交渉リスト": "07d8b9ec8d32b7dd8081b3cd2fdf76ef2fdf5a613cce6ce56a5c920ffea4a939"
   },
   "sourceCoverage": [
     "A千葉",
