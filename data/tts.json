@@ -2,7 +2,7 @@
   "schema": 1,
   "season": "2026-27",
   "status": "matched_live_ball_only",
-  "updated_at": "2026-12-28 01:31 JST",
+  "updated_at": "2026-12-31 10:04 JST",
   "source": "https://www.bleague.jp/game_detail/",
   "notes": "Forward/reverse matched DREB, OREB and steal to FGA only. Shares use all FGA in accepted games.",
   "clubs": [
@@ -12,41 +12,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 283,
-          "total_seconds": 2279,
-          "total_attempts": 1829
+          "attempts": 295,
+          "total_seconds": 2361,
+          "total_attempts": 1903
         },
         "steal": {
           "verified": true,
-          "attempts": 92,
-          "total_seconds": 620,
-          "total_attempts": 1829
+          "attempts": 94,
+          "total_seconds": 651,
+          "total_attempts": 1903
         },
         "oreb": {
           "verified": true,
-          "attempts": 130,
-          "total_seconds": 395,
-          "total_attempts": 1829
+          "attempts": 137,
+          "total_seconds": 423,
+          "total_attempts": 1903
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 281,
-          "total_seconds": 3066,
-          "total_attempts": 1811
+          "attempts": 289,
+          "total_seconds": 3162,
+          "total_attempts": 1884
         },
         "steal": {
           "verified": true,
           "attempts": 75,
           "total_seconds": 535,
-          "total_attempts": 1811
+          "total_attempts": 1884
         },
         "oreb": {
           "verified": true,
-          "attempts": 138,
-          "total_seconds": 487,
-          "total_attempts": 1811
+          "attempts": 150,
+          "total_seconds": 529,
+          "total_attempts": 1884
         }
       }
     },
@@ -232,41 +232,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 241,
-          "total_seconds": 2574,
-          "total_attempts": 1629
+          "attempts": 257,
+          "total_seconds": 2761,
+          "total_attempts": 1692
         },
         "steal": {
           "verified": true,
-          "attempts": 83,
-          "total_seconds": 636,
-          "total_attempts": 1629
+          "attempts": 86,
+          "total_seconds": 668,
+          "total_attempts": 1692
         },
         "oreb": {
           "verified": true,
-          "attempts": 140,
-          "total_seconds": 475,
-          "total_attempts": 1629
+          "attempts": 145,
+          "total_seconds": 511,
+          "total_attempts": 1692
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 234,
-          "total_seconds": 2324,
-          "total_attempts": 1618
+          "attempts": 241,
+          "total_seconds": 2373,
+          "total_attempts": 1685
         },
         "steal": {
           "verified": true,
-          "attempts": 95,
-          "total_seconds": 752,
-          "total_attempts": 1618
+          "attempts": 98,
+          "total_seconds": 785,
+          "total_attempts": 1685
         },
         "oreb": {
           "verified": true,
-          "attempts": 113,
-          "total_seconds": 438,
-          "total_attempts": 1618
+          "attempts": 119,
+          "total_seconds": 455,
+          "total_attempts": 1685
         }
       }
     },
@@ -276,41 +276,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 282,
-          "total_seconds": 2730,
-          "total_attempts": 1650
+          "attempts": 297,
+          "total_seconds": 2898,
+          "total_attempts": 1722
         },
         "steal": {
           "verified": true,
-          "attempts": 104,
-          "total_seconds": 720,
-          "total_attempts": 1650
+          "attempts": 109,
+          "total_seconds": 751,
+          "total_attempts": 1722
         },
         "oreb": {
           "verified": true,
-          "attempts": 135,
-          "total_seconds": 523,
-          "total_attempts": 1650
+          "attempts": 142,
+          "total_seconds": 543,
+          "total_attempts": 1722
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 230,
-          "total_seconds": 2338,
-          "total_attempts": 1573
+          "attempts": 241,
+          "total_seconds": 2444,
+          "total_attempts": 1644
         },
         "steal": {
           "verified": true,
-          "attempts": 69,
-          "total_seconds": 514,
-          "total_attempts": 1573
+          "attempts": 72,
+          "total_seconds": 549,
+          "total_attempts": 1644
         },
         "oreb": {
           "verified": true,
-          "attempts": 140,
-          "total_seconds": 584,
-          "total_attempts": 1573
+          "attempts": 149,
+          "total_seconds": 635,
+          "total_attempts": 1644
         }
       }
     },
@@ -364,41 +364,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 287,
-          "total_seconds": 3306,
-          "total_attempts": 1694
+          "attempts": 298,
+          "total_seconds": 3407,
+          "total_attempts": 1768
         },
         "steal": {
           "verified": true,
-          "attempts": 64,
-          "total_seconds": 541,
-          "total_attempts": 1694
+          "attempts": 71,
+          "total_seconds": 592,
+          "total_attempts": 1768
         },
         "oreb": {
           "verified": true,
-          "attempts": 150,
-          "total_seconds": 563,
-          "total_attempts": 1694
+          "attempts": 155,
+          "total_seconds": 576,
+          "total_attempts": 1768
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 249,
-          "total_seconds": 2624,
-          "total_attempts": 1708
+          "attempts": 256,
+          "total_seconds": 2693,
+          "total_attempts": 1767
         },
         "steal": {
           "verified": true,
-          "attempts": 75,
-          "total_seconds": 630,
-          "total_attempts": 1708
+          "attempts": 76,
+          "total_seconds": 643,
+          "total_attempts": 1767
         },
         "oreb": {
           "verified": true,
-          "attempts": 123,
-          "total_seconds": 496,
-          "total_attempts": 1708
+          "attempts": 125,
+          "total_seconds": 498,
+          "total_attempts": 1767
         }
       }
     },
@@ -408,41 +408,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 288,
-          "total_seconds": 2988,
-          "total_attempts": 1746
+          "attempts": 300,
+          "total_seconds": 3121,
+          "total_attempts": 1813
         },
         "steal": {
           "verified": true,
-          "attempts": 72,
-          "total_seconds": 582,
-          "total_attempts": 1746
+          "attempts": 76,
+          "total_seconds": 602,
+          "total_attempts": 1813
         },
         "oreb": {
           "verified": true,
-          "attempts": 126,
-          "total_seconds": 433,
-          "total_attempts": 1746
+          "attempts": 133,
+          "total_seconds": 470,
+          "total_attempts": 1813
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 318,
-          "total_seconds": 3097,
-          "total_attempts": 1709
+          "attempts": 329,
+          "total_seconds": 3200,
+          "total_attempts": 1771
         },
         "steal": {
           "verified": true,
-          "attempts": 78,
-          "total_seconds": 574,
-          "total_attempts": 1709
+          "attempts": 79,
+          "total_seconds": 586,
+          "total_attempts": 1771
         },
         "oreb": {
           "verified": true,
-          "attempts": 129,
-          "total_seconds": 498,
-          "total_attempts": 1709
+          "attempts": 133,
+          "total_seconds": 511,
+          "total_attempts": 1771
         }
       }
     },
@@ -540,41 +540,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 319,
-          "total_seconds": 3251,
-          "total_attempts": 1780
+          "attempts": 330,
+          "total_seconds": 3395,
+          "total_attempts": 1840
         },
         "steal": {
           "verified": true,
-          "attempts": 73,
-          "total_seconds": 579,
-          "total_attempts": 1780
+          "attempts": 75,
+          "total_seconds": 588,
+          "total_attempts": 1840
         },
         "oreb": {
           "verified": true,
-          "attempts": 126,
-          "total_seconds": 457,
-          "total_attempts": 1780
+          "attempts": 132,
+          "total_seconds": 500,
+          "total_attempts": 1840
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 340,
-          "total_seconds": 3510,
-          "total_attempts": 1868
+          "attempts": 347,
+          "total_seconds": 3577,
+          "total_attempts": 1931
         },
         "steal": {
           "verified": true,
-          "attempts": 85,
-          "total_seconds": 690,
-          "total_attempts": 1868
+          "attempts": 89,
+          "total_seconds": 722,
+          "total_attempts": 1931
         },
         "oreb": {
           "verified": true,
-          "attempts": 134,
-          "total_seconds": 537,
-          "total_attempts": 1868
+          "attempts": 138,
+          "total_seconds": 571,
+          "total_attempts": 1931
         }
       }
     },
@@ -584,41 +584,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 276,
-          "total_seconds": 3244,
-          "total_attempts": 1535
+          "attempts": 294,
+          "total_seconds": 3468,
+          "total_attempts": 1609
         },
         "steal": {
           "verified": true,
-          "attempts": 57,
-          "total_seconds": 545,
-          "total_attempts": 1535
+          "attempts": 59,
+          "total_seconds": 560,
+          "total_attempts": 1609
         },
         "oreb": {
           "verified": true,
-          "attempts": 119,
-          "total_seconds": 505,
-          "total_attempts": 1535
+          "attempts": 122,
+          "total_seconds": 514,
+          "total_attempts": 1609
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 248,
-          "total_seconds": 2507,
-          "total_attempts": 1596
+          "attempts": 266,
+          "total_seconds": 2759,
+          "total_attempts": 1670
         },
         "steal": {
           "verified": true,
-          "attempts": 65,
-          "total_seconds": 558,
-          "total_attempts": 1596
+          "attempts": 66,
+          "total_seconds": 564,
+          "total_attempts": 1670
         },
         "oreb": {
           "verified": true,
-          "attempts": 121,
-          "total_seconds": 430,
-          "total_attempts": 1596
+          "attempts": 130,
+          "total_seconds": 475,
+          "total_attempts": 1670
         }
       }
     },
@@ -672,41 +672,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 294,
-          "total_seconds": 3631,
-          "total_attempts": 1753
+          "attempts": 301,
+          "total_seconds": 3698,
+          "total_attempts": 1816
         },
         "steal": {
           "verified": true,
-          "attempts": 86,
-          "total_seconds": 710,
-          "total_attempts": 1753
+          "attempts": 90,
+          "total_seconds": 742,
+          "total_attempts": 1816
         },
         "oreb": {
           "verified": true,
-          "attempts": 107,
-          "total_seconds": 487,
-          "total_attempts": 1753
+          "attempts": 111,
+          "total_seconds": 521,
+          "total_attempts": 1816
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 294,
-          "total_seconds": 3049,
-          "total_attempts": 1757
+          "attempts": 305,
+          "total_seconds": 3193,
+          "total_attempts": 1817
         },
         "steal": {
           "verified": true,
-          "attempts": 107,
-          "total_seconds": 834,
-          "total_attempts": 1757
+          "attempts": 109,
+          "total_seconds": 843,
+          "total_attempts": 1817
         },
         "oreb": {
           "verified": true,
-          "attempts": 129,
-          "total_seconds": 501,
-          "total_attempts": 1757
+          "attempts": 135,
+          "total_seconds": 544,
+          "total_attempts": 1817
         }
       }
     },
@@ -716,41 +716,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 296,
-          "total_seconds": 2714,
-          "total_attempts": 1736
+          "attempts": 303,
+          "total_seconds": 2783,
+          "total_attempts": 1795
         },
         "steal": {
           "verified": true,
-          "attempts": 78,
-          "total_seconds": 569,
-          "total_attempts": 1736
+          "attempts": 79,
+          "total_seconds": 582,
+          "total_attempts": 1795
         },
         "oreb": {
           "verified": true,
-          "attempts": 136,
-          "total_seconds": 562,
-          "total_attempts": 1736
+          "attempts": 138,
+          "total_seconds": 564,
+          "total_attempts": 1795
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 262,
-          "total_seconds": 2786,
-          "total_attempts": 1758
+          "attempts": 273,
+          "total_seconds": 2887,
+          "total_attempts": 1832
         },
         "steal": {
           "verified": true,
-          "attempts": 82,
-          "total_seconds": 662,
-          "total_attempts": 1758
+          "attempts": 89,
+          "total_seconds": 713,
+          "total_attempts": 1832
         },
         "oreb": {
           "verified": true,
-          "attempts": 117,
-          "total_seconds": 489,
-          "total_attempts": 1758
+          "attempts": 122,
+          "total_seconds": 502,
+          "total_attempts": 1832
         }
       }
     },
@@ -760,41 +760,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 257,
-          "total_seconds": 2530,
-          "total_attempts": 1704
+          "attempts": 264,
+          "total_seconds": 2579,
+          "total_attempts": 1771
         },
         "steal": {
           "verified": true,
-          "attempts": 111,
-          "total_seconds": 884,
-          "total_attempts": 1704
+          "attempts": 114,
+          "total_seconds": 917,
+          "total_attempts": 1771
         },
         "oreb": {
           "verified": true,
-          "attempts": 108,
-          "total_seconds": 451,
-          "total_attempts": 1704
+          "attempts": 114,
+          "total_seconds": 468,
+          "total_attempts": 1771
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 259,
-          "total_seconds": 2775,
-          "total_attempts": 1728
+          "attempts": 275,
+          "total_seconds": 2962,
+          "total_attempts": 1791
         },
         "steal": {
           "verified": true,
-          "attempts": 63,
-          "total_seconds": 475,
-          "total_attempts": 1728
+          "attempts": 66,
+          "total_seconds": 507,
+          "total_attempts": 1791
         },
         "oreb": {
           "verified": true,
-          "attempts": 148,
-          "total_seconds": 535,
-          "total_attempts": 1728
+          "attempts": 153,
+          "total_seconds": 571,
+          "total_attempts": 1791
         }
       }
     },
@@ -848,41 +848,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 295,
-          "total_seconds": 3173,
-          "total_attempts": 1634
+          "attempts": 306,
+          "total_seconds": 3279,
+          "total_attempts": 1705
         },
         "steal": {
           "verified": true,
-          "attempts": 67,
-          "total_seconds": 584,
-          "total_attempts": 1634
+          "attempts": 70,
+          "total_seconds": 619,
+          "total_attempts": 1705
         },
         "oreb": {
           "verified": true,
-          "attempts": 121,
-          "total_seconds": 569,
-          "total_attempts": 1634
+          "attempts": 130,
+          "total_seconds": 620,
+          "total_attempts": 1705
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 263,
-          "total_seconds": 2667,
-          "total_attempts": 1644
+          "attempts": 278,
+          "total_seconds": 2835,
+          "total_attempts": 1716
         },
         "steal": {
           "verified": true,
-          "attempts": 71,
-          "total_seconds": 640,
-          "total_attempts": 1644
+          "attempts": 76,
+          "total_seconds": 671,
+          "total_attempts": 1716
         },
         "oreb": {
           "verified": true,
-          "attempts": 121,
-          "total_seconds": 406,
-          "total_attempts": 1644
+          "attempts": 128,
+          "total_seconds": 426,
+          "total_attempts": 1716
         }
       }
     },
@@ -892,41 +892,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 245,
-          "total_seconds": 2752,
-          "total_attempts": 1653
+          "attempts": 263,
+          "total_seconds": 3004,
+          "total_attempts": 1727
         },
         "steal": {
           "verified": true,
-          "attempts": 83,
-          "total_seconds": 730,
-          "total_attempts": 1653
+          "attempts": 84,
+          "total_seconds": 736,
+          "total_attempts": 1727
         },
         "oreb": {
           "verified": true,
-          "attempts": 138,
-          "total_seconds": 473,
-          "total_attempts": 1653
+          "attempts": 147,
+          "total_seconds": 518,
+          "total_attempts": 1727
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 266,
-          "total_seconds": 2699,
-          "total_attempts": 1652
+          "attempts": 284,
+          "total_seconds": 2923,
+          "total_attempts": 1726
         },
         "steal": {
           "verified": true,
-          "attempts": 63,
-          "total_seconds": 468,
-          "total_attempts": 1652
+          "attempts": 65,
+          "total_seconds": 483,
+          "total_attempts": 1726
         },
         "oreb": {
           "verified": true,
-          "attempts": 133,
-          "total_seconds": 569,
-          "total_attempts": 1652
+          "attempts": 136,
+          "total_seconds": 578,
+          "total_attempts": 1726
         }
       }
     },
@@ -1068,41 +1068,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 235,
-          "total_seconds": 2549,
-          "total_attempts": 1507
+          "attempts": 246,
+          "total_seconds": 2652,
+          "total_attempts": 1569
         },
         "steal": {
           "verified": true,
-          "attempts": 76,
-          "total_seconds": 620,
-          "total_attempts": 1507
+          "attempts": 77,
+          "total_seconds": 632,
+          "total_attempts": 1569
         },
         "oreb": {
           "verified": true,
-          "attempts": 104,
-          "total_seconds": 491,
-          "total_attempts": 1507
+          "attempts": 108,
+          "total_seconds": 504,
+          "total_attempts": 1569
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 242,
-          "total_seconds": 2593,
-          "total_attempts": 1465
+          "attempts": 254,
+          "total_seconds": 2726,
+          "total_attempts": 1532
         },
         "steal": {
           "verified": true,
-          "attempts": 77,
-          "total_seconds": 690,
-          "total_attempts": 1465
+          "attempts": 81,
+          "total_seconds": 710,
+          "total_attempts": 1532
         },
         "oreb": {
           "verified": true,
-          "attempts": 130,
-          "total_seconds": 533,
-          "total_attempts": 1465
+          "attempts": 137,
+          "total_seconds": 570,
+          "total_attempts": 1532
         }
       }
     },
@@ -1112,46 +1112,53 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 273,
-          "total_seconds": 2921,
-          "total_attempts": 1748
+          "attempts": 281,
+          "total_seconds": 3017,
+          "total_attempts": 1821
         },
         "steal": {
           "verified": true,
           "attempts": 82,
           "total_seconds": 639,
-          "total_attempts": 1748
+          "total_attempts": 1821
         },
         "oreb": {
           "verified": true,
-          "attempts": 151,
-          "total_seconds": 575,
-          "total_attempts": 1748
+          "attempts": 163,
+          "total_seconds": 617,
+          "total_attempts": 1821
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 353,
-          "total_seconds": 3568,
-          "total_attempts": 1769
+          "attempts": 365,
+          "total_seconds": 3650,
+          "total_attempts": 1843
         },
         "steal": {
           "verified": true,
-          "attempts": 83,
-          "total_seconds": 610,
-          "total_attempts": 1769
+          "attempts": 85,
+          "total_seconds": 641,
+          "total_attempts": 1843
         },
         "oreb": {
           "verified": true,
-          "attempts": 136,
-          "total_seconds": 543,
-          "total_attempts": 1769
+          "attempts": 143,
+          "total_seconds": 571,
+          "total_attempts": 1843
         }
       }
     }
   ],
   "game_ids": [
+    "506729",
+    "506728",
+    "506727",
+    "506726",
+    "506725",
+    "506724",
+    "506723",
     "506722",
     "506721",
     "506720",
