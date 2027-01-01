@@ -14872,7 +14872,7 @@
           "FGM": 31,
           "FGA": 68,
           "3PM": 8,
-          "3PA": 30,
+          "3PA": 31,
           "FTM": 18,
           "FTA": 22,
           "PTS": 88,
@@ -14903,7 +14903,7 @@
         },
         "dreb": 23
       },
-      "retrieved_at": "2026-12-07 10:50 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506626&tab=4"
     },
@@ -16211,22 +16211,22 @@
       "away": {
         "box": {
           "FGM": 26,
-          "FGA": 63,
+          "FGA": 64,
           "3PM": 6,
           "3PA": 23,
           "FTM": 21,
           "FTA": 26,
           "PTS": 79,
           "TOV": 18,
-          "OREB": 15,
+          "OREB": 16,
           "PITP": 36,
-          "SECOND_CHANCE_PTS": 12,
+          "SECOND_CHANCE_PTS": 14,
           "FAST_BREAK_PTS": 20,
           "PTS_OFF_TOV": 23
         },
         "dreb": 32
       },
-      "retrieved_at": "2026-12-14 17:59 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506653&tab=4"
     },
@@ -16497,7 +16497,7 @@
           "OREB": 9,
           "PITP": 48,
           "SECOND_CHANCE_PTS": 10,
-          "FAST_BREAK_PTS": 16,
+          "FAST_BREAK_PTS": 18,
           "PTS_OFF_TOV": 18
         },
         "dreb": 35
@@ -16505,14 +16505,14 @@
       "away": {
         "box": {
           "FGM": 25,
-          "FGA": 75,
+          "FGA": 76,
           "3PM": 8,
-          "3PA": 34,
+          "3PA": 35,
           "FTM": 20,
           "FTA": 29,
           "PTS": 78,
           "TOV": 9,
-          "OREB": 18,
+          "OREB": 19,
           "PITP": 26,
           "SECOND_CHANCE_PTS": 13,
           "FAST_BREAK_PTS": 6,
@@ -16520,7 +16520,7 @@
         },
         "dreb": 23
       },
-      "retrieved_at": "2026-12-17 10:23 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506659&tab=4"
     },
@@ -17124,16 +17124,16 @@
       "home": {
         "box": {
           "FGM": 32,
-          "FGA": 58,
+          "FGA": 59,
           "3PM": 10,
           "3PA": 22,
           "FTM": 18,
           "FTA": 26,
           "PTS": 92,
           "TOV": 10,
-          "OREB": 9,
+          "OREB": 10,
           "PITP": 40,
-          "SECOND_CHANCE_PTS": 12,
+          "SECOND_CHANCE_PTS": 13,
           "FAST_BREAK_PTS": 22,
           "PTS_OFF_TOV": 7
         },
@@ -17157,7 +17157,7 @@
         },
         "dreb": 22
       },
-      "retrieved_at": "2026-12-19 08:30 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506673&tab=4"
     },
@@ -17467,20 +17467,20 @@
       "home": {
         "box": {
           "FGM": 40,
-          "FGA": 76,
+          "FGA": 77,
           "3PM": 13,
           "3PA": 31,
           "FTM": 16,
           "FTA": 23,
           "PTS": 109,
           "TOV": 8,
-          "OREB": 13,
-          "PITP": 40,
+          "OREB": 14,
+          "PITP": 38,
           "SECOND_CHANCE_PTS": 21,
-          "FAST_BREAK_PTS": 5,
+          "FAST_BREAK_PTS": 7,
           "PTS_OFF_TOV": 16
         },
-        "dreb": 32
+        "dreb": 31
       },
       "away": {
         "box": {
@@ -17495,12 +17495,12 @@
           "OREB": 8,
           "PITP": 42,
           "SECOND_CHANCE_PTS": 5,
-          "FAST_BREAK_PTS": 9,
+          "FAST_BREAK_PTS": 11,
           "PTS_OFF_TOV": 9
         },
         "dreb": 28
       },
-      "retrieved_at": "2026-12-20 07:55 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506679&tab=4"
     },
@@ -17683,20 +17683,20 @@
           "FGM": 34,
           "FGA": 66,
           "3PM": 11,
-          "3PA": 30,
+          "3PA": 31,
           "FTM": 12,
           "FTA": 18,
           "PTS": 91,
           "TOV": 9,
           "OREB": 10,
           "PITP": 46,
-          "SECOND_CHANCE_PTS": 9,
+          "SECOND_CHANCE_PTS": 10,
           "FAST_BREAK_PTS": 13,
           "PTS_OFF_TOV": 16
         },
         "dreb": 30
       },
-      "retrieved_at": "2026-12-20 07:55 JST",
+      "retrieved_at": "2027-01-01 13:36 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506683&tab=4"
     },
