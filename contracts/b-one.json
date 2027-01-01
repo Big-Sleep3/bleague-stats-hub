@@ -1,7 +1,7 @@
 {
   "season": "2026-27",
   "category": "B.ONE",
-  "retrieved": "2027-01-01 06:10 JST",
+  "retrieved": "2027-01-02 06:34 JST",
   "players": [
     {
       "club": "さいたまブロンコス",
@@ -371,7 +371,7 @@
       "FDPG": 0.8,
       "EFFPG": 6.6,
       "+/-": 5.0,
-      "name_en": "Ryohei Kawabe"
+      "name_en": "Ryohei KawaBe"
     },
     {
       "club": "さいたまブロンコス",
@@ -816,43 +816,6 @@
       "EFFPG": 0.4,
       "+/-": -2.0,
       "name_en": "Hironao Kinoshita"
-    },
-    {
-      "club": "アースフレンズ東京Z",
-      "name": "石川 裕大",
-      "number": "15",
-      "pos": "PG",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=51000425",
-      "G": 19.0,
-      "GS": 1.0,
-      "MIN": "230:53",
-      "MINPG": "12:09",
-      "PPG": 4.7,
-      "FGMPG": 1.7,
-      "FGAPG": 4.9,
-      "FG%": 34.4,
-      "2FGMPG": 1.0,
-      "2FGAPG": 2.1,
-      "2FG%": 48.7,
-      "3FGMPG": 0.7,
-      "3FGAPG": 2.8,
-      "3FG%": 24.1,
-      "FTMPG": 0.7,
-      "FTAPG": 0.9,
-      "FT%": 72.2,
-      "ORPG": 0.1,
-      "DRPG": 0.6,
-      "RPG": 0.7,
-      "APG": 1.8,
-      "TOPG": 1.9,
-      "STPG": 0.4,
-      "BSPG": 0.1,
-      "BSRPG": 0.0,
-      "FPG": 1.2,
-      "FDPG": 1.4,
-      "EFFPG": 2.5,
-      "+/-": -5.7,
-      "name_en": "Yudai Ishikawa"
     },
     {
       "club": "アースフレンズ東京Z",
@@ -1518,7 +1481,7 @@
       "FDPG": 3.2,
       "EFFPG": 16.4,
       "+/-": -6.1,
-      "name_en": "Gabe Quillan"
+      "name_en": "GaBe Quillan"
     },
     {
       "club": "バンビシャス奈良",
@@ -1814,7 +1777,7 @@
       "FDPG": 0.8,
       "EFFPG": 2.0,
       "+/-": -4.1,
-      "name_en": "AoBa Ueda"
+      "name_en": "Aoba Ueda"
     },
     {
       "club": "バンビシャス奈良",
@@ -2665,7 +2628,7 @@
       "FDPG": 0.1,
       "EFFPG": 0.0,
       "+/-": 1.2,
-      "name_en": "Kaito GiamBalvo"
+      "name_en": "Kaito Giambalvo"
     },
     {
       "club": "ベルテックス静岡",
@@ -3368,7 +3331,7 @@
       "FDPG": 1.7,
       "EFFPG": 6.2,
       "+/-": 2.0,
-      "name_en": "Ryota KoBayashi"
+      "name_en": "Ryota Kobayashi"
     },
     {
       "club": "ライジングゼファー福岡",
@@ -4256,7 +4219,7 @@
       "FDPG": 0.3,
       "EFFPG": -0.6,
       "+/-": -1.5,
-      "name_en": "Kenshin UraBe"
+      "name_en": "Kenshin Urabe"
     },
     {
       "club": "岐阜スゥープス",
@@ -4552,7 +4515,7 @@
       "FDPG": 4.2,
       "EFFPG": 18.5,
       "+/-": 2.4,
-      "name_en": "Jacob Polakovich"
+      "name_en": "JacoB Polakovich"
     },
     {
       "club": "岩手ビッグブルズ",
@@ -6291,7 +6254,7 @@
       "FDPG": 0.0,
       "EFFPG": -3.5,
       "+/-": 1.0,
-      "name_en": "Kohaku Watanabe"
+      "name_en": "Kohaku WatanaBe"
     },
     {
       "club": "新潟アルビレックスBB",
@@ -6920,7 +6883,7 @@
       "FDPG": 3.1,
       "EFFPG": 14.3,
       "+/-": -5.4,
-      "name_en": "Steve KuBema"
+      "name_en": "Steve Kubema"
     },
     {
       "club": "東京八王子ビートレインズ",
@@ -6957,7 +6920,7 @@
       "FDPG": 0.6,
       "EFFPG": 2.4,
       "+/-": -5.7,
-      "name_en": "JagshaanBir Jhawar"
+      "name_en": "Jagshaanbir Jhawar"
     },
     {
       "club": "東京八王子ビートレインズ",
@@ -8178,7 +8141,7 @@
       "FDPG": 0.0,
       "EFFPG": 0.4,
       "+/-": 2.7,
-      "name_en": "Keita SawaBe"
+      "name_en": "Keita Sawabe"
     },
     {
       "club": "熊本ヴォルターズ",
@@ -8401,43 +8364,6 @@
       "EFFPG": 16.9,
       "+/-": -0.6,
       "name_en": "Chaundee Brown Jr"
-    },
-    {
-      "club": "福井ブローウィンズ",
-      "name": "デヴィン・ウィリアムズ",
-      "number": "41",
-      "pos": "PF/C",
-      "url": "https://www.bleague.jp/roster_detail/?PlayerID=51000668",
-      "G": 27.0,
-      "GS": 16.0,
-      "MIN": "597:16",
-      "MINPG": "22:07",
-      "PPG": 12.4,
-      "FGMPG": 4.9,
-      "FGAPG": 9.4,
-      "FG%": 51.8,
-      "2FGMPG": 4.5,
-      "2FGAPG": 8.2,
-      "2FG%": 54.8,
-      "3FGMPG": 0.4,
-      "3FGAPG": 1.3,
-      "3FG%": 32.4,
-      "FTMPG": 2.3,
-      "FTAPG": 4.0,
-      "FT%": 56.5,
-      "ORPG": 2.9,
-      "DRPG": 5.7,
-      "RPG": 8.6,
-      "APG": 1.2,
-      "TOPG": 2.0,
-      "STPG": 0.9,
-      "BSPG": 0.4,
-      "BSRPG": 0.7,
-      "FPG": 2.5,
-      "FDPG": 3.7,
-      "EFFPG": 15.7,
-      "+/-": -3.5,
-      "name_en": "Devin Williams"
     },
     {
       "club": "福井ブローウィンズ",
@@ -8955,7 +8881,7 @@
       "FDPG": 2.0,
       "EFFPG": 7.2,
       "+/-": -4.7,
-      "name_en": "Azbayar Altangerel"
+      "name_en": "AzBayar Altangerel"
     },
     {
       "club": "福島ファイヤーボンズ",
@@ -9288,7 +9214,7 @@
       "FDPG": 0.3,
       "EFFPG": 0.8,
       "+/-": 1.7,
-      "name_en": "Shota Watanabe"
+      "name_en": "Shota WatanaBe"
     },
     {
       "club": "福島ファイヤーボンズ",
@@ -10250,7 +10176,7 @@
       "FDPG": 0.9,
       "EFFPG": 8.0,
       "+/-": 11.2,
-      "name_en": "Takeru Oba"
+      "name_en": "Takeru OBa"
     },
     {
       "club": "越谷アルファーズ",
@@ -11249,7 +11175,7 @@
       "FDPG": 1.7,
       "EFFPG": 7.5,
       "+/-": -3.3,
-      "name_en": "Masahiro Okabe"
+      "name_en": "Masahiro OkaBe"
     },
     {
       "club": "青森ワッツ",
@@ -11434,7 +11360,7 @@
       "FDPG": 0.8,
       "EFFPG": 1.4,
       "+/-": -3.8,
-      "name_en": "Ryusei Nabeta"
+      "name_en": "Ryusei NaBeta"
     },
     {
       "club": "青森ワッツ",
@@ -11582,7 +11508,7 @@
       "FDPG": 3.2,
       "EFFPG": 18.7,
       "+/-": -4.5,
-      "name_en": "Jacob Lampkin"
+      "name_en": "JacoB Lampkin"
     },
     {
       "club": "香川ファイブアローズ",
