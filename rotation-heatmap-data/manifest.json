@@ -1,5 +1,5 @@
 {
-  "official_game_digest": "583dd66084c6c34c6c3a478e9e76b76087fb2045819c148fa7f93c4703e60de6",
+  "official_game_digest": "d1759a7b42277bb4a72afe19b44f5fe4eed4a0982b7e93ed3c6dc1eeeb181e7c",
   "clubs": {
     "A千葉": {
       "file": "club-01.json",
@@ -73,9 +73,9 @@
     "信州": {
       "file": "club-08.json",
       "attempted": 27,
-      "available": 26,
+      "available": 27,
       "scopes": {
-        "near": 16,
+        "near": 17,
         "unbalanced": 7,
         "exact": 3
       }
@@ -252,9 +252,9 @@
     "長崎": {
       "file": "club-26.json",
       "attempted": 29,
-      "available": 28,
+      "available": 29,
       "scopes": {
-        "near": 15,
+        "near": 16,
         "unbalanced": 7,
         "exact": 6
       }
