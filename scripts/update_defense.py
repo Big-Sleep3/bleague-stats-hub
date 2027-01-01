@@ -31,6 +31,7 @@ JST = ZoneInfo("Asia/Tokyo")
 CACHE = ROOT / "data/defense-games.json"
 OUTPUT = ROOT / "data/defense.json"
 STATS = ROOT / "data/stats.json"
+TTS = ROOT / "data/tts.json"
 S3 = "https://b-league.s3.amazonaws.com/web_json"
 SCHEDULE = "https://www.bleague.jp/schedule/"
 CORE = {
@@ -60,6 +61,36 @@ def integer(value):
 
 def read_json(path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def tts_box_recheck_ids(document):
+    """Use TTS exclusions only as hints to re-read authoritative fixed BOX.
+
+    The daily defense collector otherwise skips already cached games. A
+    corrected official snapshot can change FGA/rebounds without changing the
+    final score, leaving the TTS audit permanently excluded on stale inputs.
+    Never import any numeric values or match decisions from the TTS snapshot.
+    """
+    if (not isinstance(document, dict) or document.get("schema") != 1
+            or document.get("season") != SEASON):
+        return set()
+    excluded = document.get("excluded")
+    if not isinstance(excluded, dict):
+        return set()
+    return {
+        key for key, reason in excluded.items()
+        if isinstance(key, str) and re.fullmatch(r"\d{1,9}", key)
+        and reason in ("FGA mismatch", "BOX mismatch")
+    }
+
+
+def needs_game_refresh(key, old, tts_rechecks, full_refresh=False):
+    """Retain the existing backfill rule and recheck contradicted BOX rows."""
+    return (not old or full_refresh or key in tts_rechecks or any(
+        any(field not in old.get(side, {}).get("box", {})
+            for field in ("FAST_BREAK_PTS", "PTS_OFF_TOV"))
+        for side in ("home", "away")
+    ))
 
 
 def write_if_changed(path, obj):
@@ -364,6 +395,7 @@ def main():
     games = dict(old_cache.get("games", {}))
     discovered = dict(old_cache.get("schedule_games", {}))
     errors = {}
+    tts_rechecks = tts_box_recheck_ids(read_json(TTS, {}))
     requests_made = 0
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
@@ -385,19 +417,17 @@ def main():
                             discovered[g["game_id"]] = g
                 except Exception as exc:
                     print(f"Could not parse schedule {date}: {exc}", flush=True)
-        # Avoid hitting B.LEAGUE repeatedly for already verified past games.
-        for key, fixture in sorted(discovered.items(), key=lambda kv: (kv[1]["date"], kv[0])):
+        # Fetch new fixtures first, then only contradicted / incomplete cached
+        # summaries on ordinary runs. Existing valid games remain untouched.
+        for key, fixture in sorted(discovered.items(),
+                                   key=lambda kv: (kv[0] in games, kv[1]["date"], kv[0])):
             if requests_made >= args.max_new:
                 break
             old = games.get(key)
-            # Existing snapshots predate the new official PT2ND/PTFB/PTPFT
-            # scoring split. Re-fetch once to backfill them without guessing.
-            needs_backfill = old and any(
-                any(field not in old.get(side, {}).get("box", {})
-                    for field in ("FAST_BREAK_PTS", "PTS_OFF_TOV"))
-                for side in ("home", "away"))
-            if old and not args.full_refresh and not needs_backfill:
+            if not needs_game_refresh(key, old, tts_rechecks, args.full_refresh):
                 continue
+            if old and key in tts_rechecks:
+                print(f"Rechecking fixed BOX {key} after TTS mismatch", flush=True)
             requests_made += 1
             try:
                 new = fetch_game(page.request, fixture)
