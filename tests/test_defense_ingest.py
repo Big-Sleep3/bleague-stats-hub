@@ -4,6 +4,7 @@ import unittest
 
 from scripts.update_defense import (
     normalize_game, validated_summary, aggregate_clubs,
+    tts_box_recheck_ids, needs_game_refresh,
 )
 
 
@@ -44,6 +45,40 @@ def raw_game():
 
 
 class VerifiedOpponentDefenseTest(unittest.TestCase):
+    def test_tts_mismatch_targets_only_current_season_official_box_rechecks(self):
+        snapshot = {"schema": 1, "season": "2026-27", "excluded": {
+            "506679": "FGA mismatch", "506683": "BOX mismatch",
+            "506699": "invalid clock", "bad": "FGA mismatch",
+        }}
+        ids = tts_box_recheck_ids(snapshot)
+        self.assertEqual(ids, {"506679", "506683"})
+        self.assertEqual(tts_box_recheck_ids({**snapshot, "season": "2025-26"}), set())
+        self.assertEqual(tts_box_recheck_ids({**snapshot, "excluded": []}), set())
+        self.assertEqual(tts_box_recheck_ids({}), set())
+        existing = normalize_game(raw_game(), fixture(), "old")
+        self.assertTrue(needs_game_refresh("506679", existing, ids))
+        self.assertFalse(needs_game_refresh("506698", existing, ids))
+        self.assertTrue(needs_game_refresh("506699", None, ids))
+        self.assertTrue(needs_game_refresh("506698", existing, ids, True))
+        del existing["away"]["box"]["PTS_OFF_TOV"]
+        self.assertTrue(needs_game_refresh("506698", existing, ids))
+
+    def test_fixed_box_correction_same_score_is_accepted_without_relaxing_checks(self):
+        old = normalize_game(raw_game(), fixture(), "old")
+        corrected = raw_game()
+        corrected["Summaries"][0]["HomeTeamPTA"] += 1
+        corrected["Summaries"][0]["HomeTeamRB_OFF"] += 1
+        corrected["Summaries"][0]["HomeTeamRB_DEF"] -= 1
+        new = normalize_game(corrected, fixture(), "new")
+        self.assertEqual(new["home_score"], old["home_score"])
+        self.assertEqual(new["home"]["box"]["FGA"], old["home"]["box"]["FGA"] + 1)
+        self.assertEqual(new["home"]["box"]["OREB"], old["home"]["box"]["OREB"] + 1)
+        self.assertEqual(new["home"]["dreb"], old["home"]["dreb"] - 1)
+        self.assertEqual(new["away"], old["away"])
+        corrected["Game"]["RecordFixedFlg"] = False
+        with self.assertRaisesRegex(ValueError, "finished"):
+            normalize_game(corrected, fixture(), "new")
+
     def test_full_game_own_and_opponent_remain_separate(self):
         item = normalize_game(raw_game(), fixture(), "2026-11-02 12:00 JST")
         self.assertEqual(item["away"]["box"]["SECOND_CHANCE_PTS"], 17)
