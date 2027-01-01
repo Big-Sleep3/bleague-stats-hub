@@ -1,15 +1,23 @@
 {
-  "last_attempt": "2027-01-01 13:36 JST",
+  "last_attempt": "2027-01-01 21:55 JST",
   "results": {
     "advanced": {
-      "success": false,
-      "error": "No matching advanced table",
-      "checked_at": "2027-01-01 13:36 JST"
+      "success": true,
+      "rows": 26,
+      "changed": true,
+      "official_updated": "2027-01-01 20:46 JST",
+      "method": "leaderboard",
+      "checked_at": "2027-01-01 21:55 JST",
+      "english_names": null
     },
     "basic": {
-      "success": false,
-      "error": "Only 21 of 26 clubs in fallback",
-      "checked_at": "2027-01-01 13:39 JST"
+      "success": true,
+      "rows": 26,
+      "changed": true,
+      "official_updated": "2027-01-01 20:46 JST",
+      "method": "leaderboard",
+      "checked_at": "2027-01-01 21:55 JST",
+      "english_names": null
     },
     "players": {
       "success": true,
@@ -22,5 +30,5 @@
     }
   },
   "notes": "Official changes are detected from data values. Failed/partial extractions are rejected.",
-  "last_check_outcome": "partial_failure"
+  "last_check_outcome": "ok"
 }
