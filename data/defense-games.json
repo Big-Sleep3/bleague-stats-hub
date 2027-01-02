@@ -2801,6 +2801,30 @@
       "away_abbr": "秋田",
       "home_score": 82,
       "away_score": 71
+    },
+    "506732": {
+      "game_id": "506732",
+      "date": "2027-01-01",
+      "home_abbr": "神戸",
+      "away_abbr": "信州",
+      "home_score": 88,
+      "away_score": 98
+    },
+    "506731": {
+      "game_id": "506731",
+      "date": "2027-01-01",
+      "home_abbr": "川崎",
+      "away_abbr": "秋田",
+      "home_score": 75,
+      "away_score": 72
+    },
+    "506730": {
+      "game_id": "506730",
+      "date": "2027-01-01",
+      "home_abbr": "A東京",
+      "away_abbr": "群馬",
+      "home_score": 80,
+      "away_score": 84
     }
   },
   "games": {
@@ -19953,6 +19977,153 @@
       "retrieved_at": "2026-12-31 09:59 JST",
       "official_published_at": null,
       "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506729&tab=4"
+    },
+    "506730": {
+      "game_id": "506730",
+      "date": "2027-01-01",
+      "home_abbr": "A東京",
+      "away_abbr": "群馬",
+      "home_score": 80,
+      "away_score": 84,
+      "home_id": "706",
+      "away_id": "713",
+      "home": {
+        "box": {
+          "FGM": 24,
+          "FGA": 56,
+          "3PM": 8,
+          "3PA": 21,
+          "FTM": 24,
+          "FTA": 28,
+          "PTS": 80,
+          "TOV": 17,
+          "OREB": 9,
+          "PITP": 28,
+          "SECOND_CHANCE_PTS": 10,
+          "FAST_BREAK_PTS": 6,
+          "PTS_OFF_TOV": 18
+        },
+        "dreb": 23
+      },
+      "away": {
+        "box": {
+          "FGM": 25,
+          "FGA": 59,
+          "3PM": 11,
+          "3PA": 28,
+          "FTM": 23,
+          "FTA": 27,
+          "PTS": 84,
+          "TOV": 15,
+          "OREB": 9,
+          "PITP": 24,
+          "SECOND_CHANCE_PTS": 4,
+          "FAST_BREAK_PTS": 7,
+          "PTS_OFF_TOV": 22
+        },
+        "dreb": 23
+      },
+      "retrieved_at": "2027-01-02 10:10 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506730&tab=4"
+    },
+    "506731": {
+      "game_id": "506731",
+      "date": "2027-01-01",
+      "home_abbr": "川崎",
+      "away_abbr": "秋田",
+      "home_score": 75,
+      "away_score": 72,
+      "home_id": "727",
+      "away_id": "693",
+      "home": {
+        "box": {
+          "FGM": 25,
+          "FGA": 62,
+          "3PM": 9,
+          "3PA": 26,
+          "FTM": 16,
+          "FTA": 20,
+          "PTS": 75,
+          "TOV": 11,
+          "OREB": 10,
+          "PITP": 30,
+          "SECOND_CHANCE_PTS": 9,
+          "FAST_BREAK_PTS": 2,
+          "PTS_OFF_TOV": 6
+        },
+        "dreb": 31
+      },
+      "away": {
+        "box": {
+          "FGM": 23,
+          "FGA": 64,
+          "3PM": 10,
+          "3PA": 29,
+          "FTM": 16,
+          "FTA": 21,
+          "PTS": 72,
+          "TOV": 8,
+          "OREB": 9,
+          "PITP": 22,
+          "SECOND_CHANCE_PTS": 7,
+          "FAST_BREAK_PTS": 7,
+          "PTS_OFF_TOV": 15
+        },
+        "dreb": 28
+      },
+      "retrieved_at": "2027-01-02 10:10 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506731&tab=4"
+    },
+    "506732": {
+      "game_id": "506732",
+      "date": "2027-01-01",
+      "home_abbr": "神戸",
+      "away_abbr": "信州",
+      "home_score": 88,
+      "away_score": 98,
+      "home_id": "718",
+      "away_id": "716",
+      "home": {
+        "box": {
+          "FGM": 34,
+          "FGA": 80,
+          "3PM": 9,
+          "3PA": 29,
+          "FTM": 11,
+          "FTA": 15,
+          "PTS": 88,
+          "TOV": 9,
+          "OREB": 16,
+          "PITP": 42,
+          "SECOND_CHANCE_PTS": 11,
+          "FAST_BREAK_PTS": 24,
+          "PTS_OFF_TOV": 13
+        },
+        "dreb": 26
+      },
+      "away": {
+        "box": {
+          "FGM": 33,
+          "FGA": 67,
+          "3PM": 16,
+          "3PA": 34,
+          "FTM": 16,
+          "FTA": 18,
+          "PTS": 98,
+          "TOV": 10,
+          "OREB": 9,
+          "PITP": 28,
+          "SECOND_CHANCE_PTS": 18,
+          "FAST_BREAK_PTS": 11,
+          "PTS_OFF_TOV": 14
+        },
+        "dreb": 31
+      },
+      "retrieved_at": "2027-01-02 10:10 JST",
+      "official_published_at": null,
+      "source_url": "https://www.bleague.jp/game_detail/?ScheduleKey=506732&tab=4"
     }
   }
 }
