@@ -4,7 +4,7 @@ import unittest
 
 from scripts.update_defense import (
     normalize_game, validated_summary, aggregate_clubs,
-    tts_box_recheck_ids, needs_game_refresh,
+    tts_box_recheck_ids, needs_game_refresh, latest_club_game_ids,
 )
 
 
@@ -45,6 +45,23 @@ def raw_game():
 
 
 class VerifiedOpponentDefenseTest(unittest.TestCase):
+    def test_latest_club_game_rechecks_are_bounded_and_deduplicated(self):
+        fixtures = {
+            "100": {"date": "2026-12-01", "home_abbr": "A", "away_abbr": "B"},
+            "101": {"date": "2026-12-28", "home_abbr": "A", "away_abbr": "C"},
+            "102": {"date": "2026-12-28", "home_abbr": "B", "away_abbr": "D"},
+            "103": {"date": "2026-12-29", "home_abbr": "A", "away_abbr": "B"},
+        }
+        selected = latest_club_game_ids(fixtures, {"A", "B", "C", "D"})
+        self.assertEqual(selected, {"101", "102", "103"})
+        self.assertLessEqual(len(selected), 4)
+        self.assertEqual(latest_club_game_ids(fixtures, {"A", "B"}), {"103"})
+        self.assertEqual(latest_club_game_ids({}, {"A"}), set())
+        existing = normalize_game(raw_game(), fixture(), "old")
+        self.assertTrue(needs_game_refresh("103", existing, selected))
+        self.assertFalse(needs_game_refresh("100", existing, selected))
+        self.assertTrue(needs_game_refresh("100", existing, selected | {"100"}))
+
     def test_tts_mismatch_targets_only_current_season_official_box_rechecks(self):
         snapshot = {"schema": 1, "season": "2026-27", "excluded": {
             "506679": "FGA mismatch", "506683": "BOX mismatch",

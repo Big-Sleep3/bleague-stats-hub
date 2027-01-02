@@ -84,6 +84,26 @@ def tts_box_recheck_ids(document):
     }
 
 
+def latest_club_game_ids(fixtures, club_codes):
+    """Bound proactive BOX rechecks to each club's newest finished fixture.
+
+    TTS exclusions alone cannot catch a correction in the newest scout BOX:
+    the snapshot's all-club player validation can fail before exclusions are
+    saved. Re-read at most one fixture per club, deduplicated across clubs.
+    """
+    remaining = set(club_codes)
+    selected = set()
+    for key, game in sorted(fixtures.items(),
+                            key=lambda kv: (kv[1]["date"], kv[0]), reverse=True):
+        clubs = {game.get("home_abbr"), game.get("away_abbr")}
+        if remaining & clubs:
+            selected.add(key)
+            remaining -= clubs
+        if not remaining:
+            break
+    return selected
+
+
 def needs_game_refresh(key, old, tts_rechecks, full_refresh=False):
     """Retain the existing backfill rule and recheck contradicted BOX rows."""
     return (not old or full_refresh or key in tts_rechecks or any(
@@ -417,6 +437,8 @@ def main():
                             discovered[g["game_id"]] = g
                 except Exception as exc:
                     print(f"Could not parse schedule {date}: {exc}", flush=True)
+        recent_rechecks = latest_club_game_ids(discovered, {x["abbr"] for x in reference["advanced"]})
+        rechecks = tts_rechecks | recent_rechecks
         # Fetch new fixtures first, then only contradicted / incomplete cached
         # summaries on ordinary runs. Existing valid games remain untouched.
         for key, fixture in sorted(discovered.items(),
@@ -424,10 +446,12 @@ def main():
             if requests_made >= args.max_new:
                 break
             old = games.get(key)
-            if not needs_game_refresh(key, old, tts_rechecks, args.full_refresh):
+            if not needs_game_refresh(key, old, rechecks, args.full_refresh):
                 continue
             if old and key in tts_rechecks:
                 print(f"Rechecking fixed BOX {key} after TTS mismatch", flush=True)
+            elif old and key in recent_rechecks:
+                print(f"Rechecking newest fixed BOX {key}", flush=True)
             requests_made += 1
             try:
                 new = fetch_game(page.request, fixture)
