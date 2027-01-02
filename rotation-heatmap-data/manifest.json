@@ -1,5 +1,5 @@
 {
-  "official_game_digest": "d1759a7b42277bb4a72afe19b44f5fe4eed4a0982b7e93ed3c6dc1eeeb181e7c",
+  "official_game_digest": "2eaf40a8de24b97489bc286e6de0af6330c13c244e7c26b8de4e0e9d320d6ce1",
   "clubs": {
     "A千葉": {
       "file": "club-01.json",
@@ -13,12 +13,12 @@
     },
     "A東京": {
       "file": "club-02.json",
-      "attempted": 29,
-      "available": 29,
+      "attempted": 30,
+      "available": 30,
       "scopes": {
+        "near": 15,
         "unbalanced": 8,
-        "exact": 7,
-        "near": 14
+        "exact": 7
       }
     },
     "三河": {
@@ -72,10 +72,10 @@
     },
     "信州": {
       "file": "club-08.json",
-      "attempted": 27,
-      "available": 27,
+      "attempted": 28,
+      "available": 28,
       "scopes": {
-        "near": 17,
+        "near": 18,
         "unbalanced": 7,
         "exact": 3
       }
@@ -151,12 +151,12 @@
     },
     "川崎": {
       "file": "club-16.json",
-      "attempted": 27,
-      "available": 27,
+      "attempted": 28,
+      "available": 28,
       "scopes": {
+        "unbalanced": 6,
         "near": 19,
-        "exact": 3,
-        "unbalanced": 5
+        "exact": 3
       }
     },
     "広島": {
@@ -211,30 +211,30 @@
     },
     "神戸": {
       "file": "club-22.json",
-      "attempted": 27,
-      "available": 27,
+      "attempted": 28,
+      "available": 28,
       "scopes": {
-        "near": 14,
+        "near": 15,
         "exact": 5,
         "unbalanced": 8
       }
     },
     "秋田": {
       "file": "club-23.json",
-      "attempted": 28,
-      "available": 28,
+      "attempted": 29,
+      "available": 29,
       "scopes": {
+        "unbalanced": 13,
         "near": 15,
-        "exact": 1,
-        "unbalanced": 12
+        "exact": 1
       }
     },
     "群馬": {
       "file": "club-24.json",
-      "attempted": 26,
-      "available": 25,
+      "attempted": 27,
+      "available": 26,
       "scopes": {
-        "near": 16,
+        "near": 17,
         "exact": 3,
         "unbalanced": 6
       }
