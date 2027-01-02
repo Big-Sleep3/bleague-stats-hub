@@ -2,7 +2,7 @@
   "schema": 1,
   "season": "2026-27",
   "status": "matched_live_ball_only",
-  "updated_at": "2027-01-02 10:14 JST",
+  "updated_at": "2027-01-02 15:52 JST",
   "source": "https://www.bleague.jp/game_detail/",
   "notes": "Forward/reverse matched DREB, OREB and steal to FGA only. Shares use all FGA in accepted games.",
   "clubs": [
@@ -12,41 +12,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 292,
-          "total_seconds": 2353,
-          "total_attempts": 1908
+          "attempts": 302,
+          "total_seconds": 2441,
+          "total_attempts": 1980
         },
         "steal": {
           "verified": true,
-          "attempts": 92,
-          "total_seconds": 634,
-          "total_attempts": 1908
+          "attempts": 98,
+          "total_seconds": 667,
+          "total_attempts": 1980
         },
         "oreb": {
           "verified": true,
-          "attempts": 143,
-          "total_seconds": 456,
-          "total_attempts": 1908
+          "attempts": 148,
+          "total_seconds": 469,
+          "total_attempts": 1980
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 296,
-          "total_seconds": 3189,
-          "total_attempts": 1892
+          "attempts": 305,
+          "total_seconds": 3315,
+          "total_attempts": 1956
         },
         "steal": {
           "verified": true,
-          "attempts": 74,
-          "total_seconds": 528,
-          "total_attempts": 1892
+          "attempts": 77,
+          "total_seconds": 545,
+          "total_attempts": 1956
         },
         "oreb": {
           "verified": true,
-          "attempts": 149,
-          "total_seconds": 535,
-          "total_attempts": 1892
+          "attempts": 153,
+          "total_seconds": 543,
+          "total_attempts": 1956
         }
       }
     },
@@ -276,41 +276,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 282,
-          "total_seconds": 2746,
-          "total_attempts": 1657
+          "attempts": 297,
+          "total_seconds": 2902,
+          "total_attempts": 1721
         },
         "steal": {
           "verified": true,
-          "attempts": 102,
-          "total_seconds": 711,
-          "total_attempts": 1657
+          "attempts": 109,
+          "total_seconds": 750,
+          "total_attempts": 1721
         },
         "oreb": {
           "verified": true,
-          "attempts": 137,
-          "total_seconds": 521,
-          "total_attempts": 1657
+          "attempts": 142,
+          "total_seconds": 541,
+          "total_attempts": 1721
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 226,
-          "total_seconds": 2297,
-          "total_attempts": 1577
+          "attempts": 241,
+          "total_seconds": 2474,
+          "total_attempts": 1645
         },
         "steal": {
           "verified": true,
-          "attempts": 72,
-          "total_seconds": 549,
-          "total_attempts": 1577
+          "attempts": 73,
+          "total_seconds": 564,
+          "total_attempts": 1645
         },
         "oreb": {
           "verified": true,
-          "attempts": 142,
-          "total_seconds": 611,
-          "total_attempts": 1577
+          "attempts": 150,
+          "total_seconds": 639,
+          "total_attempts": 1645
         }
       }
     },
@@ -584,41 +584,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 280,
-          "total_seconds": 3243,
-          "total_attempts": 1544
-        },
-        "steal": {
-          "verified": true,
-          "attempts": 53,
-          "total_seconds": 495,
-          "total_attempts": 1544
-        },
-        "oreb": {
-          "verified": true,
-          "attempts": 112,
-          "total_seconds": 475,
-          "total_attempts": 1544
-        }
-      },
-      "defense": {
-        "dreb": {
-          "verified": true,
-          "attempts": 255,
-          "total_seconds": 2644,
+          "attempts": 294,
+          "total_seconds": 3468,
           "total_attempts": 1609
         },
         "steal": {
           "verified": true,
-          "attempts": 65,
+          "attempts": 59,
           "total_seconds": 560,
           "total_attempts": 1609
         },
         "oreb": {
           "verified": true,
-          "attempts": 129,
-          "total_seconds": 473,
+          "attempts": 122,
+          "total_seconds": 517,
           "total_attempts": 1609
+        }
+      },
+      "defense": {
+        "dreb": {
+          "verified": true,
+          "attempts": 266,
+          "total_seconds": 2759,
+          "total_attempts": 1671
+        },
+        "steal": {
+          "verified": true,
+          "attempts": 66,
+          "total_seconds": 564,
+          "total_attempts": 1671
+        },
+        "oreb": {
+          "verified": true,
+          "attempts": 130,
+          "total_seconds": 475,
+          "total_attempts": 1671
         }
       }
     },
@@ -980,41 +980,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 283,
-          "total_seconds": 3138,
-          "total_attempts": 1695
+          "attempts": 292,
+          "total_seconds": 3264,
+          "total_attempts": 1759
         },
         "steal": {
           "verified": true,
-          "attempts": 105,
-          "total_seconds": 1050,
-          "total_attempts": 1695
+          "attempts": 108,
+          "total_seconds": 1067,
+          "total_attempts": 1759
         },
         "oreb": {
           "verified": true,
-          "attempts": 123,
-          "total_seconds": 657,
-          "total_attempts": 1695
+          "attempts": 127,
+          "total_seconds": 665,
+          "total_attempts": 1759
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 271,
-          "total_seconds": 2960,
-          "total_attempts": 1557
+          "attempts": 281,
+          "total_seconds": 3048,
+          "total_attempts": 1629
         },
         "steal": {
           "verified": true,
-          "attempts": 70,
-          "total_seconds": 617,
-          "total_attempts": 1557
+          "attempts": 76,
+          "total_seconds": 650,
+          "total_attempts": 1629
         },
         "oreb": {
           "verified": true,
-          "attempts": 94,
-          "total_seconds": 356,
-          "total_attempts": 1557
+          "attempts": 99,
+          "total_seconds": 369,
+          "total_attempts": 1629
         }
       }
     },
@@ -1068,41 +1068,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 240,
-          "total_seconds": 2598,
-          "total_attempts": 1578
+          "attempts": 251,
+          "total_seconds": 2713,
+          "total_attempts": 1640
         },
         "steal": {
           "verified": true,
-          "attempts": 85,
-          "total_seconds": 725,
-          "total_attempts": 1578
+          "attempts": 86,
+          "total_seconds": 729,
+          "total_attempts": 1640
         },
         "oreb": {
           "verified": true,
-          "attempts": 111,
-          "total_seconds": 518,
-          "total_attempts": 1578
+          "attempts": 112,
+          "total_seconds": 520,
+          "total_attempts": 1640
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 251,
-          "total_seconds": 2653,
-          "total_attempts": 1531
+          "attempts": 265,
+          "total_seconds": 2878,
+          "total_attempts": 1596
         },
         "steal": {
           "verified": true,
-          "attempts": 80,
-          "total_seconds": 691,
-          "total_attempts": 1531
+          "attempts": 86,
+          "total_seconds": 756,
+          "total_attempts": 1596
         },
         "oreb": {
           "verified": true,
-          "attempts": 132,
-          "total_seconds": 552,
-          "total_attempts": 1531
+          "attempts": 142,
+          "total_seconds": 594,
+          "total_attempts": 1596
         }
       }
     },
@@ -1112,41 +1112,41 @@
       "offense": {
         "dreb": {
           "verified": true,
-          "attempts": 266,
-          "total_seconds": 2871,
-          "total_attempts": 1754
+          "attempts": 281,
+          "total_seconds": 3048,
+          "total_attempts": 1822
         },
         "steal": {
           "verified": true,
-          "attempts": 82,
-          "total_seconds": 639,
-          "total_attempts": 1754
+          "attempts": 83,
+          "total_seconds": 654,
+          "total_attempts": 1822
         },
         "oreb": {
           "verified": true,
-          "attempts": 156,
-          "total_seconds": 598,
-          "total_attempts": 1754
+          "attempts": 164,
+          "total_seconds": 626,
+          "total_attempts": 1822
         }
       },
       "defense": {
         "dreb": {
           "verified": true,
-          "attempts": 349,
-          "total_seconds": 3502,
-          "total_attempts": 1778
+          "attempts": 364,
+          "total_seconds": 3658,
+          "total_attempts": 1842
         },
         "steal": {
           "verified": true,
-          "attempts": 78,
-          "total_seconds": 596,
-          "total_attempts": 1778
+          "attempts": 85,
+          "total_seconds": 635,
+          "total_attempts": 1842
         },
         "oreb": {
           "verified": true,
-          "attempts": 137,
-          "total_seconds": 555,
-          "total_attempts": 1778
+          "attempts": 142,
+          "total_seconds": 575,
+          "total_attempts": 1842
         }
       }
     }
@@ -1165,6 +1165,8 @@
     "506722",
     "506721",
     "506720",
+    "506719",
+    "506718",
     "506717",
     "506716",
     "506715",
@@ -1172,6 +1174,7 @@
     "506713",
     "506712",
     "506711",
+    "506710",
     "506709",
     "506708",
     "506707",
@@ -1503,9 +1506,5 @@
     "506385",
     "506381"
   ],
-  "excluded": {
-    "506719": "FGA mismatch",
-    "506718": "FGA mismatch",
-    "506710": "FGA mismatch"
-  }
+  "excluded": {}
 }

@@ -1,8 +1,4 @@
 {
-  "digest": "2eaf40a8de24b97489bc286e6de0af6330c13c244e7c26b8de4e0e9d320d6ce1",
-  "excluded": {
-    "506719": "FGA mismatch",
-    "506718": "FGA mismatch",
-    "506710": "FGA mismatch"
-  }
+  "digest": "07b176f5af2b046c438f7cab1400cd002ddb45fbdc5f65d3ce1015253ca958b9",
+  "excluded": {}
 }
