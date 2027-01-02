@@ -1,9 +1,9 @@
 {
   "reference_only": true,
-  "source_run": "53227612506",
-  "generated_at": "2027-01-02T01:19:12.608464+00:00",
+  "source_run": "53248785620",
+  "generated_at": "2027-01-02T04:39:05.264171+00:00",
   "games": 353,
-  "official_game_digest": "2eaf40a8de24b97489bc286e6de0af6330c13c244e7c26b8de4e0e9d320d6ce1",
+  "official_game_digest": "07b176f5af2b046c438f7cab1400cd002ddb45fbdc5f65d3ce1015253ca958b9",
   "clubs": {
     "北海道": {
       "file": "club-01.html",
@@ -12,11 +12,11 @@
       "pace_games": 1,
       "pace_ft_games": 1,
       "pace_tov_games": 0,
-      "pace_near_games": 12,
+      "pace_near_games": 13,
       "pace_low_games": 6,
       "pace_repaired_games": 0,
-      "pace_partial_games": 8,
-      "pace_partial_periods": 26
+      "pace_partial_games": 7,
+      "pace_partial_periods": 22
     },
     "仙台": {
       "file": "club-02.html",
@@ -77,11 +77,11 @@
       "pace_games": 0,
       "pace_ft_games": 3,
       "pace_tov_games": 0,
-      "pace_near_games": 14,
+      "pace_near_games": 15,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
-      "pace_partial_games": 4,
-      "pace_partial_periods": 13
+      "pace_partial_games": 3,
+      "pace_partial_periods": 9
     },
     "A千葉": {
       "file": "club-07.html",
@@ -194,11 +194,11 @@
       "pace_games": 0,
       "pace_ft_games": 1,
       "pace_tov_games": 0,
-      "pace_near_games": 6,
+      "pace_near_games": 7,
       "pace_low_games": 9,
       "pace_repaired_games": 0,
-      "pace_partial_games": 8,
-      "pace_partial_periods": 24
+      "pace_partial_games": 7,
+      "pace_partial_periods": 20
     },
     "三河": {
       "file": "club-16.html",
@@ -207,11 +207,11 @@
       "pace_games": 2,
       "pace_ft_games": 0,
       "pace_tov_games": 0,
-      "pace_near_games": 12,
+      "pace_near_games": 13,
       "pace_low_games": 5,
       "pace_repaired_games": 0,
-      "pace_partial_games": 6,
-      "pace_partial_periods": 15
+      "pace_partial_games": 5,
+      "pace_partial_periods": 11
     },
     "名古屋D": {
       "file": "club-17.html",
@@ -233,11 +233,11 @@
       "pace_games": 0,
       "pace_ft_games": 2,
       "pace_tov_games": 0,
-      "pace_near_games": 3,
+      "pace_near_games": 4,
       "pace_low_games": 5,
       "pace_repaired_games": 1,
-      "pace_partial_games": 15,
-      "pace_partial_periods": 43
+      "pace_partial_games": 14,
+      "pace_partial_periods": 39
     },
     "京都": {
       "file": "club-19.html",
@@ -298,11 +298,11 @@
       "pace_games": 0,
       "pace_ft_games": 0,
       "pace_tov_games": 0,
-      "pace_near_games": 13,
+      "pace_near_games": 14,
       "pace_low_games": 7,
       "pace_repaired_games": 2,
-      "pace_partial_games": 5,
-      "pace_partial_periods": 15
+      "pace_partial_games": 4,
+      "pace_partial_periods": 11
     },
     "佐賀": {
       "file": "club-24.html",
