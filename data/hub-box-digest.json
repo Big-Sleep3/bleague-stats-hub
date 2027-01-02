@@ -1,11 +1,8 @@
 {
-  "digest": "583dd66084c6c34c6c3a478e9e76b76087fb2045819c148fa7f93c4703e60de6",
+  "digest": "2eaf40a8de24b97489bc286e6de0af6330c13c244e7c26b8de4e0e9d320d6ce1",
   "excluded": {
-    "506683": "BOX mismatch",
-    "506679": "FGA mismatch",
-    "506673": "FGA mismatch",
-    "506659": "FGA mismatch",
-    "506653": "FGA mismatch",
-    "506626": "BOX mismatch"
+    "506719": "FGA mismatch",
+    "506718": "FGA mismatch",
+    "506710": "FGA mismatch"
   }
 }
